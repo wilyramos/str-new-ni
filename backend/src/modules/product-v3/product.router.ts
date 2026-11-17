@@ -40,6 +40,9 @@ router.get('/catalog/resolve', catalogController.getCatalogBySlugs);
 router.get('/collections/:slug/catalog', catalogController.getCatalogByCollectionSlug);
 router.get('/filter', productController.getByFilter);
 
+// Relacionados (públicos)
+router.get('/:slug/related', productController.getRelated);
+
 // Búsquedas (públicas)
 router.get('/list', productController.searchList);
 router.get('/search', productController.searchProducts);

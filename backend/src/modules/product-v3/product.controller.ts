@@ -54,6 +54,7 @@ export class ProductController {
     );
     getBySlug = this.plain((req) => this.productService.getBySlug(req.params.slug));
     getAllSlugs = this.plain(() => this.productService.getAllSlugs());
+    getRelated = this.plain((req) => this.productService.getRelated(req.params.slug));
     searchList = this.plain((req) => this.productService.searchList(qs(req, 'q')));
     searchProducts = this.plain((req) =>
         this.productService.searchProducts(qs(req, 'query'), qs(req, 'page'), qs(req, 'limit'))

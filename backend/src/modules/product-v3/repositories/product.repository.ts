@@ -1,10 +1,10 @@
-import { FilterQuery } from 'mongoose';
+import { FilterQuery, Types } from 'mongoose';
 import ProductModel, { IProduct } from '../../../models/Product';
 import BrandModel from '../../brand/brand.model';
 import CategoryModel from '../../../models/Category';
 import LineModel from '../../line/line.model';
 import CollectionModel from '../../collection/collection.model';
-import { CatalogContext, CollectionDoc, ContextDoc, IProductRepository, PaginatedProducts } from './product.repository.interface';
+import { CatalogContext, CollectionDoc, ContextDoc, IProductRepository, PaginatedProducts, RelatedBase } from './product.repository.interface';
 
 export class ProductRepository implements IProductRepository {
     async searchForAdmin(term: string, limit: number): Promise<Partial<IProduct>[]> {
@@ -99,6 +99,40 @@ export class ProductRepository implements IProductRepository {
 
     async aggregate(pipeline: any[]): Promise<any[]> {
         return await ProductModel.aggregate(pipeline);
+    }
+
+    async findRelatedBase(slug: string): Promise<RelatedBase | null> {
+        const product = await ProductModel.findOne({ slug }).select('_id categoria brand line').lean();
+        return product as unknown as RelatedBase | null;
+    }
+
+    async findSameLine(lineId: Types.ObjectId, excludeId: Types.ObjectId, limit: number): Promise<any[]> {
+        return await ProductModel.find({ line: lineId, _id: { $ne: excludeId }, isActive: true })
+            .limit(limit)
+            .populate('brand', 'nombre slug')
+            .populate('line', 'nombre slug')
+            .lean();
+    }
+
+    async sampleByCategory(categoryId: Types.ObjectId, excludedIds: Types.ObjectId[], size: number): Promise<any[]> {
+        return await ProductModel.aggregate([
+            { $match: { categoria: categoryId, _id: { $nin: excludedIds }, isActive: true } },
+            { $sample: { size } },
+            { $lookup: { from: 'brands', localField: 'brand', foreignField: '_id', as: 'brand' } },
+            { $unwind: { path: '$brand', preserveNullAndEmptyArrays: true } },
+            { $lookup: { from: 'lines', localField: 'line', foreignField: '_id', as: 'line' } },
+            { $unwind: { path: '$line', preserveNullAndEmptyArrays: true } },
+            { $project: { __v: 0 } },
+        ]);
+    }
+
+    async findSameBrand(brandId: Types.ObjectId, excludedIds: string[], limit: number): Promise<any[]> {
+        return await ProductModel.find({ brand: brandId, _id: { $nin: excludedIds }, isActive: true })
+            .limit(limit)
+            .sort({ esDestacado: -1, createdAt: -1 })
+            .populate('brand', 'nombre slug')
+            .populate('line', 'nombre slug')
+            .lean();
     }
 
     async findLineIdBySlug(slug: string): Promise<string | null> {

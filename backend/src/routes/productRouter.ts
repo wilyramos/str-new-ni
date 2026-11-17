@@ -129,14 +129,6 @@ router.put('/:id',
 
 router.delete('/:id', authenticate, isAdmin, ProductController.deleteProduct);
 
-//getProductsByCategory
-router.get('/category/:categoryId',
-    ProductController.getProductsByCategory);
-
-
-
-
-// router.get('/category/:categoryId', ProductController.getProductsByCategory);
 
 // uploadImage Product
 router.post('/:id/upload-images',
@@ -161,8 +153,6 @@ router.put('/:id/status',
 );
 
 
-// get product related products
-router.get('/:slug/related', ProductController.getProductsRelated);
 
 
 

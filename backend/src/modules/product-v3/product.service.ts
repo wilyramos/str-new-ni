@@ -1,6 +1,7 @@
 // backend/src/modules/product/product.service.ts
 import { IProductRepository } from './repositories/product.repository.interface';
 import { AppError } from '../../utils/AppError';
+import { Types } from 'mongoose';
 
 export class ProductService {
     constructor(private readonly productRepository: IProductRepository) { }
@@ -67,6 +68,56 @@ export class ProductService {
 
     async getAllSlugs() {
         return this.productRepository.findAllSlugs();
+    }
+
+    // ── Productos relacionados: misma línea → misma categoría (aleatorio) → misma marca ──
+
+    async getRelated(slug: string) {
+        const LIMIT = 6;
+
+        const base = await this.productRepository.findRelatedBase(slug);
+        if (!base) throw new AppError('Producto no encontrado', 404);
+
+        const selected = new Set<string>([String(base._id)]);
+        const recommended: any[] = [];
+
+        // 1. Misma línea (colores, capacidades, etc.)
+        if (base.line) {
+            const sameLine = await this.productRepository.findSameLine(base.line, base._id, LIMIT);
+            for (const p of sameLine) {
+                selected.add(String(p._id));
+                recommended.push(p);
+            }
+        }
+        if (recommended.length >= LIMIT) return recommended.slice(0, LIMIT);
+
+        // 2. Misma categoría, muestra aleatoria. Sin categoría no se busca (evita mezclar todo el catálogo).
+        if (base.categoria) {
+            const excluded = Array.from(selected).map((id) => new Types.ObjectId(id));
+            const sampled = await this.productRepository.sampleByCategory(base.categoria, excluded, LIMIT);
+            for (const p of sampled) {
+                if (!selected.has(String(p._id))) {
+                    selected.add(String(p._id));
+                    recommended.push(p);
+                }
+            }
+        }
+        if (recommended.length >= LIMIT) return recommended.slice(0, LIMIT);
+
+        // 3. Misma marca (relleno)
+        if (base.brand) {
+            const brandProducts = await this.productRepository.findSameBrand(
+                base.brand,
+                Array.from(selected),
+                LIMIT - recommended.length
+            );
+            for (const p of brandProducts) {
+                selected.add(String(p._id));
+                recommended.push(p);
+            }
+        }
+
+        return recommended.slice(0, LIMIT);
     }
 
     // ── Filtros de catálogo ──

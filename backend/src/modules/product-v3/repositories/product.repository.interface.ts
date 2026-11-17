@@ -19,6 +19,14 @@ export interface CatalogContext {
     line: ContextDoc | null;
 }
 
+// Datos mínimos del producto base para calcular relacionados
+export interface RelatedBase {
+    _id: Types.ObjectId;
+    categoria?: Types.ObjectId | null;
+    brand?: Types.ObjectId | null;
+    line?: Types.ObjectId | null;
+}
+
 export interface CollectionDoc {
     _id: Types.ObjectId;
     name: string;
@@ -43,4 +51,8 @@ export interface IProductRepository {
     resolveContext(slugs: string[]): Promise<CatalogContext>;
     findLineIdBySlug(slug: string): Promise<string | null>;
     findActiveCollectionBySlug(slug: string): Promise<CollectionDoc | null>;
+    findRelatedBase(slug: string): Promise<RelatedBase | null>;
+    findSameLine(lineId: Types.ObjectId, excludeId: Types.ObjectId, limit: number): Promise<any[]>;
+    sampleByCategory(categoryId: Types.ObjectId, excludedIds: Types.ObjectId[], size: number): Promise<any[]>;
+    findSameBrand(brandId: Types.ObjectId, excludedIds: string[], limit: number): Promise<any[]>;
 }

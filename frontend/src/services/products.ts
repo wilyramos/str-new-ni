@@ -297,7 +297,7 @@ export const getFrontPageProducts = async () => {
 };
 
 export const getProductsRelated = async (slug: string) => {
-    const url = `${process.env.API_URL}/products/${slug}/related`;
+    const url = `${process.env.API_URL}/products/v3/${slug}/related`;
 
     const req = await fetch(url, {
         method: 'GET'
