@@ -20,6 +20,14 @@ router.get(
     productController.searchAdmin
 );
 
+// Lecturas de catálogo (públicas)
+router.get('/new', productController.getNew);
+router.get('/destacados/all', productController.getDestacados);
+router.get('/frontpage/all', productController.getFrontPage);
+router.get('/all/slug', productController.getAllSlugs);
+router.get('/brand/:brandSlug', productController.getByBrandSlug);
+router.get('/slug/:slug', productController.getBySlug);
+
 // Ruta dinámica al final (Pública para que el carrito/favoritos la puedan leer)
 router.get('/:id', productController.getById);
 

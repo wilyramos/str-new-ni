@@ -115,7 +115,6 @@ router.get('/',
 );
 
 // Get new products
-router.get('/new', ProductController.getNewProducts);
 
 // Search products by query
 router.get('/search',
@@ -192,7 +191,6 @@ router.get('/filter',
 router.get('/:id', ProductController.getProductById);
 
 // Get products by SLUG
-router.get('/slug/:slug', ProductController.getProductBySlug);
 
 router.put('/:id',
 
@@ -207,7 +205,6 @@ router.get('/category/:categoryId',
     ProductController.getProductsByCategory);
 
 
-router.get('/brand/:brandSlug', ProductController.getProductsByBrandSlug);
 
 
 // router.get('/category/:categoryId', ProductController.getProductsByCategory);
@@ -238,15 +235,9 @@ router.put('/:id/status',
 // get product related products
 router.get('/:slug/related', ProductController.getProductsRelated);
 
-// get Traer los productos destacados
-router.get('/destacados/all', ProductController.getDestacadosProducts);
 
-// get all products for sitemap
 
-router.get('/all/slug', ProductController.getAllProductsSlug);
 
-// get products for front page
-router.get('/frontpage/all', ProductController.getFrontPageProducts);
 
 // Get all imanges from cloudinary
 router.get('/imagesss/cloudinary/all', 

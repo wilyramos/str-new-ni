@@ -31,7 +31,7 @@ export const getProduct = async (id: string) => {
 };
 
 export const GetProductsBySlug = async (slug: string) => {
-    const url = `${process.env.API_URL}/products/slug/${slug}`;
+    const url = `${process.env.API_URL}/products/v3/slug/${slug}`;
 
     const req = await fetch(url, {
     });
@@ -245,7 +245,7 @@ export const getAllProductsSlug = async ({ q }: GetProductListParams) => {
 };
 
 export const getNewProducts = async () => {
-    const url = `${process.env.API_URL}/products/new?limit=4`;
+    const url = `${process.env.API_URL}/products/v3/new?limit=4`;
 
     const req = await fetch(url, {
         method: 'GET',
@@ -264,7 +264,7 @@ export const getNewProducts = async () => {
 };
 
 export const getDestacadosProducts = async () => {
-    const url = `${process.env.API_URL}/products/destacados/all?limit=4`;
+    const url = `${process.env.API_URL}/products/v3/destacados/all?limit=4`;
 
     const req = await fetch(url, {
         method: 'GET',
@@ -281,7 +281,7 @@ export const getDestacadosProducts = async () => {
 };
 
 export const getFrontPageProducts = async () => {
-    const url = `${process.env.API_URL}/products/frontpage/all`;
+    const url = `${process.env.API_URL}/products/v3/frontpage/all`;
     const req = await fetch(url, {
         method: 'GET',
         // next: { revalidate: 86400 }
@@ -355,7 +355,7 @@ export const getProductsByAdmin = async (filters: GetProductsByAdminParams = {})
 
 
 export const GetAllProductsSlug = async () => {
-    const url = `${process.env.API_URL}/products/all/slug`;
+    const url = `${process.env.API_URL}/products/v3/all/slug`;
     const req = await fetch(url, {
         method: 'GET',
     });
@@ -373,7 +373,7 @@ export const GetAllProductsSlug = async () => {
 }
 
 export const getProductsByBrandSlug = async (brandSlug: string) => {
-    const url = `${process.env.API_URL}/products/brand/${brandSlug}`;
+    const url = `${process.env.API_URL}/products/v3/brand/${brandSlug}`;
     const req = await fetch(url, {
         method: 'GET',
     });

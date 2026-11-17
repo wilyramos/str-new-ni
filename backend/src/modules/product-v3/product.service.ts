@@ -38,4 +38,62 @@ export class ProductService {
 
         return product;
     }
+
+    // ── Lecturas de catálogo (forma de respuesta plana, igual al legacy) ──
+
+    async getNewProducts(page?: string, limit?: string) {
+        return this.paginate({ esNuevo: true }, page, limit, false);
+    }
+
+    async getDestacados(page?: string, limit?: string) {
+        return this.paginate({ esDestacado: true }, page, limit, true);
+    }
+
+    async getFrontPage(page?: string, limit?: string) {
+        return this.paginate({ isFrontPage: true }, page, limit, true);
+    }
+
+    async getByBrandSlug(brandSlug: string, page?: string, limit?: string) {
+        const brandId = await this.productRepository.findBrandIdBySlug(brandSlug);
+        if (!brandId) throw new AppError('Marca no encontrada', 404);
+        return this.paginate({ brand: brandId }, page, limit, true);
+    }
+
+    async getBySlug(slug: string) {
+        const product = await this.productRepository.findBySlugDetailed(slug);
+        if (!product) throw new AppError('Product not found', 404);
+        return product;
+    }
+
+    async getAllSlugs() {
+        return this.productRepository.findAllSlugs();
+    }
+
+    private async paginate(
+        filter: Record<string, unknown>,
+        pageRaw: string | undefined,
+        limitRaw: string | undefined,
+        requireResults: boolean
+    ) {
+        const page = toPositiveInt(pageRaw, 1);
+        const limit = toPositiveInt(limitRaw, 10);
+
+        const { products, total } = await this.productRepository.findPaginated(filter, page, limit);
+
+        if (requireResults && products.length === 0) {
+            throw new AppError('No se encontraron productos', 404);
+        }
+
+        return {
+            products,
+            totalPages: Math.ceil(total / limit),
+            currentPage: page,
+            totalProducts: total,
+        };
+    }
+}
+
+function toPositiveInt(raw: string | undefined, fallback: number): number {
+    const n = parseInt(String(raw ?? ''), 10);
+    return Number.isNaN(n) || n <= 0 ? fallback : n;
 }

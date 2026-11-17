@@ -2,6 +2,11 @@
 import { Request, Response, NextFunction } from 'express';
 import { ProductService } from './product.service';
 
+const qs = (req: Request, key: string): string | undefined => {
+    const value = req.query[key];
+    return typeof value === 'string' ? value : undefined;
+};
+
 export class ProductController {
     constructor(private readonly productService: ProductService) { }
 
@@ -39,4 +44,24 @@ export class ProductController {
             next(error);
         }
     };
+
+    // Lecturas de catálogo: respuesta plana (sin envelope), igual que el legacy que reemplazan.
+    getNew = this.plain((req) => this.productService.getNewProducts(qs(req, 'page'), qs(req, 'limit')));
+    getDestacados = this.plain((req) => this.productService.getDestacados(qs(req, 'page'), qs(req, 'limit')));
+    getFrontPage = this.plain((req) => this.productService.getFrontPage(qs(req, 'page'), qs(req, 'limit')));
+    getByBrandSlug = this.plain((req) =>
+        this.productService.getByBrandSlug(req.params.brandSlug, qs(req, 'page'), qs(req, 'limit'))
+    );
+    getBySlug = this.plain((req) => this.productService.getBySlug(req.params.slug));
+    getAllSlugs = this.plain(() => this.productService.getAllSlugs());
+
+    private plain(handler: (req: Request) => Promise<unknown>) {
+        return async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+            try {
+                res.status(200).json(await handler(req));
+            } catch (error) {
+                next(error);
+            }
+        };
+    }
 }

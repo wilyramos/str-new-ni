@@ -700,39 +700,6 @@ export class ProductController {
     }
 
     // Get product with pagination
-    static async getNewProducts(req: Request, res: Response) {
-        try {
-            const { page = '1', limit = '10' } = req.query as {
-                page?: string;
-                limit?: string;
-            };
-
-            const pageNum = parseInt(page, 10);
-            const limitNum = parseInt(limit, 10);
-            const skip = (pageNum - 1) * limitNum;
-
-            const products = await Product.find({ esNuevo: true })
-                .skip(skip)
-                .limit(limitNum)
-                .sort({ createdAt: -1 })
-                .populate('brand', 'nombre slug')
-            // .populate('categoria', 'nombre slug');
-
-            const totalProducts = await Product.countDocuments({ esNuevo: true });
-
-            res.status(200).json({
-                products,
-                totalPages: Math.ceil(totalProducts / limitNum),
-                currentPage: pageNum,
-                totalProducts
-            });
-
-        } catch (error) {
-            res.status(500).json({ message: 'Error fetching new products' });
-            return;
-        }
-    }
-
     static async getProductsByFilter(req: Request, res: Response) {
         try {
             const {
@@ -1088,25 +1055,6 @@ export class ProductController {
         }
     }
 
-    static async getProductBySlug(req: Request, res: Response) {
-        try {
-            const { slug } = req.params;
-            const product = await Product.findOne({ slug })
-                .populate('categoria', 'nombre slug attributes')
-                .populate('brand', 'nombre slug')
-                .populate('line', 'nombre slug')
-                .populate('complementarios', 'nombre precio imagenes slug');
-
-            if (!product) {
-                res.status(404).json({ message: 'Product not found' });
-                return;
-            }
-            res.status(200).json(product);
-        } catch (error) {
-
-        }
-    }
-
 
     static async deleteProduct(req: Request, res: Response) {
         try {
@@ -1454,133 +1402,6 @@ export class ProductController {
             res.status(500).json({ message: 'Error al obtener productos relacionados' });
         }
     }
-
-    static async getDestacadosProducts(req: Request, res: Response) {
-        try {
-            // add pagination
-            const { page = '1', limit = '10' } = req.query as {
-                page?: string;
-                limit?: string;
-            };
-            const pageNum = parseInt(page, 10);
-            const limitNum = parseInt(limit, 10);
-            const skip = (pageNum - 1) * limitNum;
-            // Obtener productos destacados
-            const products = await Product.find({ esDestacado: true })
-                .skip(skip)
-                .limit(limitNum)
-                .sort({ createdAt: -1 })
-                .populate('brand', 'nombre slug')
-            // .populate('categoria', 'nombre slug');
-
-            const totalProducts = await Product.countDocuments({ esDestacado: true });
-            if (products.length === 0) {
-                res.status(404).json({ message: 'No se encontraron productos destacados' });
-                return;
-            }
-            res.status(200).json({
-                products,
-                totalPages: Math.ceil(totalProducts / limitNum),
-                currentPage: pageNum,
-                totalProducts
-            });
-        } catch (error) {
-            res.status(500).json({ message: 'Error fetching featured products' });
-            return;
-        }
-    }
-
-    static async getFrontPageProducts(req: Request, res: Response) {
-        try {
-            const { page = '1', limit = '10' } = req.query as {
-                page?: string;
-                limit?: string;
-            };
-            const pageNum = parseInt(page, 10);
-            const limitNum = parseInt(limit, 10);
-            const skip = (pageNum - 1) * limitNum;
-
-            const products = await Product.find({ isFrontPage: true })
-                .skip(skip)
-                .limit(limitNum)
-                .sort({ createdAt: -1 })
-                .populate('brand', 'nombre slug')
-            // .populate('categoria', 'nombre slug');
-
-            const totalProducts = await Product.countDocuments({ isFrontPage: true });
-
-            if (products.length === 0) {
-                res.status(404).json({ message: 'No se encontraron productos para la página principal' });
-                return;
-            }
-
-            res.status(200).json({
-                products,
-                totalPages: Math.ceil(totalProducts / limitNum),
-                currentPage: pageNum,
-                totalProducts
-            });
-        } catch (error) {
-            res.status(500).json({ message: 'Error fetching front page products' });
-            return;
-        }
-
-    }
-
-    static async getAllProductsSlug(req: Request, res: Response) {
-        try {
-            const products = await Product.find().select('slug updatedAt')
-            res.status(200).json(products);
-        } catch (error) {
-            res.status(500).json({ message: 'Error fetching all products slug' });
-            return;
-        }
-    }
-
-    static async getProductsByBrandSlug(req: Request, res: Response) {
-        try {
-            const { brandSlug } = req.params;
-            const { page = '1', limit = '10' } = req.query as {
-                page?: string;
-                limit?: string;
-            };
-
-            const pageNum = parseInt(page, 10);
-            const limitNum = parseInt(limit, 10);
-            const skip = (pageNum - 1) * limitNum;
-
-            console.log('brandSlug:', brandSlug);
-            const brand = await Brand.findOne({ slug: brandSlug });
-            console.log('brand:', brand);
-            if (!brand) {
-                res.status(404).json({ message: 'Marca no encontrada' });
-                return;
-            }
-            const products = await Product.find({ brand: brand._id })
-                .skip(skip)
-                .limit(limitNum)
-                .sort({ createdAt: -1 })
-                .populate('brand', 'nombre slug')
-            // .populate('categoria', 'nombre slug');
-
-            const totalProducts = await Product.countDocuments({ brand: brand._id });
-
-            if (products.length === 0) {
-                res.status(404).json({ message: 'No se encontraron productos para esta marca' });
-                return;
-            }
-            res.status(200).json({
-                products,
-                totalPages: Math.ceil(totalProducts / limitNum),
-                currentPage: pageNum,
-                totalProducts
-            });
-        } catch (error) {
-            res.status(500).json({ message: 'Error al obtener productos por marca' });
-            return;
-        }
-    }
-
 
     static async getProductsMainPage(req: Request, res: Response) {
         try {
