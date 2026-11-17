@@ -1,210 +1,81 @@
+// File: backend/src/modules/collection/collection.controller.ts
 import { Request, Response } from 'express';
-import { CollectionService, GetAllFilters } from './collection.service';
-import { COLLECTION_TYPES, CollectionType } from './collection.model';
+import { ApiResponse } from '../../utils/ApiResponse';
+import { catchAsync } from '../../utils/catchAsync';
+import { GetCollectionsQuery, PaginationQuery } from './collection.schema';
+import { CollectionService } from './collection.service';
 
-const collectionService = new CollectionService();
+export class CollectionController {
+    constructor(private readonly collectionService: CollectionService) { }
 
-export const createCollection = async (req: Request, res: Response): Promise<void> => {
-    try {
-        const collection = await collectionService.create(req.body);
-        res.status(201).json(collection);
-    } catch (error: any) {
-        res.status(400).json({ message: error.message });
-    }
-};
+    // ── Administración ───────────────────────────────────────────────────
 
-export const getAllCollections = async (req: Request, res: Response): Promise<void> => {
-    try {
-        const filters: GetAllFilters = {};
+    getAll = catchAsync(async (req: Request, res: Response) => {
+        const collections = await this.collectionService.getAll(req.query as unknown as GetCollectionsQuery);
+        ApiResponse.success(res, 200, 'Colecciones obtenidas', collections);
+    });
 
-        if (req.query.active !== undefined) {
-            filters.isActive = req.query.active === 'true';
-        }
-        if (req.query.type) {
-            const type = req.query.type as string;
-            if (!COLLECTION_TYPES.includes(type as CollectionType)) {
-                res.status(400).json({ message: `Tipo inválido. Valores permitidos: ${COLLECTION_TYPES.join(', ')}` });
-                return;
-            }
-            filters.type = type as CollectionType;
-        }
-        if (req.query.homepage !== undefined) {
-            filters.showInHomepage = req.query.homepage === 'true';
-        }
+    getById = catchAsync(async (req: Request, res: Response) => {
+        const collection = await this.collectionService.getById(req.params.id);
+        ApiResponse.success(res, 200, 'Colección obtenida', collection);
+    });
 
-        const collections = await collectionService.getAll(filters);
-        res.status(200).json(collections);
-    } catch (error: any) {
-        res.status(500).json({ message: error.message });
-    }
-};
+    create = catchAsync(async (req: Request, res: Response) => {
+        const collection = await this.collectionService.create(req.body);
+        ApiResponse.success(res, 201, 'Colección creada correctamente', collection);
+    });
 
-export const getCollectionById = async (req: Request, res: Response): Promise<void> => {
-    try {
-        const collection = await collectionService.getById(req.params.id);
-        if (!collection) {
-            res.status(404).json({ message: 'Colección no encontrada' });
-            return;
-        }
-        res.status(200).json(collection);
-    } catch (error: any) {
-        res.status(500).json({ message: error.message });
-    }
-};
+    update = catchAsync(async (req: Request, res: Response) => {
+        const collection = await this.collectionService.update(req.params.id, req.body);
+        ApiResponse.success(res, 200, 'Colección actualizada correctamente', collection);
+    });
 
-export const getCollectionBySlug = async (req: Request, res: Response): Promise<void> => {
-    try {
-        const collection = await collectionService.getBySlug(req.params.slug);
-        if (!collection) {
-            res.status(404).json({ message: 'Colección no encontrada' });
-            return;
-        }
+    delete = catchAsync(async (req: Request, res: Response) => {
+        const collection = await this.collectionService.delete(req.params.id);
+        ApiResponse.success(res, 200, 'Colección eliminada correctamente', collection);
+    });
 
-        const limit = Math.min(parseInt(req.query.limit as string) || 20, 100);
-        const page  = Math.max(parseInt(req.query.page  as string) || 1,  1);
-        const skip  = (page - 1) * limit;
+    reorder = catchAsync(async (req: Request, res: Response) => {
+        await this.collectionService.reorder(req.body.orderedIds);
+        ApiResponse.success(res, 200, 'Orden general actualizado correctamente');
+    });
 
-        const { products, total } = await collectionService.getProducts(
-            (collection._id as string).toString(),
-            { limit, skip }
-        );
+    reorderHomepage = catchAsync(async (req: Request, res: Response) => {
+        await this.collectionService.reorderHomepage(req.body.orderedIds);
+        ApiResponse.success(res, 200, 'Orden del inicio actualizado correctamente');
+    });
 
-        res.status(200).json({
-            collection,
-            products,
-            pagination: { total, page, limit, pages: Math.ceil(total / limit) },
-        });
-    } catch (error: any) {
-        res.status(500).json({ message: error.message });
-    }
-};
+    getProducts = catchAsync(async (req: Request, res: Response) => {
+        const result = await this.collectionService.getProducts(req.params.id, req.query as unknown as PaginationQuery);
+        ApiResponse.success(res, 200, 'Productos de la colección obtenidos', result);
+    });
 
-export const getHomepageSections = async (_req: Request, res: Response): Promise<void> => {
-    try {
-        const sections = await collectionService.getHomepageSections();
-        res.status(200).json(sections);
-    } catch (error: any) {
-        res.status(500).json({ message: error.message });
-    }
-};
+    addProducts = catchAsync(async (req: Request, res: Response) => {
+        await this.collectionService.addProducts(req.params.id, req.body.productIds);
+        ApiResponse.success(res, 200, 'Productos vinculados correctamente');
+    });
 
-export const getActivePromotions = async (_req: Request, res: Response): Promise<void> => {
-    try {
-        const promotions = await collectionService.getActivePromotions();
-        res.status(200).json(promotions);
-    } catch (error: any) {
-        res.status(500).json({ message: error.message });
-    }
-};
+    removeProduct = catchAsync(async (req: Request, res: Response) => {
+        await this.collectionService.removeProduct(req.params.id, req.params.productId);
+        ApiResponse.success(res, 200, 'Producto desvinculado correctamente');
+    });
 
-export const updateCollection = async (req: Request, res: Response): Promise<void> => {
-    try {
-        const collection = await collectionService.update(req.params.id, req.body);
-        if (!collection) {
-            res.status(404).json({ message: 'Colección no encontrada' });
-            return;
-        }
-        res.status(200).json(collection);
-    } catch (error: any) {
-        res.status(400).json({ message: error.message });
-    }
-};
+    // ── Tienda ───────────────────────────────────────────────────────────
 
-export const deleteCollection = async (req: Request, res: Response): Promise<void> => {
-    try {
-        const collection = await collectionService.softDelete(req.params.id);
-        if (!collection) {
-            res.status(404).json({ message: 'Colección no encontrada' });
-            return;
-        }
-        res.status(200).json({ message: 'Colección eliminada correctamente', collection });
-    } catch (error: any) {
-        // isSystem lanza error con mensaje específico
-        const status = error.message.includes('sistema') ? 403 : 500;
-        res.status(status).json({ message: error.message });
-    }
-};
+    getPublicBySlug = catchAsync(async (req: Request, res: Response) => {
+        const result = await this.collectionService.getPublicBySlug(req.params.slug, req.query as unknown as PaginationQuery);
+        ApiResponse.success(res, 200, 'Colección obtenida', result);
+    });
 
-export const addProductsToCollection = async (req: Request, res: Response): Promise<void> => {
-    try {
-        const { productIds } = req.body;
-        if (!Array.isArray(productIds) || productIds.length === 0) {
-            res.status(400).json({ message: 'productIds debe ser un arreglo no vacío' });
-            return;
-        }
-        await collectionService.addProducts(req.params.id, productIds);
-        res.status(200).json({ message: 'Productos vinculados correctamente' });
-    } catch (error: any) {
-        res.status(400).json({ message: error.message });
-    }
-};
+    getActive = catchAsync(async (_req: Request, res: Response) => {
+        ApiResponse.success(res, 200, 'Colecciones activas obtenidas', await this.collectionService.getActive());
+    });
 
-export const removeProductFromCollection = async (req: Request, res: Response): Promise<void> => {
-    try {
-        await collectionService.removeProduct(req.params.id, req.params.productId);
-        res.status(200).json({ message: 'Producto desvinculado correctamente' });
-    } catch (error: any) {
-        res.status(400).json({ message: error.message });
-    }
-};
+    getActivePromotions = catchAsync(async (_req: Request, res: Response) => {
+        ApiResponse.success(res, 200, 'Promociones vigentes obtenidas', await this.collectionService.getActivePromotions());
+    });
 
-export const getActiveCollections = async (_req: Request, res: Response): Promise<void> => {
-    try {
-        const collections = await collectionService.getAll({ isActive: true });
-        res.status(200).json(collections);
-    } catch (error: any) {
-        res.status(500).json({ message: error.message });
-    }
-};
-
-export const getCollectionProducts = async (req: Request, res: Response): Promise<void> => {
-    try {
-        const limit = Math.min(parseInt(req.query.limit as string) || 20, 100);
-        const page  = Math.max(parseInt(req.query.page  as string) || 1,  1);
-        const skip  = (page - 1) * limit;
-
-        const { products, total } = await collectionService.getProducts(
-            req.params.id,
-            { limit, skip }
-        );
-
-        res.status(200).json({
-            products,
-            pagination: { total, page, limit, pages: Math.ceil(total / limit) },
-        });
-    } catch (error: any) {
-        res.status(500).json({ message: error.message });
-    }
-};
-
-export const updateCollectionsOrder = async (req: Request, res: Response): Promise<void> => {
-    try {
-        const { orderedIds } = req.body;
-        
-        if (!Array.isArray(orderedIds) || orderedIds.length === 0) {
-            res.status(400).json({ message: 'orderedIds debe ser un arreglo de IDs no vacío' });
-            return;
-        }
-
-        await collectionService.updateOrder(orderedIds);
-        res.status(200).json({ message: 'Orden general actualizado correctamente' });
-    } catch (error: any) {
-        res.status(500).json({ message: error.message });
-    }
-};
-
-export const updateHomepageOrder = async (req: Request, res: Response): Promise<void> => {
-    try {
-        const { orderedIds } = req.body;
-        
-        if (!Array.isArray(orderedIds) || orderedIds.length === 0) {
-            res.status(400).json({ message: 'orderedIds debe ser un arreglo de IDs no vacío' });
-            return;
-        }
-
-        await collectionService.updateHomepageOrder(orderedIds);
-        res.status(200).json({ message: 'Orden del Home actualizado correctamente' });
-    } catch (error: any) {
-        res.status(500).json({ message: error.message });
-    }
-};
+    getHomepageSections = catchAsync(async (_req: Request, res: Response) => {
+        ApiResponse.success(res, 200, 'Secciones del inicio obtenidas', await this.collectionService.getHomepageSections());
+    });
+}

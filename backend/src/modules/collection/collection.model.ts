@@ -1,56 +1,57 @@
-//File: backend/src/modules/collection/collection.model.ts
+// File: backend/src/modules/collection/collection.model.ts
+// Colecciones de productos (destacados, ofertas, temporadas...) y su presencia en el inicio.
 
-import mongoose, { Schema, Document } from 'mongoose';
+import mongoose, { Schema, Types } from 'mongoose';
 
 export const COLLECTION_TYPES = [
     'featured',       // Curaduría editorial / Selección de expertos
     'new_arrivals',   // Novedades e ingresos recientes
-    'best_sellers',   // Los más vendidos / Confianza social
-    'on_sale',        // Productos en oferta / Urgencia
+    'best_sellers',   // Los más vendidos
+    'on_sale',        // Productos en oferta
     'promotion',      // Promociones comerciales generales
-    'theme',          // Agrupaciones por nicho / catálogo (Ej: Especial Gamer)
-    'editorial',      // Bloques de contenido especial o artículos
-    'seasonal'        // Temporadas (Black Friday, Navidad, Día del Padre)
+    'theme',          // Agrupaciones por nicho (Ej: Especial Gamer)
+    'editorial',      // Bloques de contenido especial
+    'seasonal',       // Temporadas (Black Friday, Navidad...)
 ] as const;
 
-export type CollectionType = typeof COLLECTION_TYPES[number];
-export type HomepageLayoutType = 'grid' | 'carousel'; // Estructura simplificada y limpia
+export const HOMEPAGE_LAYOUTS = ['grid', 'carousel'] as const;
 
-export interface ICollection extends Document {
+export type CollectionType = (typeof COLLECTION_TYPES)[number];
+export type HomepageLayoutType = (typeof HOMEPAGE_LAYOUTS)[number];
+
+// Tipo plano del dominio (no extiende Document).
+export interface ICollection {
+    _id: Types.ObjectId;
     name: string;
     slug: string;
     type: CollectionType;
-    description?: string;
-    image?: string;
-    bannerImage?: string;
-    color?: string;
+    description?: string | null;
+    image?: string | null;
+    bannerImage?: string | null;
+    color?: string | null;
     order: number;
-    startsAt?: Date;
-    endsAt?: Date;
-    badgeLabel?: string;
-    badgeColor?: string;
-    seoTitle?: string;
-    seoDescription?: string;
+    startsAt?: Date | null;
+    endsAt?: Date | null;
+    badgeLabel?: string | null;
+    badgeColor?: string | null;
+    seoTitle?: string | null;
+    seoDescription?: string | null;
     isActive: boolean;
-    isSystem: boolean; // Protege colecciones fijas del sistema
-    showInHomepage: boolean; // Renderizado condicional en la página de inicio
-    homepageOrder: number; // Orden jerárquico de la sección en el Home
-    maxHomepageItems: number; // Límite de productos para esta sección
-    homepageLayout: HomepageLayoutType; // Diseño visual de la sección ('grid' o 'carousel')
-    deletedAt?: Date;
-    createdAt?: Date;
-    updatedAt?: Date;
+    isSystem: boolean;          // Colecciones fijas del sistema: no se eliminan
+    showInHomepage: boolean;
+    homepageOrder: number;
+    maxHomepageItems: number;   // Límite de productos en su sección del inicio
+    homepageLayout: HomepageLayoutType;
+    deletedAt?: Date | null;
+    createdAt: Date;
+    updatedAt: Date;
 }
 
 const collectionSchema = new Schema<ICollection>(
     {
         name: { type: String, required: true, trim: true },
         slug: { type: String, required: true, trim: true },
-        type: {
-            type: String,
-            required: true,
-            enum: COLLECTION_TYPES,
-        },
+        type: { type: String, required: true, enum: COLLECTION_TYPES },
         description: { type: String, trim: true },
         image: { type: String, trim: true },
         bannerImage: { type: String, trim: true },
@@ -67,25 +68,18 @@ const collectionSchema = new Schema<ICollection>(
         showInHomepage: { type: Boolean, default: false },
         homepageOrder: { type: Number, default: 0 },
         maxHomepageItems: { type: Number, default: 8, min: 1, max: 50 },
-        homepageLayout: {
-            type: String,
-            enum: ['grid', 'carousel'],
-            default: 'grid'
-        },
+        homepageLayout: { type: String, enum: HOMEPAGE_LAYOUTS, default: 'grid' },
         deletedAt: { type: Date, default: null },
     },
     { timestamps: true }
 );
 
-// --- ÍNDICES DE UNICIDAD PARCIAL ---
+// Unicidad solo entre las colecciones no eliminadas
 collectionSchema.index({ slug: 1 }, { unique: true, partialFilterExpression: { deletedAt: null } });
 collectionSchema.index({ name: 1 }, { unique: true, partialFilterExpression: { deletedAt: null } });
 
-// --- ÍNDICES DE RENDIMIENTO ---
 collectionSchema.index({ isActive: 1, deletedAt: 1, type: 1, order: 1 });
 collectionSchema.index({ slug: 1, isActive: 1, deletedAt: 1 });
-
-// Índice Maestro para compilar el esqueleto dinámico de tu Home en milisegundos
 collectionSchema.index({ showInHomepage: 1, isActive: 1, deletedAt: 1, homepageOrder: 1 });
 
 const Collection = mongoose.model<ICollection>('Collection', collectionSchema);

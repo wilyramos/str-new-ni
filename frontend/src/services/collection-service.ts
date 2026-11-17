@@ -18,6 +18,12 @@ import { verifySession } from "../auth/dal";
 
 const API_URL = process.env.API_URL || "http://localhost:4000/api";
 
+/** El backend responde { success, message, data }: devuelve solo `data`. */
+async function unwrap(res: Response): Promise<unknown> {
+    const json = await res.json();
+    return json?.data;
+}
+
 async function authHeaders(includeContentType = true): Promise<HeadersInit> {
     const session = await verifySession();
     const headers: Record<string, string> = {
@@ -41,7 +47,7 @@ export const collectionService = {
             { headers: await authHeaders(false), cache: "no-store" }
         );
         if (!res.ok) throw new Error("Error al obtener las colecciones");
-        return collectionsArraySchema.parse(await res.json());
+        return collectionsArraySchema.parse(await unwrap(res));
     },
 
     async getById(id: string): Promise<Collection> {
@@ -50,7 +56,7 @@ export const collectionService = {
             cache: "no-store",
         });
         if (!res.ok) throw new Error("Error al obtener la colección");
-        return collectionSchema.parse(await res.json());
+        return collectionSchema.parse(await unwrap(res));
     },
 
     async create(payload: CreateCollectionPayload): Promise<Collection> {
@@ -63,7 +69,7 @@ export const collectionService = {
             const err = await res.json().catch(() => ({}));
             throw new Error(err.message || "Error al crear la colección");
         }
-        return collectionSchema.parse(await res.json());
+        return collectionSchema.parse(await unwrap(res));
     },
 
     async update(id: string, payload: UpdateCollectionPayload): Promise<Collection> {
@@ -76,7 +82,7 @@ export const collectionService = {
             const err = await res.json().catch(() => ({}));
             throw new Error(err.message || "Error al actualizar la colección");
         }
-        return collectionSchema.parse(await res.json());
+        return collectionSchema.parse(await unwrap(res));
     },
 
     async delete(id: string): Promise<Collection> {
@@ -88,8 +94,7 @@ export const collectionService = {
             const err = await res.json().catch(() => ({}));
             throw new Error(err.message || "Error al eliminar la colección");
         }
-        const data = await res.json();
-        return collectionSchema.parse(data.collection ?? data);
+        return collectionSchema.parse(await unwrap(res));
     },
 
     // ─── PRODUCTOS ────────────────────────────────────────────────────────────
@@ -124,7 +129,10 @@ export const collectionService = {
             { headers: await authHeaders(false), cache: "no-store" }
         );
         if (!res.ok) throw new Error("Error al obtener los productos de la colección");
-        return res.json();
+        return (await unwrap(res)) as {
+            products: CollectionProduct[];
+            pagination: { total: number; page: number; limit: number; pages: number };
+        };
     },
 
     // ─── PÚBLICO ──────────────────────────────────────────────────────────────
@@ -135,7 +143,7 @@ export const collectionService = {
             { next: { tags: [`collection-${slug}`] } }
         );
         if (!res.ok) throw new Error("Colección no encontrada");
-        return collectionDetailResponseSchema.parse(await res.json());
+        return collectionDetailResponseSchema.parse(await unwrap(res));
     },
 
     async getActivePromotions(): Promise<Collection[]> {
@@ -144,7 +152,7 @@ export const collectionService = {
             { next: { tags: ["promotions-active"] } }
         );
         if (!res.ok) throw new Error("Error al obtener las promociones activas");
-        return promotionsArraySchema.parse(await res.json());
+        return promotionsArraySchema.parse(await unwrap(res));
     },
 
     async getHomepageSections(): Promise<HomepageSection[]> {
@@ -153,7 +161,7 @@ export const collectionService = {
             { next: { tags: ["homepage-sections"] } }
         );
         if (!res.ok) throw new Error("Error al obtener las secciones del homepage");
-        return homepageSectionsResponseSchema.parse(await res.json());
+        return homepageSectionsResponseSchema.parse(await unwrap(res));
     },
 
     async updateGeneralOrder(orderedIds: string[]): Promise<void> {
@@ -194,7 +202,7 @@ export async function getActiveCollections(): Promise<Collection[]> {
             }
         );
         if (!res.ok) return [];
-        return collectionsArraySchema.parse(await res.json());
+        return collectionsArraySchema.parse(await unwrap(res));
     } catch (error) {
         console.error("Error fetching active collections:", error);
         return [];

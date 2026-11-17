@@ -1,43 +1,41 @@
+// File: backend/src/modules/collection/collection.router.ts
 import { Router } from 'express';
-import {
-    createCollection,
-    getAllCollections,
-    getCollectionById,
-    getCollectionBySlug,
-    getActivePromotions,
-    getHomepageSections,
-    updateCollection,
-    deleteCollection,
-    addProductsToCollection,
-    removeProductFromCollection,
-    getActiveCollections,
-    getCollectionProducts,
-    updateCollectionsOrder,
-    updateHomepageOrder,
-} from './collection.controller';
 import { authorizeAdminOrVendedor } from '../../middleware/auth.middleware';
+import { validateRequest } from '../../middleware/validate.middleware';
+import { collectionController } from './collection.container';
+import {
+    AddProductsSchema,
+    CollectionIdParamSchema,
+    CreateCollectionSchema,
+    GetCollectionBySlugSchema,
+    GetCollectionProductsSchema,
+    GetCollectionsSchema,
+    RemoveProductSchema,
+    ReorderCollectionsSchema,
+    UpdateCollectionSchema,
+} from './collection.schema';
 
 const router = Router();
 
-// ─── RUTAS PÚBLICAS (CLIENTE ANÓNIMO / ACCESO LIBRE) ──────────────────────────
-router.get('/public/homepage', getHomepageSections);
-router.get('/public/promotions', getActivePromotions);
-router.get('/public/active', getActiveCollections);
-router.get('/public/:slug', getCollectionBySlug);
+// ── Públicas (tienda) ─────────────────────────────────────────────────
+router.get('/public/homepage', collectionController.getHomepageSections);
+router.get('/public/promotions', collectionController.getActivePromotions);
+router.get('/public/active', collectionController.getActive);
+router.get('/public/:slug', validateRequest(GetCollectionBySlugSchema), collectionController.getPublicBySlug);
 
-// ─── RUTAS GESTIÓN COMERCIAL (RESTRINGIDAS: ADMIN Y VENDEDORES) ───────────────
-router.get('/', authorizeAdminOrVendedor, getAllCollections);
-router.post('/', authorizeAdminOrVendedor, createCollection);
-router.get('/:id', authorizeAdminOrVendedor, getCollectionById);
-router.put('/:id', authorizeAdminOrVendedor, updateCollection);
-router.delete('/:id', authorizeAdminOrVendedor, deleteCollection);
+// ── Gestión comercial ─────────────────────────────────────────────────
+router.use(authorizeAdminOrVendedor);
 
-router.put('/reorder/general', authorizeAdminOrVendedor, updateCollectionsOrder);
-router.put('/reorder/homepage', authorizeAdminOrVendedor, updateHomepageOrder);
+router.get('/', validateRequest(GetCollectionsSchema), collectionController.getAll);
+router.post('/', validateRequest(CreateCollectionSchema), collectionController.create);
+router.put('/reorder/general', validateRequest(ReorderCollectionsSchema), collectionController.reorder);
+router.put('/reorder/homepage', validateRequest(ReorderCollectionsSchema), collectionController.reorderHomepage);
+router.get('/:id', validateRequest(CollectionIdParamSchema), collectionController.getById);
+router.put('/:id', validateRequest(UpdateCollectionSchema), collectionController.update);
+router.delete('/:id', validateRequest(CollectionIdParamSchema), collectionController.delete);
 
-// ─── GESTIÓN DE PRODUCTOS (RESTRINGIDAS: ADMIN Y VENDEDORES) ──────────────────
-router.post('/:id/products', authorizeAdminOrVendedor, addProductsToCollection);
-router.delete('/:id/products/:productId', authorizeAdminOrVendedor, removeProductFromCollection);
-router.get('/:id/products/list', authorizeAdminOrVendedor, getCollectionProducts);
+router.post('/:id/products', validateRequest(AddProductsSchema), collectionController.addProducts);
+router.delete('/:id/products/:productId', validateRequest(RemoveProductSchema), collectionController.removeProduct);
+router.get('/:id/products/list', validateRequest(GetCollectionProductsSchema), collectionController.getProducts);
 
 export default router;
