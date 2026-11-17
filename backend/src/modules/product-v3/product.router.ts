@@ -11,6 +11,8 @@ import { CatalogController } from './catalog/catalog.controller';
 import { ProductAdminService } from './product-admin.service';
 import { ProductAdminController } from './product-admin.controller';
 import { createProductValidators } from './product.validators';
+import { ProductMediaService } from './product-media.service';
+import { ProductMediaController } from './product-media.controller';
 
 const router = Router();
 
@@ -24,6 +26,11 @@ const adminController = new ProductAdminController(new ProductAdminService(produ
 router.get('/', authorizeAdminOrVendedor, adminController.list);
 router.post('/', authorizeAdmin, createProductValidators, handleInputErrors, adminController.create);
 router.put('/:id', authorizeAdmin, adminController.update);
+
+// Imágenes (solo admin)
+const mediaController = new ProductMediaController(new ProductMediaService(productRepository));
+router.post('/:id/upload-images', authorizeAdmin, mediaController.uploadToProduct);
+router.post('/upload-images', authorizeAdmin, mediaController.uploadWebp);
 
 // Rutas específicas primero
 router.get(

@@ -126,6 +126,15 @@ export class ProductRepository implements IProductRepository {
         return await ProductModel.findById(id);
     }
 
+    // Agrega imágenes sin duplicar y devuelve el documento actualizado (o null si no existe)
+    async addImagesToSet(id: string, urls: string[]): Promise<any | null> {
+        return await ProductModel.findByIdAndUpdate(
+            id,
+            { $addToSet: { imagenes: { $each: urls } } },
+            { new: true }
+        );
+    }
+
     async saveProductDoc(doc: any): Promise<void> {
         await doc.save();
     }
