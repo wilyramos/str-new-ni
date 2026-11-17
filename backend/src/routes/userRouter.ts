@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { authenticate, isAdminOrVendedor, isAdmin } from '../middleware/auth';
+import { authenticate, isAdminOrVendedor, isAdmin } from '../middleware/auth.middleware';
 import { UserController } from '../controllers/UserController';
 
 const router = Router();

@@ -4,6 +4,7 @@ import { resend } from "../config/resend";
 import { baseEmailTemplate } from "./templates/baseEmailTemplate";
 import type { IOrderItem, OrderStatus } from "../models/Order";
 import User from "../models/User";
+import { env } from '../config/env';
 
 export class OrderEmail {
 
@@ -247,7 +248,7 @@ export class OrderEmail {
         <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-top:28px;">
           <tr>
             <td align="center">
-              <a href="${process.env.FRONTEND_URL}/admin/orders/${orderId}" target="_blank" 
+              <a href="${env.FRONTEND_URL}/admin/orders/${orderId}" target="_blank" 
                  style="background-color:#0f0f0f; color:#ffffff; padding:12px 24px; font-size:14px; font-weight:600; text-decoration:none; border-radius:6px; display:inline-block;">
                 Ver pedido en el Panel de Administración
               </a>

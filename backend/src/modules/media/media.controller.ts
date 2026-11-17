@@ -14,6 +14,7 @@ import fs from 'fs/promises';
 import { IMedia, Media } from './media.model';
 import { uuid } from 'zod/v4/mini';
 import cloudinary from '../../config/cloudinary';
+import { env } from '../../config/env';
 
 const parseForm = (req: Request): Promise<{ fields: formidable.Fields; files: formidable.Files }> => {
   const form = formidable({
@@ -150,17 +151,16 @@ static async signUpload(req: Request, res: Response, next: NextFunction): Promis
 
         const signature = cloudinary.utils.api_sign_request(
             paramsToSign,
-            process.env.CLOUDINARY_API_SECRET!
+            env.CLOUDINARY_API_SECRET!
         );
         
-        console.log('Generated signature:', signature);
 
         res.json({
             signature,
             timestamp,
             publicId,   // ej: "banners/uuid"
-            apiKey: process.env.CLOUDINARY_API_KEY,
-            cloudName: process.env.CLOUDINARY_CLOUD_NAME,
+            apiKey: env.CLOUDINARY_API_KEY,
+            cloudName: env.CLOUDINARY_CLOUD_NAME,
         });
     } catch (error) {
         next(error);

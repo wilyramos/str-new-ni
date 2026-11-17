@@ -2,8 +2,9 @@
 import { Router } from 'express';
 import { body, param } from 'express-validator';
 import { AuthController } from '../controllers/AuthController';
-import { handleInputErrors } from '../middleware/validation';
-import { authenticate, isAdminOrVendedor } from '../middleware/auth';
+import { handleInputErrors } from '../middleware/validate.middleware';
+import { authenticate, isAdminOrVendedor } from '../middleware/auth.middleware';
+import { loginRateLimiter, passwordResetRateLimiter } from '../middleware/rateLimit.middleware';
 
 
 const router = Router();
@@ -17,6 +18,7 @@ router.post('/register',
 )
 
 router.post('/login',
+    loginRateLimiter,
     body('email').isEmail().withMessage('Correo electrónico inválido'),
     body('password').notEmpty().withMessage('Contraseña es requerida'),
     handleInputErrors,
@@ -31,6 +33,7 @@ router.post('/google',
 )
 
 router.post('/forgot-password',
+    passwordResetRateLimiter,
     body('email').isEmail().withMessage('Correo electrónico inválido'),
     handleInputErrors,
     AuthController.forgotPassword,
@@ -63,6 +66,7 @@ router.post('/create-user-if-not-exists',
     body('numeroDocumento').notEmpty().withMessage('Número de documento es requerido'),
     body('telefono').optional().isString().withMessage('Teléfono debe ser una cadena de texto'),
     handleInputErrors,
+    authenticate,
     isAdminOrVendedor,
     AuthController.createUserIfNotExists,
 )

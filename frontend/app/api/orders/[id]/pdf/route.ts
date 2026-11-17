@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import getToken from "@/src/auth/token";
 
 type Params = Promise<{ id: string }>;
 
@@ -17,14 +18,16 @@ export async function GET(
         // Define your backend URL
         const backendUrl = process.env.API_URL;
 
-        // Optional: Extract auth token from cookies if your backend requires authentication
-        // const token = request.cookies.get("session_token")?.value;
+        const token = await getToken();
+        if (!token) {
+            return new NextResponse("No autorizado", { status: 401 });
+        }
 
         // Fetch the PDF from your Node.js backend
         const res = await fetch(`${backendUrl}/orders/${id}/pdf`, {
             method: "GET",
             headers: {
-                // "Authorization": `Bearer ${token}`, // Uncomment if auth is required
+                Authorization: `Bearer ${token}`,
             },
             cache: "no-store", // Ensures the PDF is always freshly generated
         });

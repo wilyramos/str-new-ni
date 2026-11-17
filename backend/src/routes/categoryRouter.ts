@@ -4,8 +4,8 @@ import { Router } from 'express';
 import { body } from 'express-validator';
 import multer from 'multer';
 import { CategoryController } from '../controllers/CategoryController';
-import { handleInputErrors } from '../middleware/validation';
-import { authenticate, isAdmin } from '../middleware/auth';
+import { handleInputErrors } from '../middleware/validate.middleware';
+import { authenticate, isAdmin } from '../middleware/auth.middleware';
 
 const router = Router();
 const upload = multer({ dest: 'uploads/' });

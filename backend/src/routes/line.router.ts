@@ -2,8 +2,8 @@
 
 import { Router } from 'express';
 import { LineController } from '../controllers/line.controller';
-import { authenticate, isAdmin, isAdminOrVendedor } from '../middleware/auth';
-// import { authenticate, isAdmin } from '../middleware/auth'; // Asumiendo que tienes auth
+import { authenticate, isAdmin, isAdminOrVendedor } from '../middleware/auth.middleware';
+// import { authenticate, isAdmin } from '../middleware/auth.middleware'; // Asumiendo que tienes auth
 
 const router = Router();
 

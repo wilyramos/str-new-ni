@@ -2,7 +2,7 @@
 import { Router } from 'express';
 import { userController } from './user.controller';
 import { authenticate, authorizeAdmin } from '../../middleware/auth.middleware';
-import { validateRequest } from '../../middleware/validate.middleware.v3';
+import { validateRequest } from '../../middleware/validate.middleware';
 import {
     CreateUserSchema,
     UpdateUserSchema,

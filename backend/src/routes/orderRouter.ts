@@ -1,8 +1,8 @@
 import { Router } from 'express';
 import { body, param } from 'express-validator';
 import { OrderController } from '../controllers/OrderController';
-import { handleInputErrors } from '../middleware/validation';
-import { authenticate, isAdmin } from '../middleware/auth';
+import { handleInputErrors } from '../middleware/validate.middleware';
+import { authenticate, isAdmin, isAdminOrVendedor } from '../middleware/auth.middleware';
 import { OrderStatus } from '../models/Order';
 
 const router = Router();
@@ -90,7 +90,8 @@ router.get('/reports/orders-by-city',
 );
 
 router.get('/:id/pdf',
-    // authenticate, //TODO:
+    authenticate,
+    isAdminOrVendedor,
     param('id').isMongoId().withMessage('ID no válido'),
     handleInputErrors,
     OrderController.generateOrderPDF
@@ -98,8 +99,8 @@ router.get('/:id/pdf',
 
 // Añade esta línea JUSTO DEBAJO de tu ruta de PDF anterior (rutas dinámicas)
 router.get('/:id/shipping-label',
-    // authenticate,
-    // isAdmin, // Solo el admin/almacén debería imprimir etiquetas de envío
+    authenticate,
+    isAdminOrVendedor,
     param('id').isMongoId().withMessage('ID no válido'),
     handleInputErrors,
     OrderController.generateShippingLabelPDF

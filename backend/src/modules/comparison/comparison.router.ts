@@ -4,7 +4,7 @@ import { Router } from 'express';
 import { body, param } from 'express-validator';
 import { comparisonController } from './comparison.controller';
 import { authorizeAdmin } from '../../middleware/auth.middleware';
-import { validateRequest } from '../../middleware/validate.middleware';
+import { handleInputErrors } from '../../middleware/validate.middleware';
 
 const router = Router();
 
@@ -16,7 +16,7 @@ router.get(
     '/product/:productId',
     [
         param('productId').isMongoId().withMessage('El ID del producto no es un ObjectId válido'),
-        validateRequest,
+        handleInputErrors,
     ],
     comparisonController.getByProduct
 );
@@ -25,7 +25,7 @@ router.get(
     '/slug/:slug',
     [
         param('slug').trim().notEmpty().withMessage('El slug es requerido'),
-        validateRequest,
+        handleInputErrors,
     ],
     comparisonController.getBySlug
 );
@@ -40,7 +40,7 @@ router.get(
     '/admin/:id',
     [
         param('id').isMongoId().withMessage('El ID ingresado no es un ObjectId válido'),
-        validateRequest,
+        handleInputErrors,
     ],
     comparisonController.getById
 );
@@ -54,7 +54,7 @@ router.post(
         body('veredictoRapido').trim().notEmpty().withMessage('El veredicto rápido es requerido'),
         body('especificaciones').optional().isArray(),
         body('faqItems').optional().isArray(),
-        validateRequest,
+        handleInputErrors,
     ],
     comparisonController.create
 );
@@ -67,7 +67,7 @@ router.put(
         body('products').optional().isArray({ min: 2 }).withMessage('Debe proveer al menos 2 productos a comparar'),
         body('products.*').optional().isMongoId().withMessage('Cada producto debe ser un ObjectId válido'),
         body('veredictoRapido').optional().trim().notEmpty().withMessage('El veredicto rápido no puede estar vacío'),
-        validateRequest,
+        handleInputErrors,
     ],
     comparisonController.update
 );
@@ -76,7 +76,7 @@ router.patch(
     '/admin/:id/toggle-status',
     [
         param('id').isMongoId().withMessage('El ID ingresado no es un ObjectId válido'),
-        validateRequest,
+        handleInputErrors,
     ],
     comparisonController.toggleStatus
 );
@@ -85,7 +85,7 @@ router.patch(
     '/admin/:id/toggle-featured',
     [
         param('id').isMongoId().withMessage('El ID ingresado no es un ObjectId válido'),
-        validateRequest,
+        handleInputErrors,
     ],
     comparisonController.toggleFeatured
 );
@@ -94,7 +94,7 @@ router.delete(
     '/admin/:id',
     [
         param('id').isMongoId().withMessage('El ID ingresado no es un ObjectId válido'),
-        validateRequest,
+        handleInputErrors,
     ],
     comparisonController.delete
 );

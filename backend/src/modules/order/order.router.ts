@@ -3,26 +3,10 @@
 import { Router } from 'express';
 import { body, param, query } from 'express-validator';
 import { orderController } from './order.controller';
-import { authenticate, isAdmin, isAdminOrVendedor } from '../../middleware/auth.middleware';
+import { authenticate, isAdmin, isAdminOrVendedor, optionalAuthenticate } from '../../middleware/auth.middleware';
 import { Request, Response, NextFunction } from 'express';
 
 const router = Router();
-
-// ── Middleware: Autenticación Opcional ───────────────────────────────────────
-
-const optionalAuthenticate = async (
-    req: Request,
-    res: Response,
-    next: NextFunction
-): Promise<void> => {
-    if (!req.headers.authorization?.startsWith('Bearer ')) return next();
-    try {
-        await authenticate(req, res, () => next());
-    } catch {
-        req.user = undefined;
-        next();
-    }
-};
 
 // ── Validadores Reutilizables ─────────────────────────────────────────────────
 

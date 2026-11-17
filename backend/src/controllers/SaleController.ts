@@ -20,7 +20,6 @@ export class SaleController {
             const {
                 customerId,
                 customerSnapshot,
-                employee,
                 items,
                 totalDiscountAmount = 0,
                 status = SaleStatus.COMPLETED,
@@ -91,7 +90,8 @@ export class SaleController {
             const sale = new Sale({
                 customer: customerId || undefined,
                 customerSnapshot: customerSnapshot || undefined,
-                employee,
+                // El vendedor es siempre el usuario autenticado.
+                employee: req.user!._id,
                 items: validatedItems,
                 totalPrice,
                 totalDiscountAmount,

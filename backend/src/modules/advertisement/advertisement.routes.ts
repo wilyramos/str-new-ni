@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { AdvertisementController } from './advertisement.controller';
-import { authenticate, isAdmin } from '../../middleware/auth';
+import { authenticate, isAdmin } from '../../middleware/auth.middleware';
 
 const router = Router();
 const adController = new AdvertisementController();

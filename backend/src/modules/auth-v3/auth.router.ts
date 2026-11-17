@@ -2,8 +2,9 @@
 import { Router } from 'express';
 import { authController } from './auth.controller';
 import { authenticate } from '../../middleware/auth.middleware';
-import { validateRequest } from '../../middleware/validate.middleware.v3';
+import { validateRequest } from '../../middleware/validate.middleware';
 import { LoginSchema, UpdatePasswordSchema } from './auth.schema';
+import { loginRateLimiter } from '../../middleware/rateLimit.middleware';
 
 const router = Router();
 
@@ -12,6 +13,7 @@ const router = Router();
 // ============================================================================
 router.post(
     '/login',
+    loginRateLimiter,
     validateRequest(LoginSchema),
     authController.login
 );

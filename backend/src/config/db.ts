@@ -1,13 +1,12 @@
 import mongoose from "mongoose";
-import dotenv from "dotenv";
 import colors from "colors";
 import { exit } from "node:process";
+import { env } from './env';
 
-dotenv.config();
 
 const connectDB = async () => {
     try {
-        const conn = await mongoose.connect(process.env.DATABASE_URL);
+        const conn = await mongoose.connect(env.DATABASE_URL);
         console.log(colors.cyan.bold(`MongoDB Conectado: ${conn.connection.host}`));
         return conn; 
         

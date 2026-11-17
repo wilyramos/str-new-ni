@@ -2,6 +2,7 @@
 
 import { resend } from "../config/resend";
 import { baseEmailTemplate } from "./templates/baseEmailTemplate";
+import { env } from '../config/env';
 
 interface SenEmailProps {
     to: string;
@@ -44,7 +45,7 @@ export class AuthEmailResend {
 
     static async sendEmailForgotPassword({ email, token }: { email: string; token: string }) {
         try {
-            const resetLink = `${process.env.FRONTEND_URL}/auth/reset-password?token=${token}`;
+            const resetLink = `${env.FRONTEND_URL}/auth/reset-password?token=${token}`;
 
             const emailContent = baseEmailTemplate({
                 title: "Restablecer contraseña",

@@ -7,6 +7,7 @@ import {
     ICreateOrderPayload,
     ICreateChargePayload
 } from './payment.provider.interface';
+import { env } from '../../config/env';
 
 interface CulqiResponse {
     id?: string;
@@ -31,7 +32,7 @@ export class CulqiProvider implements IPaymentProvider {
     private readonly baseURL = 'https://api.culqi.com/v2';
 
     constructor() {
-        this.secretKey = process.env.CULQI_SECRET_KEY || process.env.CULQI_API_KEY || '';
+        this.secretKey = env.CULQI_SECRET_KEY || env.CULQI_API_KEY || '';
         
         if (!this.secretKey) {
             throw new Error('[CulqiProvider] CRÍTICO: CULQI_SECRET_KEY no definida en .env');

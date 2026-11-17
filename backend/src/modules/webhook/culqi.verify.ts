@@ -1,3 +1,4 @@
+import { env } from '../../config/env';
 const CULQI_API_BASE = 'https://api.culqi.com/v2';
 
 export interface CulqiChargeVerification {
@@ -39,7 +40,7 @@ export async function validateCulqiCharge(chargeId: string): Promise<CulqiCharge
     try {
         const response = await fetch(`${CULQI_API_BASE}/charges/${chargeId}`, {
             headers: {
-                Authorization: `Bearer ${process.env.CULQI_API_KEY}`,
+                Authorization: `Bearer ${env.CULQI_API_KEY}`,
                 'Content-Type': 'application/json',
             },
         });
@@ -73,7 +74,7 @@ export async function validateCulqiOrder(culqiOrderId: string): Promise<CulqiOrd
     try {
         const response = await fetch(`${CULQI_API_BASE}/orders/${culqiOrderId}`, {
             headers: {
-                Authorization: `Bearer ${process.env.CULQI_API_KEY}`,
+                Authorization: `Bearer ${env.CULQI_API_KEY}`,
                 'Content-Type': 'application/json',
             },
         });

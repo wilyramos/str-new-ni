@@ -6,6 +6,7 @@ import { Media, IMedia, ResourceType, MediaFolder } from './media.model';
 import { AppError } from '../../utils/AppError';
 import { Types } from 'mongoose';
 import { MAX_IMAGE_SIZE_BYTES, MAX_VIDEO_SIZE_BYTES } from './media.constants';
+import { env } from '../../config/env';
 
 interface UploadResult {
     publicId: string;
@@ -34,7 +35,7 @@ export class MediaService {
     }
 
     private static assertCloudinaryUrl(url: string): void {
-        const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
+        const cloudName = env.CLOUDINARY_CLOUD_NAME;
         if (!url.includes(`res.cloudinary.com/${cloudName}`)) {
             throw new AppError('URL no pertenece a tu instancia de Cloudinary', 400);
         }

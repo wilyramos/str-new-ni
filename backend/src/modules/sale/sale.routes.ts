@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { authorizeAdminOrVendedor } from '../../middleware/auth.middleware';
 import {
     processSale,
     getSales,
@@ -12,6 +13,9 @@ import {
 } from './sale.controller';
 
 const router = Router();
+
+// POS / panel: solo personal autenticado
+router.use(authorizeAdminOrVendedor);
 
 // --- OPERACIONES DE VENTA ---
 router.post('/', processSale);           // Crear venta real

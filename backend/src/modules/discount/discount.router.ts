@@ -4,7 +4,7 @@ import { Router } from 'express';
 import { body, param } from 'express-validator';
 import { discountController } from './discount.controller';
 import { authenticate, isAdmin } from '../../middleware/auth.middleware';
-import { validateRequest } from '../../middleware/validate.middleware';
+import { handleInputErrors } from '../../middleware/validate.middleware';
 
 const router = Router();
 
@@ -15,7 +15,7 @@ router.post(
     [
         body('subtotal').isNumeric().withMessage('El subtotal debe ser un número válido'),
         body('cartItems').isArray({ min: 1 }).withMessage('El carrito no puede estar vacío'),
-        validateRequest
+        handleInputErrors
     ],
     discountController.evaluateAutomatic
 );
@@ -28,7 +28,7 @@ router.post(
         body('code').trim().notEmpty().withMessage('El código de cupón es requerido'),
         body('subtotal').isNumeric().withMessage('El subtotal debe ser un número válido'),
         body('cartItems').isArray({ min: 1 }).withMessage('El carrito no puede estar vacío'),
-        validateRequest
+        handleInputErrors
     ],
     discountController.validateCoupon
 );
@@ -45,7 +45,7 @@ router.post(
         body('title').trim().notEmpty().withMessage('El título de la promoción es requerido'),
         body('description').trim().notEmpty().withMessage('La descripción es requerida'),
         body('type').notEmpty().withMessage('El tipo de descuento es requerido'),
-        validateRequest
+        handleInputErrors
     ],
     discountController.create
 );
@@ -59,7 +59,7 @@ router.get(
     isAdmin,
     [
         param('code').trim().notEmpty().withMessage('El código del cupón es requerido'),
-        validateRequest
+        handleInputErrors
     ],
     discountController.getAnalytics
 );
@@ -72,7 +72,7 @@ router.get(
     isAdmin,
     [
         param('id').isMongoId().withMessage('El ID ingresado no es un ObjectId válido'),
-        validateRequest
+        handleInputErrors
     ],
     discountController.getById
 );
@@ -83,7 +83,7 @@ router.patch(
     isAdmin,
     [
         param('id').isMongoId().withMessage('El ID ingresado no es un ObjectId válido'),
-        validateRequest
+        handleInputErrors
     ],
     discountController.toggleStatus
 );
@@ -94,7 +94,7 @@ router.delete(
     isAdmin,
     [
         param('id').isMongoId().withMessage('El ID ingresado no es un ObjectId válido'),
-        validateRequest
+        handleInputErrors
     ],
     discountController.delete
 );

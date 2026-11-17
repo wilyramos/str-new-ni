@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { orderController } from './order.controller';
 import { authorizeAdmin } from '../../middleware/auth.middleware';
 import { authenticate } from '../../middleware/auth.middleware';
-import { validateRequest } from '../../middleware/validate.middleware.v3';
+import { validateRequest } from '../../middleware/validate.middleware';
 import {
     CreateOrderDTOSchema,
     ChargeOrderSchema,

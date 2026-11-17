@@ -2,6 +2,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { AppError } from '../utils/AppError';
 import { ApiResponse } from '../utils/ApiResponse';
+import { env } from '../config/env';
 
 export const globalErrorHandler = (
     err: any,
@@ -58,10 +59,10 @@ export const globalErrorHandler = (
     }
 
     // Ocultar detalles del sistema en producción si es un error no controlado (500)
-    if (statusCode === 500 && process.env.NODE_ENV === 'production') {
+    if (statusCode === 500 && env.NODE_ENV === 'production') {
         message = 'Ocurrió un error inesperado en el servidor.';
         details = null;
-    } else if (statusCode === 500 && process.env.NODE_ENV !== 'production') {
+    } else if (statusCode === 500 && env.NODE_ENV !== 'production') {
         // En desarrollo, adjuntamos el stack trace para debugging
         details = {
             error: err.message,

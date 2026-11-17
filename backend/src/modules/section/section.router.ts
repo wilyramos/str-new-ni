@@ -2,7 +2,7 @@
 
 import { Router } from 'express';
 import { SectionController } from './section.controller';
-import { authenticate, isAdmin } from '../../middleware/auth';
+import { authenticate, isAdmin } from '../../middleware/auth.middleware';
 
 const router = Router();
 const sectionController = new SectionController();

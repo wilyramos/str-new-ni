@@ -1,7 +1,7 @@
 // File: backend/src/modules/claim/claim.routes.ts
 import { Router } from 'express';
 import { ClaimController } from './claim.controller';
-import { authenticate, isAdminOrVendedor } from '../../middleware/auth';
+import { authenticate, isAdminOrVendedor } from '../../middleware/auth.middleware';
 
 const router = Router();
 

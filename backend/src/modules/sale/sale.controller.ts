@@ -10,7 +10,8 @@ const saleService = new SaleService();
  */
 export const processSale: RequestHandler = async (req, res) => {
     try {
-        const sale = await saleService.createSale(req.body);
+        // El vendedor es siempre el usuario autenticado, nunca un id enviado por el cliente.
+        const sale = await saleService.createSale({ ...req.body, employee: req.user!._id });
         res.status(201).json({
             success: true,
             message: 'Venta procesada con éxito',
@@ -28,7 +29,7 @@ export const processSale: RequestHandler = async (req, res) => {
  */
 export const createQuote: RequestHandler = async (req, res) => {
     try {
-        const quote = await saleService.createQuote(req.body);
+        const quote = await saleService.createQuote({ ...req.body, employee: req.user!._id });
         res.status(201).json({
             success: true,
             message: 'Proforma guardada con éxito',
@@ -69,12 +70,8 @@ export const getSales: RequestHandler = async (req, res) => {
 export const convertQuote: RequestHandler = async (req, res) => {
     try {
         const { id } = req.params;
-        const { employeeId, paymentMethod } = req.body;
-
-        if (!employeeId) {
-            res.status(400).json({ success: false, message: 'ID de empleado requerido' });
-            return;
-        }
+        const { paymentMethod } = req.body;
+        const employeeId = String(req.user!._id);
 
         const sale = await saleService.convertQuoteToSale(id, employeeId, paymentMethod);
         res.status(200).json({

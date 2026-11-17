@@ -6,6 +6,7 @@ import Token from '../models/Token';
 import { generateToken } from '../utils/token';
 import { AuthEmailResend } from '../emails/AuthEmailResend';
 import { googleClient } from '../config/googleClient';
+import { env } from '../config/env';
 
 export class AuthController {
 
@@ -106,7 +107,7 @@ export class AuthController {
 
             const ticket = await googleClient.verifyIdToken({
                 idToken: credential,
-                audience: process.env.GOOGLE_CLIENT_ID
+                audience: env.GOOGLE_CLIENT_ID
             });
 
             // console.log("Google Ticket:", ticket);

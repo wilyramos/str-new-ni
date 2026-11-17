@@ -1,8 +1,8 @@
 import { Router } from 'express';
 import { body, param } from 'express-validator';
-import { handleInputErrors } from '../middleware/validation';
+import { handleInputErrors } from '../middleware/validate.middleware';
 import { SaleController } from '../controllers/SaleController';
-import { authenticate, isAdminOrVendedor } from '../middleware/auth';
+import { authenticate, isAdminOrVendedor } from '../middleware/auth.middleware';
 
 
 const router = Router();
@@ -59,8 +59,8 @@ router.get('/',
 
 // Generar pdf
 router.get('/:id/pdf',
-    // authenticate,
-    // isAdminOrVendedor,
+    authenticate,
+    isAdminOrVendedor,
     SaleController.getSalePdf,
 );
 
@@ -76,29 +76,29 @@ router.get('/:id/pdf',
 // ****************//
 // REPORTS
 router.get('/report/metrics',
-    // authenticate,
-    // isAdminOrVendedor,
+    authenticate,
+    isAdminOrVendedor,
     SaleController.getSalesReport,
 )
 
 router.get('/report/summary',
-    // authenticate,
-    // isAdminOrVendedor,
+    authenticate,
+    isAdminOrVendedor,
     SaleController.getSalesSummary,
 )
 
 // GET TOP PRODUCTS
 router.get('/report/top-products',
-    // authenticate,
-    // isAdminOrVendedor,
+    authenticate,
+    isAdminOrVendedor,
     SaleController.getTopProducts,
 )
 
 // GET REPORTS BY VENDORS
 
 router.get("/report/vendors",
-    // authenticate,
-    // isAdminOrVendedor,
+    authenticate,
+    isAdminOrVendedor,
     SaleController.getReportByVendors,
 )
     

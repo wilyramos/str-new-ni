@@ -2,7 +2,7 @@
 
 import { Router } from 'express';
 import { PageController } from './page.controller';
-import { authenticate, isAdmin } from '../../middleware/auth';
+import { authenticate, isAdmin } from '../../middleware/auth.middleware';
 
 const router = Router();
 const pageController = new PageController();

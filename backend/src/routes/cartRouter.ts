@@ -1,8 +1,8 @@
 import { Router } from 'express';
 import { body, param } from 'express-validator';
 import { validationResult } from 'express-validator';
-import { handleInputErrors } from '../middleware/validation';
-import { authenticate } from '../middleware/auth';
+import { handleInputErrors } from '../middleware/validate.middleware';
+import { authenticate } from '../middleware/auth.middleware';
 import { CartController } from '../controllers/CartController';
 
 const router = Router();

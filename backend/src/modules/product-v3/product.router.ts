@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { ProductController } from './product.controller';
 import { ProductService } from './product.service';
 import { ProductRepository } from './repositories/product.repository';
-import { validateRequest } from '../../middleware/validate.middleware.v3';
+import { validateRequest } from '../../middleware/validate.middleware';
 import { searchAdminSchema } from './product.schema';
 import { authorizeAdmin } from '../../middleware/auth.middleware';
 

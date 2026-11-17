@@ -2,11 +2,11 @@
 
 
 import { MercadoPagoConfig, Preference, Payment } from "mercadopago";
+import { env } from '../config/env';
 
-// dotenv.config();
 
 const mercadopago = new MercadoPagoConfig({
-    accessToken: process.env.MERCADOPAGO_ACCESS_TOKEN || '',
+    accessToken: env.MERCADOPAGO_ACCESS_TOKEN || '',
 })
 
 const preference = new Preference(mercadopago);

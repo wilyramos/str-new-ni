@@ -20,18 +20,11 @@ export const getStatus: RequestHandler = async (req, res) => {
 
 export const open: RequestHandler = async (req, res) => {
     try {
-        const { initialBalance, userId } = req.body as { initialBalance: number; userId: string };
-        console.log("Intentando abrir caja con:", { initialBalance, userId });
+        // El responsable es siempre el usuario autenticado, nunca un id enviado por el cliente.
+        const { initialBalance } = req.body as { initialBalance: number };
+        const userId = String(req.user!._id);
 
-        if (!userId) {
-            console.warn("Falta userId en la solicitud de apertura de caja");
-            res.status(400).json({ success: false, message: "User ID requerido" });
-            return; // El return aquí es 'void', lo cual es correcto para RequestHandler
-        }
-
-        console.log("Llamando a cashService.openShift...");
         const shift = await cashService.openShift(userId, initialBalance);
-        console.log("Caja abierta con éxito:", shift);
         res.status(201).json({ success: true, shift });
     } catch (error: unknown) {
         const message = error instanceof Error ? error.message : 'Error al abrir caja';
@@ -52,7 +45,8 @@ export const addMovement: RequestHandler = async (req, res) => {
 
 export const close: RequestHandler = async (req, res) => {
     try {
-        const { shiftId, realBalance, userId, notes } = req.body;
+        const { shiftId, realBalance, notes } = req.body;
+        const userId = String(req.user!._id);
         const shift = await cashService.closeShift(shiftId, realBalance, userId, notes);
         res.status(200).json({ success: true, shift });
     } catch (error: unknown) {

@@ -1,12 +1,12 @@
 // File: frontend/app/api/sales/[id]/pdf/route.ts
 
 import { NextResponse } from "next/server";
+import getToken from "@/src/auth/token";
 
 type params = Promise<{
     id: string;
 }>;
 
-// TODO: AÑADIR autenticación
 
 export async function GET(
     request: Request,
@@ -15,9 +15,14 @@ export async function GET(
     try {
         const { id } = await params;
 
+        const token = await getToken();
+        if (!token) {
+            return new NextResponse("No autorizado", { status: 401 });
+        }
+
         const res = await fetch(`${process.env.API_URL}/sales/${id}/pdf`, {
             method: "GET",
-            // headers: { Authorization: `Bearer ${token}` } si necesitas auth
+            headers: { Authorization: `Bearer ${token}` },
         });
 
         if (!res.ok) {

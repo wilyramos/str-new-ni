@@ -3,7 +3,6 @@
 import express from 'express'
 import morgan from 'morgan'
 import connectDB from './config/db'
-import dotenv from 'dotenv'
 import cors from 'cors'
 
 // Middleware y utilidades
@@ -55,10 +54,15 @@ import authRouterV3 from './modules/auth-v3/auth.router';
 import setupSwagger from './config/swagger.config'
 import { seedSystemCollections } from './seeds/systemCollections'
 import { initOrderCleanupJob } from './jobs/orderCleanup.job'
+import { env } from './config/env';
 
-dotenv.config()
 
 const app = express()
+
+// Necesario detrás de un proxy para que req.ip (rate limiting) sea la IP real del cliente.
+if (env.TRUST_PROXY !== undefined) {
+    app.set('trust proxy', env.TRUST_PROXY)
+}
 
 connectDB()
     .then(async () => {
@@ -79,7 +83,7 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }))
 
 const allowedOrigins = [
-    process.env.FRONTEND_URL,
+    env.FRONTEND_URL,
     'http://localhost:3000'
 ];
 

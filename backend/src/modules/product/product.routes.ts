@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { authorizeAdminOrVendedor } from '../../middleware/auth.middleware';
 import { 
     getPosProducts, 
     getByBarcode, 
@@ -12,6 +13,9 @@ import {
 } from './product.controller';
 
 const router = Router();
+
+// POS / panel: solo personal autenticado
+router.use(authorizeAdminOrVendedor);
 
 // Rutas para el POS
 router.get('/pos', getPosProducts);

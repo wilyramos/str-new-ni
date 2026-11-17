@@ -2,6 +2,7 @@
 
 import Order, { PaymentStatus } from '../../models/Order';
 import { AppError } from '../../utils/AppError';
+import { env } from '../../config/env';
 
 export interface ProcessCulqiDTO {
     token?: string;
@@ -20,7 +21,7 @@ export const checkoutService = {
         if (!token && !culqiOrderId) throw new AppError("Payload inválido", 400);
         if (!amount || !email || !orderNumber) throw new AppError("Faltan parámetros requeridos", 400);
 
-        const culqiPrivateKey = process.env.CULQI_API_KEY;
+        const culqiPrivateKey = env.CULQI_API_KEY;
         if (!culqiPrivateKey) throw new AppError("CULQI_API_KEY no definida", 500);
 
         const existingOrder = await Order.findOne({ orderNumber });

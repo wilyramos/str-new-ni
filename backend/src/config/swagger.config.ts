@@ -2,6 +2,7 @@ import swaggerJsdoc from 'swagger-jsdoc'
 import swaggerUi from 'swagger-ui-express'
 import { Express } from 'express'
 import path from 'path'
+import { env } from './env';
 
 const getApiPaths = () => {
     const basePath = process.cwd()
@@ -15,7 +16,7 @@ const getApiPaths = () => {
         path.join(basePath, 'src/swagger.docs.ts'), 
     ]
 
-    if (process.env.NODE_ENV === 'development') {
+    if (env.NODE_ENV === 'development') {
         console.log('[Swagger] Buscando documentación en:')
         apiPaths.forEach(p => {
             console.log(`   ✓ ${p}`)
@@ -43,11 +44,11 @@ const options = {
         },
         servers: [
             {
-                url: process.env.API_URL || `http://localhost:${process.env.PORT || 4000}`,
+                url: env.API_URL || `http://localhost:${env.PORT || 4000}`,
                 description: 'Production Server'
             },
             {
-                url: `http://localhost:${process.env.PORT || 4000}`,
+                url: `http://localhost:${env.PORT || 4000}`,
                 description: 'Development Server'
             }
         ],
@@ -252,7 +253,7 @@ try {
     specs = swaggerJsdoc(options)
     const pathCount = Object.keys(specs.paths || {}).length
 
-    if (process.env.NODE_ENV === 'development') {
+    if (env.NODE_ENV === 'development') {
         console.log(`[Swagger] Especificación generada correctamente`)
         console.log(`[Swagger] Total de endpoints: ${pathCount}`)
 
@@ -299,10 +300,10 @@ export const setupSwagger = (app: Express) => {
         res.send(specs)
     })
 
-    if (process.env.NODE_ENV === 'development') {
+    if (env.NODE_ENV === 'development') {
         console.log('[Swagger] Disponible en:')
-        console.log(` UI: http://localhost:${process.env.PORT || 4000}/api-docs`)
-        console.log(` JSON: http://localhost:${process.env.PORT || 4000}/api-docs.json`)
+        console.log(` UI: http://localhost:${env.PORT || 4000}/api-docs`)
+        console.log(` JSON: http://localhost:${env.PORT || 4000}/api-docs.json`)
     }
 }
 

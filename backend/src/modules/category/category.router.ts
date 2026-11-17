@@ -4,7 +4,7 @@ import { Router } from 'express';
 import { param } from 'express-validator';
 import { categoryController } from './category.controller';
 import { authorizeAdmin } from '../../middleware/auth.middleware';
-import { validateRequest } from '../../middleware/validate.middleware.v3';
+import { validateRequest } from '../../middleware/validate.middleware';
 import { 
     CreateCategorySchema, 
     UpdateCategorySchema, 

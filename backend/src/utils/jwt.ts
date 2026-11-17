@@ -2,6 +2,7 @@
 
 import jwt from 'jsonwebtoken';
 import Types from 'mongoose';
+import { env } from '../config/env';
 
 type UserPayload = {
     id: Types.ObjectId
@@ -9,7 +10,7 @@ type UserPayload = {
 
 export const generateJWT = (payload: UserPayload) => {
 
-    const token = jwt.sign(payload, process.env.JWT_SECRET, { 
+    const token = jwt.sign(payload, env.JWT_SECRET, { 
         expiresIn: '90d'
     })
     

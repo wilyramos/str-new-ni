@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import getToken from "@/src/auth/token";
 
 type Params = Promise<{ id: string }>;
 
@@ -14,9 +15,14 @@ export async function GET(
 
         const backendUrl = process.env.API_URL;
 
+        const token = await getToken();
+        if (!token) {
+            return new NextResponse("No autorizado", { status: 401 });
+        }
+
         const res = await fetch(`${backendUrl}/orders/${id}/shipping-label`, {
             method: "GET",
-            // headers: { "Authorization": `Bearer ${token}` }, // Tu auth aquí
+            headers: { Authorization: `Bearer ${token}` },
             cache: "no-store",
         });
 
