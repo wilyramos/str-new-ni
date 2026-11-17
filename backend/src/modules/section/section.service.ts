@@ -1,261 +1,134 @@
 // File: backend/src/modules/section/section.service.ts
+// Secciones de la página de inicio. Cada tipo exige contenido distinto:
+//   - rich_text: solo texto (settings.bodyText), sin bloques.
+//   - product_grid: bloques con producto, imagen o video.
+//   - featured_collections: bloques con imagen o video.
 
-import { UpdateQuery, Types } from 'mongoose';
 import slugify from 'slugify';
-import { Section, ISection, ISectionBlock } from './section.model';
 import { AppError } from '../../utils/AppError';
+import { SectionType } from './section.model';
+import {
+    CreateSectionDto,
+    GetSectionsQuery,
+    ReorderSectionItem,
+    SectionBlockDto,
+    UpdateSectionDto,
+} from './section.schema';
+import { ISectionRepository, SectionChanges } from './repositories/section.repository.interface';
+
+export const toSectionSlug = (text: string): string => slugify(text, { lower: true, strict: true, trim: true, locale: 'es' });
 
 export class SectionService {
-    /**
-     * Obtiene todas las secciones activas ordenadas de manera ascendente.
-     */
-    async getActiveSections(): Promise<ISection[]> {
-        return await Section.find({ isActive: true })
-            .sort({ order: 1 })
-            .populate({
-                path: 'blocks.productId',
-                select: 'nombre precio imagenes slug stock'
-            })
-            .lean();
+    constructor(private readonly sectionRepository: ISectionRepository) { }
+
+    async getActive() {
+        return await this.sectionRepository.findActive();
     }
 
-    /**
-     * Obtiene el listado completo y paginado de secciones para el CMS administrativo.
-     */
-    async getAllSections(page: number = 1, limit: number = 10): Promise<{
-        data: ISection[];
-        meta: { total: number; page: number; pages: number; limit: number }
-    }> {
-        const skip = (page - 1) * limit;
-
-        const [data, total] = await Promise.all([
-            Section.find()
-                .sort({ order: 1 })
-                .skip(skip)
-                .limit(limit)
-                .populate({
-                    path: 'blocks.productId',
-                    select: 'nombre precio imagenes slug stock'
-                })
-                .lean(),
-            Section.countDocuments()
-        ]);
-
-        const pages = Math.ceil(total / limit);
-
-        return {
-            data: data as ISection[],
-            meta: { total, page, pages, limit }
-        };
+    async getAll({ page, limit }: GetSectionsQuery) {
+        const { items, total } = await this.sectionRepository.findPaginated(page, limit);
+        return { items, total, page, limit };
     }
 
-    /**
-     * Recupera el detalle de una sección basándose en su ID binario único.
-     */
-    async getSectionById(id: string): Promise<ISection> {
-        if (!Types.ObjectId.isValid(id)) {
-            throw new AppError('El identificador de sección provisto es inválido.', 400);
-        }
-
-        const section = await Section.findById(id)
-            .populate({
-                path: 'blocks.productId',
-                select: 'nombre precio imagenes slug stock'
-            })
-            .lean();
-
-        if (!section) {
-            throw new AppError('La sección estructural solicitada no existe.', 404);
-        }
-
-        return section as ISection;
+    async getById(id: string) {
+        const section = await this.sectionRepository.findById(id);
+        if (!section) throw new AppError('La sección solicitada no existe.', 404);
+        return section;
     }
 
-    /**
-     * Recupera una sección activa filtrando por su identificador slug único.
-     */
-    async getSectionBySlug(slug: string): Promise<ISection> {
-        const section = await Section.findOne({ slug, isActive: true })
-            .populate({
-                path: 'blocks.productId',
-                select: 'nombre precio imagenes slug stock'
-            })
-            .then(res => res ? res.toObject() : null); // Lean alternativo compatible con hooks pre-save si fueran necesarios
-
-        if (!section) {
-            throw new AppError(`Sección bajo el identificador '${slug}' no encontrada o inactiva.`, 404);
-        }
-
-        return section as ISection;
+    async getBySlug(slug: string) {
+        const section = await this.sectionRepository.findActiveBySlug(slug);
+        if (!section) throw new AppError(`Sección '${slug}' no encontrada o inactiva.`, 404);
+        return section;
     }
 
-    /**
-     * Registra una nueva sección en el sistema sanitizando las colisiones de ruteo.
-     */
-    async createSection(sectionData: Partial<ISection>): Promise<ISection> {
-        if (!sectionData.title) {
-            throw new AppError('El título es requerido para inicializar la sección.', 400);
-        }
+    async create(data: CreateSectionDto) {
+        const isRichText = data.type === 'rich_text';
+        if (!isRichText) this.validateBlocks(data.type, data.blocks ?? []);
 
-        sectionData.slug = await this.generateUniqueSlug(sectionData.title);
+        const slug = await this.uniqueSlug(this.buildSlug(data.title));
+        const { bodyText, ...otherSettings } = data.settings ?? {};
 
-        if (sectionData.type === 'rich_text') {
-            sectionData.blocks = [];
-        } else {
-            if (sectionData.settings) {
-                sectionData.settings = { ...sectionData.settings, bodyText: undefined };
-            }
-            this.sanitizeAndValidateBlocks(sectionData.type, sectionData.blocks);
-        }
-
-        const newSection = new Section(sectionData);
-        return await newSection.save();
-    }
-
-    /**
-     * Actualiza las propiedades o colecciones de bloques de una sección mediante operaciones atómicas.
-     */
-    // File: backend/src/modules/section/section.service.ts
-
-    async updateSection(id: string, updateData: UpdateQuery<ISection>): Promise<ISection> {
-        if (!Types.ObjectId.isValid(id)) {
-            throw new AppError('El identificador de sección provisto es inválido.', 400);
-        }
-
-        if (updateData.title) {
-            const generatedSlug = slugify(updateData.title, { lower: true, strict: true, trim: true, locale: "es" });
-
-            const colision = await Section.findOne({ slug: generatedSlug, _id: { $ne: id } });
-            if (colision) {
-                throw new AppError(`El título ingresado genera un slug '${generatedSlug}' ya utilizado en otra sección.`, 400);
-            }
-            updateData.slug = generatedSlug;
-        }
-
-        // Aseguramos la existencia de los operadores atómicos para evitar colisiones
-        if (!updateData.$unset) updateData.$unset = {};
-
-        if (updateData.type === 'rich_text') {
-            updateData.blocks = [];
-            updateData.$unset.blocks = "";
-        } else {
-            this.sanitizeAndValidateBlocks(updateData.type, updateData.blocks);
-
-            // Si el cliente envía el objeto "settings", lo aplanamos a la raíz usando notación de puntos
-            // Esto evita el conflicto atómico de modificar "settings" y hacer $unset en "settings.bodyText"
-            if (updateData.settings) {
-                if (updateData.settings.gridColumns !== undefined) {
-                    updateData["settings.gridColumns"] = updateData.settings.gridColumns;
-                }
-                delete updateData.settings; // Eliminamos el objeto agrupado para evitar colisiones
-            }
-
-            // Removemos de forma segura la propiedad obsoleta en la base de datos
-            updateData.$unset["settings.bodyText"] = "";
-        }
-
-        const updatedSection = await Section.findByIdAndUpdate(
-            id,
-            updateData,
-            { new: true, runValidators: true }
-        ).populate({
-            path: 'blocks.productId',
-            select: 'nombre precio imagenes slug stock'
+        return await this.sectionRepository.create({
+            ...data,
+            slug,
+            // El texto solo aplica a rich_text y los bloques solo al resto.
+            settings: isRichText ? { ...otherSettings, bodyText } : otherSettings,
+            blocks: isRichText ? [] : (data.blocks ?? []),
         });
-
-        if (!updatedSection) {
-            throw new AppError('No se encontró la sección para procesar los cambios.', 404);
-        }
-
-        return updatedSection;
     }
 
+    async update(id: string, data: UpdateSectionDto) {
+        const current = await this.sectionRepository.findById(id);
+        if (!current) throw new AppError('No se encontró la sección para procesar los cambios.', 404);
 
-    // Modificar exclusivamente el método sanitizeAndValidateBlocks dentro de la clase SectionService:
-private sanitizeAndValidateBlocks(type: string | undefined, blocks: ISectionBlock[] | undefined): void {
-    if (!blocks || !Array.isArray(blocks)) return;
+        // Si no se envía el tipo, las reglas se aplican según el tipo guardado.
+        const type: SectionType = data.type ?? current.type;
+        const { settings, blocks, ...fields } = data;
+        const changes: SectionChanges = { set: { ...fields }, unset: [] };
 
-    if (blocks.length > 8) {
-        throw new AppError('Operación denegada. La sección no puede contener más de 8 bloques de contenido.', 400);
-    }
-
-    for (const [index, block] of blocks.entries()) {
-        const rawProductId = block.productId as unknown as string | undefined;
-
-        if (rawProductId === "" || (typeof rawProductId === "string" && rawProductId.trim() === "")) {
-            delete block.productId;
-        } else if (block.productId && !Types.ObjectId.isValid(block.productId.toString())) {
-            throw new AppError(`El bloque #${index + 1} posee un identificador de producto inválido para la base de datos.`, 400);
-        }
-
-        // Validación polimórfica adaptada para admitir videos en lugar de imágenes obligatorias
-        if (type === 'product_grid' && !block.productId && !block.imageUrl && !block.videoUrl) {
-            throw new AppError(`El bloque #${index + 1} de la cuadrícula requiere un ID de producto, una imagen o un video por lo menos.`, 400);
-        }
-        if (type === 'featured_collections' && !block.imageUrl && !block.videoUrl) {
-            throw new AppError(`El bloque #${index + 1} de la grilla requiere subir al menos una miniatura o un recurso de video válido.`, 400);
-        }
-    }
-}
-
-    /**
-     * Remueve de forma definitiva un registro de sección de la base de datos.
-     */
-    async deleteSection(id: string): Promise<ISection> {
-        if (!Types.ObjectId.isValid(id)) {
-            throw new AppError('El identificador de sección provisto es inválido.', 400);
-        }
-
-        const deletedSection = await Section.findByIdAndDelete(id);
-
-        if (!deletedSection) {
-            throw new AppError('No se localizó la sección requerida para eliminación.', 404);
-        }
-
-        return deletedSection;
-    }
-
-    /**
-     * Actualiza los índices de ordenamiento posicional en lote de múltiples secciones (Drag & Drop).
-     */
-    async reorderSections(orders: { id: string; order: number }[]): Promise<void> {
-        if (!Array.isArray(orders) || orders.length === 0) {
-            throw new AppError('El cuerpo de la petición debe contener un lote de órdenes estructural válido.', 400);
-        }
-
-        const bulkOps = orders.map((item) => {
-            if (!Types.ObjectId.isValid(item.id)) {
-                throw new AppError(`El ID '${item.id}' enviado en el lote de ordenamiento no es válido.`, 400);
+        if (data.title) {
+            const slug = this.buildSlug(data.title);
+            if (await this.sectionRepository.existsSlug(slug, id)) {
+                throw new AppError(`El título genera el slug '${slug}', ya usado por otra sección.`, 409);
             }
-            return {
-                updateOne: {
-                    filter: { _id: item.id },
-                    update: { $set: { order: item.order } },
-                },
-            };
+            changes.set.slug = slug;
+        }
+
+        if (settings?.gridColumns !== undefined) changes.set['settings.gridColumns'] = settings.gridColumns;
+
+        if (type === 'rich_text') {
+            if (settings?.bodyText !== undefined) changes.set['settings.bodyText'] = settings.bodyText;
+            changes.set.blocks = [];
+        } else {
+            if (blocks !== undefined) {
+                this.validateBlocks(type, blocks);
+                changes.set.blocks = blocks;
+            } else if (data.type && data.type !== current.type) {
+                // Cambió de tipo sin enviar bloques: los guardados deben cumplir las reglas del nuevo tipo.
+                this.validateBlocks(type, current.blocks.map((b) => ({ ...b, productId: b.productId ? String(b.productId._id) : undefined })));
+            }
+            changes.unset.push('settings.bodyText');
+        }
+
+        const updated = await this.sectionRepository.update(id, changes);
+        if (!updated) throw new AppError('No se encontró la sección para procesar los cambios.', 404);
+        return updated;
+    }
+
+    async delete(id: string) {
+        if (!(await this.sectionRepository.delete(id))) {
+            throw new AppError('No se encontró la sección a eliminar.', 404);
+        }
+    }
+
+    async reorder(items: ReorderSectionItem[]) {
+        await this.sectionRepository.setOrders(items);
+    }
+
+    private validateBlocks(type: SectionType, blocks: Pick<SectionBlockDto, 'productId' | 'imageUrl' | 'videoUrl'>[]) {
+        blocks.forEach((block, index) => {
+            const position = index + 1;
+            if (type === 'product_grid' && !block.productId && !block.imageUrl && !block.videoUrl) {
+                throw new AppError(`El bloque #${position} de la cuadrícula requiere un producto, una imagen o un video.`, 400);
+            }
+            if (type === 'featured_collections' && !block.imageUrl && !block.videoUrl) {
+                throw new AppError(`El bloque #${position} requiere una imagen o un video.`, 400);
+            }
         });
-
-        await Section.bulkWrite(bulkOps);
     }
 
-    /**
-     * Algoritmo para garantizar slugs 100% únicos sin colisiones recursivas.
-     */
-    private async generateUniqueSlug(title: string): Promise<string> {
-        const baseSlug = slugify(title, { lower: true, strict: true, trim: true, locale: "es" });
+    private buildSlug(title: string) {
+        const slug = toSectionSlug(title);
+        if (!slug) throw new AppError('El título debe contener letras o números.', 400);
+        return slug;
+    }
 
-        let slug = baseSlug;
-        let suffix = 1;
-        let isUnique = false;
-
-        while (!isUnique) {
-            const existing = await Section.findOne({ slug });
-            if (!existing) {
-                isUnique = true;
-            } else {
-                slug = `${baseSlug}-${suffix}`;
-                suffix++;
-            }
+    /** Al crear, si el slug existe se agrega un sufijo numérico (-1, -2, ...). */
+    private async uniqueSlug(base: string) {
+        let slug = base;
+        for (let suffix = 1; await this.sectionRepository.existsSlug(slug); suffix++) {
+            slug = `${base}-${suffix}`;
         }
         return slug;
     }

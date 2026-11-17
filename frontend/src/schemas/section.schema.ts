@@ -122,7 +122,7 @@ export const SectionListResponseSchema = z.array(SectionResponseSchema);
 export type SectionListResponse = z.infer<typeof SectionListResponseSchema>;
 
 export const SectionPaginatedApiResponseSchema = z.object({
-    ok: z.boolean(),
+    success: z.boolean(),
     data: z.array(SectionResponseSchema),
     meta: z.object({
         total: z.number(),

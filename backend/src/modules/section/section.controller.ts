@@ -1,107 +1,50 @@
 // File: backend/src/modules/section/section.controller.ts
-
 import { Request, Response } from 'express';
+import { ApiResponse } from '../../utils/ApiResponse';
+import { catchAsync } from '../../utils/catchAsync';
+import { GetSectionsQuery } from './section.schema';
 import { SectionService } from './section.service';
-import { AppError } from '../../utils/AppError';
-
-const sectionService = new SectionService();
 
 export class SectionController {
-    private handleError(res: Response, error: unknown, defaultMessage: string): void {
-        if (error instanceof AppError) {
-            res.status(error.statusCode).json({ message: error.message });
-            return;
-        }
-        res.status(500).json({
-            message: defaultMessage,
-            error: error instanceof Error ? error.message : error
-        });
-    }
+    constructor(private readonly sectionService: SectionService) { }
 
-    getActiveSections = async (_req: Request, res: Response): Promise<void> => {
-        try {
-            const sections = await sectionService.getActiveSections();
-            res.status(200).json(sections);
-        } catch (error) {
-            this.handleError(res, error, 'Error al obtener las secciones activas');
-        }
-    };
+    getActive = catchAsync(async (_req: Request, res: Response) => {
+        const sections = await this.sectionService.getActive();
+        ApiResponse.success(res, 200, 'Secciones activas obtenidas', sections);
+    });
 
-    getSectionBySlug = async (req: Request, res: Response): Promise<void> => {
-        try {
-            const { slug } = req.params;
-            const section = await sectionService.getSectionBySlug(slug);
-            res.status(200).json(section);
-        } catch (error) {
-            this.handleError(res, error, 'Error al obtener la sección por slug');
-        }
-    };
+    getAll = catchAsync(async (req: Request, res: Response) => {
+        const result = await this.sectionService.getAll(req.query as unknown as GetSectionsQuery);
+        ApiResponse.paginated(res, result.items, result.total, result.page, result.limit, 200, 'Secciones obtenidas');
+    });
 
-    getAllSections = async (req: Request, res: Response): Promise<void> => {
-        try {
-            const page = parseInt(req.query.page as string, 10) || 1;
-            const limit = parseInt(req.query.limit as string, 10) || 10;
+    getById = catchAsync(async (req: Request, res: Response) => {
+        const section = await this.sectionService.getById(req.params.id);
+        ApiResponse.success(res, 200, 'Sección obtenida', section);
+    });
 
-            const result = await sectionService.getAllSections(page, limit);
+    getBySlug = catchAsync(async (req: Request, res: Response) => {
+        const section = await this.sectionService.getBySlug(req.params.slug);
+        ApiResponse.success(res, 200, 'Sección obtenida', section);
+    });
 
-            res.status(200).json({
-                ok: true,
-                data: result.data,
-                meta: result.meta
-            });
-        } catch (error) {
-            this.handleError(res, error, 'Error al obtener el listado completo de secciones');
-        }
-    };
+    create = catchAsync(async (req: Request, res: Response) => {
+        const section = await this.sectionService.create(req.body);
+        ApiResponse.success(res, 201, 'Sección creada correctamente', section);
+    });
 
-    getSectionById = async (req: Request, res: Response): Promise<void> => {
-        try {
-            const { id } = req.params;
-            const section = await sectionService.getSectionById(id);
-            res.status(200).json(section);
-        } catch (error) {
-            this.handleError(res, error, 'Error al obtener la sección');
-        }
-    };
+    update = catchAsync(async (req: Request, res: Response) => {
+        const section = await this.sectionService.update(req.params.id, req.body);
+        ApiResponse.success(res, 200, 'Sección actualizada correctamente', section);
+    });
 
-    createSection = async (req: Request, res: Response): Promise<void> => {
-        try {
-            const newSection = await sectionService.createSection(req.body);
-            res.status(201).json(newSection);
-        } catch (error) {
-            this.handleError(res, error, 'Error al crear la sección');
-        }
-    };
+    reorder = catchAsync(async (req: Request, res: Response) => {
+        await this.sectionService.reorder(req.body.orders);
+        ApiResponse.success(res, 200, 'Secciones reordenadas con éxito');
+    });
 
-    updateSection = async (req: Request, res: Response): Promise<void> => {
-        try {
-            const { id } = req.params;
-            const updatedSection = await sectionService.updateSection(id, req.body);
-            res.status(200).json(updatedSection);
-        } catch (error) {
-            // Log completo del error en consola para ver la línea exacta del fallo
-            console.error("🚨 Error capturado en SectionController.updateSection:", error);
-            this.handleError(res, error, 'Error al actualizar la sección');
-        }
-    };
-
-    reorderSections = async (req: Request, res: Response): Promise<void> => {
-        try {
-            const { orders } = req.body;
-            await sectionService.reorderSections(orders);
-            res.status(200).json({ message: 'Secciones reordenadas con éxito' });
-        } catch (error) {
-            this.handleError(res, error, 'Error al reordenar las secciones');
-        }
-    };
-
-    deleteSection = async (req: Request, res: Response): Promise<void> => {
-        try {
-            const { id } = req.params;
-            await sectionService.deleteSection(id);
-            res.status(200).json({ message: 'Sección eliminada correctamente', id });
-        } catch (error) {
-            this.handleError(res, error, 'Error al eliminar la sección');
-        }
-    };
+    delete = catchAsync(async (req: Request, res: Response) => {
+        await this.sectionService.delete(req.params.id);
+        ApiResponse.success(res, 200, 'Sección eliminada correctamente', { id: req.params.id });
+    });
 }

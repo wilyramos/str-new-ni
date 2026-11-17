@@ -22,8 +22,9 @@ export async function getActiveSections(): Promise<SectionResponse[]> {
 
     if (!res.ok) throw new Error('Error al cargar las secciones del escaparate');
 
+    // El backend responde { success, message, data }
     const json = await res.json();
-    const validation = SectionListResponseSchema.safeParse(json);
+    const validation = SectionListResponseSchema.safeParse(json.data);
 
     if (!validation.success) {
         console.error("❌ ZOD ERROR (getActiveSections):", JSON.stringify(validation.error.format(), null, 2));
@@ -79,7 +80,7 @@ export async function getSectionById(id: string): Promise<SectionResponse> {
     if (!res.ok) throw new Error('No se pudo encontrar la sección solicitada');
 
     const json = await res.json();
-    const validation = SectionSingleResponseSchema.safeParse(json);
+    const validation = SectionSingleResponseSchema.safeParse(json.data);
 
     if (!validation.success) {
         console.error("❌ ZOD ERROR (getSectionById):", JSON.stringify(validation.error.format(), null, 2));
