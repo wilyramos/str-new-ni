@@ -72,7 +72,7 @@ export const getCatalogDataOffers = async (
         });
 
         // 🔥 Petición a endpoint DEDICADO
-        const url = `${process.env.API_URL}/products/offers/all?${params.toString()}`;
+        const url = `${process.env.API_URL}/products/v3/offers/all?${params.toString()}`;
 
         const res = await fetch(url, {
             method: "GET",

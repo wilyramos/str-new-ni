@@ -187,7 +187,7 @@ export const getOffers = cache(async ({ page = 1, limit = 12 }: GetOffersParams 
             limit: limit.toString(),
         });
 
-        const url = `${process.env.API_URL}/products/offers/all?${params.toString()}`;
+        const url = `${process.env.API_URL}/products/v3/offers/all?${params.toString()}`;
 
         const req = await fetch(url, {
             method: 'GET',

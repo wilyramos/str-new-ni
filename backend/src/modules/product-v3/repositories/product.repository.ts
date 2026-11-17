@@ -2,7 +2,8 @@ import { FilterQuery } from 'mongoose';
 import ProductModel, { IProduct } from '../../../models/Product';
 import BrandModel from '../../brand/brand.model';
 import CategoryModel from '../../../models/Category';
-import { IProductRepository, PaginatedProducts } from './product.repository.interface';
+import LineModel from '../../line/line.model';
+import { CatalogContext, ContextDoc, IProductRepository, PaginatedProducts } from './product.repository.interface';
 
 export class ProductRepository implements IProductRepository {
     async searchForAdmin(term: string, limit: number): Promise<Partial<IProduct>[]> {
@@ -97,6 +98,33 @@ export class ProductRepository implements IProductRepository {
 
     async aggregate(pipeline: any[]): Promise<any[]> {
         return await ProductModel.aggregate(pipeline);
+    }
+
+    // Identifica qué es cada slug (categoría, marca o línea). Si un slug coincide con
+    // varias, gana el último de la lista (la URL /audio/audifonos filtra por "audifonos").
+    async resolveContext(slugs: string[]): Promise<CatalogContext> {
+        if (slugs.length === 0) return { category: null, brand: null, line: null };
+
+        const [cats, brands, lines] = (await Promise.all([
+            CategoryModel.find({ slug: { $in: slugs } }).select('_id slug nombre').lean(),
+            BrandModel.find({ slug: { $in: slugs } }).select('_id slug nombre').lean(),
+            LineModel.find({ slug: { $in: slugs } }).select('_id slug nombre').lean(),
+        ])) as unknown as [ContextDoc[], ContextDoc[], ContextDoc[]];
+
+        let category: ContextDoc | null = null;
+        let brand: ContextDoc | null = null;
+        let line: ContextDoc | null = null;
+
+        for (const slug of slugs) {
+            const c = cats.find((x) => x.slug === slug);
+            const b = brands.find((x) => x.slug === slug);
+            const l = lines.find((x) => x.slug === slug);
+            if (c) category = c;
+            else if (b) brand = b;
+            else if (l) line = l;
+        }
+
+        return { category, brand, line };
     }
 
     async findCategoryIdBySlug(slug: string): Promise<string | null> {

@@ -1,9 +1,22 @@
-import { FilterQuery } from 'mongoose';
+import { FilterQuery, Types } from 'mongoose';
 import { IProduct } from '../../../models/Product';
 
 export interface PaginatedProducts {
     products: IProduct[];
     total: number;
+}
+
+// Documento mínimo de categoría, marca o línea usado para resolver slugs de catálogo
+export interface ContextDoc {
+    _id: Types.ObjectId;
+    slug: string;
+    nombre: string;
+}
+
+export interface CatalogContext {
+    category: ContextDoc | null;
+    brand: ContextDoc | null;
+    line: ContextDoc | null;
 }
 
 export interface IProductRepository {
@@ -19,4 +32,5 @@ export interface IProductRepository {
     findCategoryIdBySlug(slug: string): Promise<string | null>;
     findFiltered(filter: FilterQuery<IProduct>, sort: Record<string, 1 | -1>, page: number, limit: number): Promise<PaginatedProducts>;
     aggregate(pipeline: any[]): Promise<any[]>;
+    resolveContext(slugs: string[]): Promise<CatalogContext>;
 }
