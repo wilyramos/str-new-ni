@@ -70,7 +70,10 @@ export class ClaimService {
         });
 
         if (!res.ok) throw new Error("Error al recuperar las reclamaciones del servidor");
-        return res.json();
+
+        // El backend responde { success, data, meta: { total, page, pages, limit } }
+        const { data, meta } = await res.json();
+        return { data, total: meta.total, page: meta.page, pages: meta.pages };
     }
 
     /**

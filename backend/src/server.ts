@@ -37,7 +37,7 @@ import sliderBannerRouter from './modules/sliderbanner/sliderbanner.routes'
 import collectionRouter from './modules/collection/collection.router'
 import comparisonRouter from './modules/comparison/comparison.router'
 import mediaRouter from './modules/media/media.routes'
-import claimRouter from './modules/claim/claim.routes'
+import claimRouter from './modules/claim/claim.router'
 import inventoryRouter from './modules/inventory/inventory.router'
 import discountRouter from './modules/discount/discount.router'
 
