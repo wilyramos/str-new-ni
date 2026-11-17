@@ -111,6 +111,42 @@ export class ProductRepository implements IProductRepository {
             .lean();
     }
 
+    async categoryIsActive(id: string | undefined): Promise<boolean> {
+        if (!id || !Types.ObjectId.isValid(id)) return false;
+        return !!(await CategoryModel.exists({ _id: id, deletedAt: null }));
+    }
+
+    async findSystemCollectionIds(): Promise<string[]> {
+        const collections = await CollectionModel.find({ isSystem: true, deletedAt: null }).select('_id').lean();
+        return collections.map((c) => String(c._id));
+    }
+
+    // Documento hidratado (para modificar y guardar con validaciones del esquema)
+    async findProductDoc(id: string): Promise<any | null> {
+        return await ProductModel.findById(id);
+    }
+
+    async saveProductDoc(doc: any): Promise<void> {
+        await doc.save();
+    }
+
+    async insertProduct(data: Record<string, unknown>): Promise<void> {
+        await new ProductModel(data).save();
+    }
+
+    async findAdminPage(filter: FilterQuery<IProduct>, sort: Record<string, 1 | -1>, page: number, limit: number): Promise<PaginatedProducts> {
+        const [products, total] = await Promise.all([
+            ProductModel.find(filter)
+                .skip((page - 1) * limit)
+                .limit(limit)
+                .sort(sort)
+                .populate('brand', 'nombre slug')
+                .populate('line', 'nombre slug'),
+            ProductModel.countDocuments(filter),
+        ]);
+        return { products, total };
+    }
+
     async deleteById(id: string): Promise<boolean> {
         const result = await ProductModel.deleteOne({ _id: id });
         return result.deletedCount > 0;

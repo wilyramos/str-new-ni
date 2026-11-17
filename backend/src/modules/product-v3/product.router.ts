@@ -8,6 +8,9 @@ import { searchAdminSchema } from './product.schema';
 import { authorizeAdmin, authorizeAdminOrVendedor } from '../../middleware/auth.middleware';
 import { CatalogService } from './catalog/catalog.service';
 import { CatalogController } from './catalog/catalog.controller';
+import { ProductAdminService } from './product-admin.service';
+import { ProductAdminController } from './product-admin.controller';
+import { createProductValidators } from './product.validators';
 
 const router = Router();
 
@@ -15,6 +18,12 @@ const productRepository = new ProductRepository();
 const productService = new ProductService(productRepository);
 const productController = new ProductController(productService);
 const catalogController = new CatalogController(new CatalogService(productRepository));
+const adminController = new ProductAdminController(new ProductAdminService(productRepository));
+
+// Gestión de productos (admin y vendedor leen; solo admin escribe)
+router.get('/', authorizeAdminOrVendedor, adminController.list);
+router.post('/', authorizeAdmin, createProductValidators, handleInputErrors, adminController.create);
+router.put('/:id', authorizeAdmin, adminController.update);
 
 // Rutas específicas primero
 router.get(

@@ -133,7 +133,7 @@ export async function EditProduct(id: string, prevState: ActionStateType, formDa
     // 10. Enviar al Backend vía PUT
     try {
         const token = await getToken();
-        const req = await fetch(`${process.env.API_URL}/products/${id}`, {
+        const req = await fetch(`${process.env.API_URL}/products/v3/${id}`, {
             method: 'PUT',
             headers: {
                 'Authorization': `Bearer ${token}`,

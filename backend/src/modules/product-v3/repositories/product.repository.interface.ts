@@ -58,4 +58,10 @@ export interface IProductRepository {
     findByIdAdmin(id: string): Promise<any | null>;
     deleteById(id: string): Promise<boolean>;
     setActiveById(id: string, isActive: boolean): Promise<boolean>;
+    categoryIsActive(id: string | undefined): Promise<boolean>;
+    findSystemCollectionIds(): Promise<string[]>;
+    findProductDoc(id: string): Promise<any | null>;
+    saveProductDoc(doc: any): Promise<void>;
+    insertProduct(data: Record<string, unknown>): Promise<void>;
+    findAdminPage(filter: FilterQuery<IProduct>, sort: Record<string, 1 | -1>, page: number, limit: number): Promise<PaginatedProducts>;
 }

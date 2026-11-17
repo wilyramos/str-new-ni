@@ -339,7 +339,7 @@ export const getProductsByAdmin = async (filters: GetProductsByAdminParams = {})
     );
     const queryString = new URLSearchParams(paramsObject).toString();
 
-    const url = `${process.env.API_URL}/products?${queryString}`;
+    const url = `${process.env.API_URL}/products/v3?${queryString}`;
 
     const req = await fetch(url, {
         method: 'GET',

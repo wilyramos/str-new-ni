@@ -117,7 +117,7 @@ export async function createProduct(prevState: ActionStateType, formData: FormDa
     // 6. Enviar al Backend vía POST
     try {
         const token = await getToken();
-        const response = await fetch(`${process.env.API_URL}/products`, {
+        const response = await fetch(`${process.env.API_URL}/products/v3`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
