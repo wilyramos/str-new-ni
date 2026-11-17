@@ -54,7 +54,7 @@ export const SaleService = {
 
         const params = new URLSearchParams(queryParams);
 
-        const res = await fetch(`${process.env.API_URL}/sales/v2?${params.toString()}`, {
+        const res = await fetch(`${process.env.API_URL}/sales/v3?${params.toString()}`, {
             headers: {
                 'Authorization': `Bearer ${token}`,
                 'Content-Type': 'application/json'
@@ -69,19 +69,19 @@ export const SaleService = {
 
         const data = await res.json();
 
-        const validatedSales = z.array(saleSchema).safeParse(data.sales);
+        const validatedSales = z.array(saleSchema).safeParse(data.data);
 
         if (!validatedSales.success) {
-            console.log("Datos de ventas recibidos:", data.sales);
+            console.log("Datos de ventas recibidos:", data.data);
             console.error("Zod Validation Error (Sales History):", validatedSales.error.format());
         }
 
         return {
             success: true,
-            sales: validatedSales.success ? validatedSales.data : (data.sales as Sale[]),
-            total: Number(data.total) || 0,
-            totalPages: Number(data.totalPages) || 1,
-            currentPage: Number(data.currentPage) || 1
+            sales: validatedSales.success ? validatedSales.data : (data.data as Sale[]),
+            total: Number(data.meta?.total) || 0,
+            totalPages: Number(data.meta?.pages) || 1,
+            currentPage: Number(data.meta?.page) || 1
         };
     },
 
@@ -91,7 +91,7 @@ export const SaleService = {
     getById: async (id: string): Promise<Sale | null> => {
         const token = await getToken();
 
-        const res = await fetch(`${process.env.API_URL}/sales/v2/${id}`, {
+        const res = await fetch(`${process.env.API_URL}/sales/v3/${id}`, {
             headers: { 'Authorization': `Bearer ${token}` },
             next: { tags: [`sale-${id}`] }
         });
@@ -99,7 +99,7 @@ export const SaleService = {
         if (!res.ok) return null;
 
         const data = await res.json();
-        const result = saleSchema.safeParse(data.sale || data);
+        const result = saleSchema.safeParse(data.data);
 
         if (!result.success) {
             console.error(`Error validando venta ${id}:`, result.error.format());
@@ -115,7 +115,7 @@ export const SaleService = {
     getQuotes: async (): Promise<Sale[]> => {
         const token = await getToken();
 
-        const res = await fetch(`${process.env.API_URL}/sales/v2/quotes`, {
+        const res = await fetch(`${process.env.API_URL}/sales/v3/quotes`, {
             headers: { 'Authorization': `Bearer ${token}` },
             next: {
                 tags: ['quotes'],
@@ -126,9 +126,9 @@ export const SaleService = {
         if (!res.ok) throw new Error("Error al obtener proformas");
 
         const data = await res.json();
-        const validated = z.array(saleSchema).safeParse(data.quotes);
+        const validated = z.array(saleSchema).safeParse(data.data);
 
-        return validated.success ? validated.data : (data.quotes as Sale[]);
+        return validated.success ? validated.data : (data.data as Sale[]);
     },
 
     /**
@@ -145,6 +145,6 @@ export const SaleService = {
         });
 
         const params = new URLSearchParams(cleanFilters);
-        return `${process.env.API_URL}/sales/v2/export?${params.toString()}`;
+        return `${process.env.API_URL}/sales/v3/export?${params.toString()}`;
     }
 };

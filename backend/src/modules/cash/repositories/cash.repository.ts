@@ -1,6 +1,6 @@
 // File: backend/src/modules/cash/repositories/cash.repository.ts
 import mongoose from 'mongoose';
-import { Sale, SaleStatus } from '../../../models/Sale';
+import { Sale, SaleStatus } from '../../sale/sale.model';
 import {
     CashMovement,
     CashMovementType,

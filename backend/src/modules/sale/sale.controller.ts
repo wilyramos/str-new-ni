@@ -1,188 +1,124 @@
-import { RequestHandler } from 'express';
-import { SaleService } from './sale.service';
+// File: backend/src/modules/sale/sale.controller.ts
+import path from 'path';
+import { Request, Response } from 'express';
+import PDFDocument from 'pdfkit';
+import { ApiResponse } from '../../utils/ApiResponse';
+import { catchAsync } from '../../utils/catchAsync';
 import { generateSaleTicket } from '../../utils/ticketGenerator';
-import { Sale } from '../../models/Sale';
+import { generateSalePDF } from '../../utils/generateTicket';
+import { PaymentMethod } from './sale.model';
+import {
+    CreateQuoteInput,
+    CreateSaleInput,
+    SaleExportQuery,
+    SaleHistoryQuery,
+    SalesRangeQuery,
+    TopProductsQuery,
+} from './sale.schema';
+import { SaleService } from './sale.service';
 
-const saleService = new SaleService();
+const CSV_HEADER = 'Fecha,Comprobante,Cliente,Documento,Metodo,Total,Estado';
 
-/**
- * PROCESAR VENTA REAL
- */
-export const processSale: RequestHandler = async (req, res) => {
-    try {
-        // El vendedor es siempre el usuario autenticado, nunca un id enviado por el cliente.
-        const sale = await saleService.createSale({ ...req.body, employee: req.user!._id });
-        res.status(201).json({
-            success: true,
-            message: 'Venta procesada con éxito',
-            receiptNumber: sale.receiptNumber,
-            sale
+const csvCell = (value: unknown) => `"${String(value ?? '-').replace(/"/g, '""')}"`;
+
+export class SaleController {
+    constructor(private readonly saleService: SaleService) {}
+
+    create = catchAsync(async (req: Request, res: Response) => {
+        const sale = await this.saleService.createSale(req.body as CreateSaleInput, String(req.user!._id));
+        ApiResponse.success(res, 201, 'Venta procesada con éxito', sale);
+    });
+
+    createQuote = catchAsync(async (req: Request, res: Response) => {
+        const quote = await this.saleService.createQuote(req.body as CreateQuoteInput, String(req.user!._id));
+        ApiResponse.success(res, 201, 'Proforma guardada con éxito', quote);
+    });
+
+    getAll = catchAsync(async (req: Request, res: Response) => {
+        const query = req.query as unknown as SaleHistoryQuery;
+        const { sales, total, totalAmount } = await this.saleService.getHistory(query);
+        ApiResponse.success(res, 200, 'Ventas obtenidas', sales, {
+            total,
+            page: query.page,
+            pages: Math.ceil(total / query.limit),
+            limit: query.limit,
+            totalAmount,
         });
-    } catch (error: unknown) {
-        const message = error instanceof Error ? error.message : 'Error al procesar la venta';
-        res.status(400).json({ success: false, message });
-    }
-};
+    });
 
-/**
- * CREAR PROFORMA / PRESUPUESTO
- */
-export const createQuote: RequestHandler = async (req, res) => {
-    try {
-        const quote = await saleService.createQuote({ ...req.body, employee: req.user!._id });
-        res.status(201).json({
-            success: true,
-            message: 'Proforma guardada con éxito',
-            quote
-        });
-    } catch (error: unknown) {
-        const message = error instanceof Error ? error.message : 'Error al crear proforma';
-        res.status(400).json({ success: false, message });
-    }
-};
+    getQuotes = catchAsync(async (_req: Request, res: Response) => {
+        ApiResponse.success(res, 200, 'Proformas obtenidas', await this.saleService.getQuotes());
+    });
 
-export const getSales: RequestHandler = async (req, res) => {
-    try {
-        const filters = {
-            page: parseInt(req.query.page as string) || 1,
-            limit: parseInt(req.query.limit as string) || 10,
-            search: req.query.search as string,
-            startDate: req.query.startDate as string,
-            endDate: req.query.endDate as string,
-            status: req.query.status as string,
-            cashShiftId: req.query.cashShiftId as string,
-        };
+    getById = catchAsync(async (req: Request, res: Response) => {
+        ApiResponse.success(res, 200, 'Venta obtenida', await this.saleService.getById(req.params.id));
+    });
 
-        const result = await saleService.getSaleHistory(filters);
+    convert = catchAsync(async (req: Request, res: Response) => {
+        const sale = await this.saleService.convertQuote(
+            req.params.id,
+            String(req.user!._id),
+            req.body.paymentMethod as PaymentMethod | undefined
+        );
+        ApiResponse.success(res, 200, 'Proforma convertida en venta con éxito', sale);
+    });
 
-        res.status(200).json({
-            success: true,
-            ...result
-        });
-    } catch (error: unknown) {
-        res.status(500).json({ success: false, message: 'Error al obtener historial' });
-    }
-};
+    refund = catchAsync(async (req: Request, res: Response) => {
+        const sale = await this.saleService.refundSale(req.params.id, req.body.reason || 'Anulación de venta');
+        ApiResponse.success(res, 200, 'Venta anulada y stock restablecido', sale);
+    });
 
-/**
- * CONVERTIR PROFORMA A VENTA REAL
- */
-export const convertQuote: RequestHandler = async (req, res) => {
-    try {
-        const { id } = req.params;
-        const { paymentMethod } = req.body;
-        const employeeId = String(req.user!._id);
-
-        const sale = await saleService.convertQuoteToSale(id, employeeId, paymentMethod);
-        res.status(200).json({
-            success: true,
-            message: 'Proforma convertida en venta con éxito',
-            receiptNumber: sale.receiptNumber,
-            sale
-        });
-    } catch (error: unknown) {
-        const message = error instanceof Error ? error.message : 'Error al convertir proforma';
-        res.status(400).json({ success: false, message });
-    }
-};
-
-/**
- * OBTENER LISTADO DE VENTAS Y PROFORMAS
- */
-export const exportSalesReport: RequestHandler = async (req, res) => {
-    try {
-        // Reutilizamos la lógica de filtros pero sin paginación
-        const salesData = await saleService.getSaleHistory({
-            ...req.query,
-            limit: 5000, // Límite razonable para un reporte
-            page: 1
-        });
-
-        const sales = salesData.sales;
-
-        // Cabeceras del CSV
-        let csv = 'Fecha,Comprobante,Cliente,Documento,Metodo,Total,Estado\n';
-
-        sales.forEach((s: any) => {
-            const fecha = s.createdAt.toISOString().split('T')[0];
-            const cliente = s.customerSnapshot?.nombre || 'Cliente Varios';
-            const doc = s.customerSnapshot?.numeroDocumento || '-';
-            csv += `${fecha},${s.receiptNumber},${cliente},${doc},${s.paymentMethod},${s.totalPrice},${s.status}\n`;
-        });
+    exportCsv = catchAsync(async (req: Request, res: Response) => {
+        const sales = await this.saleService.getForExport(req.query as unknown as SaleExportQuery);
+        const rows = sales.map((sale) => [
+            sale.createdAt.toISOString().split('T')[0],
+            sale.receiptNumber,
+            sale.customerSnapshot?.nombre || 'Cliente Varios',
+            sale.customerSnapshot?.numeroDocumento,
+            sale.paymentMethod,
+            sale.totalPrice,
+            sale.status,
+        ].map(csvCell).join(','));
 
         res.setHeader('Content-Type', 'text/csv');
         res.setHeader('Content-Disposition', 'attachment; filename=reporte-ventas.csv');
-        res.status(200).send(csv);
-    } catch (error) {
-        res.status(500).json({ message: 'Error al exportar reporte' });
-    }
-};
+        res.status(200).send([CSV_HEADER, ...rows].join('\n') + '\n');
+    });
 
-export const getQuotes: RequestHandler = async (req, res) => {
-    try {
-        const quotes = await saleService.getQuotes();
-        res.status(200).json({ success: true, quotes });
-    } catch (error: unknown) {
-        res.status(500).json({ success: false, message: 'Error al obtener proformas' });
-    }
-};
-
-/**
- * GENERAR Y DESCARGAR TICKET PDF
- */
-export const downloadTicket: RequestHandler = async (req, res) => {
-    try {
-        const { id } = req.params;
-        const sale = await Sale.findById(id)
-            .populate('items.product', 'nombre precio')
-            .populate('employee', 'nombre');
-
-        if (!sale) {
-            res.status(404).json({ message: 'Venta no encontrada' });
-            return;
-        }
-
-        const pdfBuffer = await generateSaleTicket(sale);
+    ticket = catchAsync(async (req: Request, res: Response) => {
+        const sale = await this.saleService.getById(req.params.id);
+        const pdf = await generateSaleTicket(sale);
 
         res.setHeader('Content-Type', 'application/pdf');
         res.setHeader('Content-Disposition', `inline; filename=ticket-${sale.receiptNumber || 'quote'}.pdf`);
-        res.send(pdfBuffer);
-    } catch (error: unknown) {
-        console.error("PDF Error:", error);
-        res.status(500).json({ message: 'Error al generar el PDF del ticket' });
-    }
-};
+        res.send(pdf);
+    });
 
-// backend/src/modules/sale/sale.controller.ts
+    pdf = catchAsync(async (req: Request, res: Response) => {
+        const sale = await this.saleService.getById(req.params.id);
+        const doc = new PDFDocument({ size: 'A4', margin: 40 });
 
-export const refundSale: RequestHandler = async (req, res) => {
-    try {
-        const { id } = req.params;
-        const { reason } = req.body;
+        res.setHeader('Content-Type', 'application/pdf');
+        res.setHeader('Content-Disposition', `attachment; filename="${sale.receiptType}-${sale._id}.pdf"`);
+        doc.pipe(res);
 
-        const refundedSale = await saleService.refundSale(id, reason || 'Anulación de venta');
+        generateSalePDF(doc, sale, path.join(process.cwd(), 'public', 'logobw.jpg'));
+        doc.end();
+    });
 
-        res.status(200).json({
-            success: true,
-            message: 'Venta anulada y stock restablecido',
-            sale: refundedSale
-        });
-    } catch (error: any) {
-        res.status(400).json({ success: false, message: error.message });
-    }
-};
+    periodReport = catchAsync(async (req: Request, res: Response) => {
+        ApiResponse.success(res, 200, 'Reporte de ventas obtenido', await this.saleService.getPeriodReport(req.query as unknown as SalesRangeQuery));
+    });
 
-export const getById: RequestHandler = async (req, res) => {
-    try {
-        const { id } = req.params;
-        const sale = await saleService.getSaleById(id);
-        if (!sale) {
-            res.status(404).json({ success: false, message: 'Venta no encontrada' });
-            return;
-        }
-        res.status(200).json({ success: true, sale });
-    }
-    catch (error: any) {
-        res.status(400).json({ success: false, message: error.message });
-    }
-};
+    summary = catchAsync(async (req: Request, res: Response) => {
+        ApiResponse.success(res, 200, 'Resumen de ventas obtenido', await this.saleService.getSummary(req.query as unknown as SalesRangeQuery));
+    });
+
+    topProducts = catchAsync(async (req: Request, res: Response) => {
+        ApiResponse.success(res, 200, 'Productos más vendidos obtenidos', await this.saleService.getTopProducts(req.query as unknown as TopProductsQuery));
+    });
+
+    vendorReport = catchAsync(async (req: Request, res: Response) => {
+        ApiResponse.success(res, 200, 'Reporte por vendedor obtenido', await this.saleService.getVendorReport(req.query as unknown as SalesRangeQuery));
+    });
+}

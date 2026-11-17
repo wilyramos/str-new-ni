@@ -11,7 +11,7 @@ export async function GET(request: NextRequest) {
 
     // Obtener los parámetros de búsqueda de la URL actual (search, startDate, etc.)
     const { searchParams } = new URL(request.url);
-    const backendUrl = `${process.env.API_URL}/sales/v2/export?${searchParams.toString()}`;
+    const backendUrl = `${process.env.API_URL}/sales/v3/export?${searchParams.toString()}`;
 
     try {
         const response = await fetch(backendUrl, {

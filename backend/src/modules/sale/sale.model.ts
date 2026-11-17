@@ -1,13 +1,11 @@
-import mongoose, { Schema, Document, Types } from 'mongoose';
-import { IUser } from './User';
-import { IProduct } from './Product';
-import { PaymentStatus } from './Order';
-import { Counter } from './Counter';
-import { ICashShift } from '../modules/cash/cash.model';
+// File: backend/src/modules/sale/sale.model.ts
+import mongoose, { ClientSession, Schema, Document, Types } from 'mongoose';
+import { IUser } from '../../models/User';
+import { IProduct } from '../../models/Product';
+import { PaymentStatus } from '../../models/Order';
+import { Counter } from '../../models/Counter';
+import { ICashShift } from '../cash/cash.model';
 
-/**
- * ENUMS DE ESTADO Y PAGO
- */
 export enum SaleStatus {
     QUOTE = 'QUOTE',
     PENDING = 'PENDING',
@@ -25,19 +23,29 @@ export enum PaymentMethod {
     TRANSFER = 'TRANSFER',
 }
 
-/**
- * INTERFACES SECUNDARIAS
- */
-interface ISaleItem {
+export type ReceiptCounter = 'TICKET' | 'BOLETA' | 'FACTURA' | 'PROFORMA';
+
+/** Correlativo `T001-00001001` (o `P001-…` para proformas). Dentro de una transacción no deja huecos si se aborta. */
+export async function nextReceiptNumber(counter: ReceiptCounter, session?: ClientSession): Promise<string> {
+    const doc = await Counter.findOneAndUpdate(
+        { name: counter },
+        { $inc: { seq: 1 } },
+        { new: true, upsert: true, setOnInsert: { seq: 1000 }, session }
+    );
+    const prefix = counter === 'PROFORMA' ? 'P' : counter[0];
+    return `${prefix}001-${doc!.seq.toString().padStart(8, '0')}`;
+}
+
+export interface ISaleItem {
     product: Types.ObjectId | IProduct;
     variantId?: Types.ObjectId;
     quantity: number;
-    price: number;      // Precio unitario al momento de venta
-    discount: number;   // Descuento específico por este ítem
-    cost: number;       // Costo unitario (para reportes de utilidad)
+    price: number;
+    discount: number;
+    cost: number;
 }
 
-interface ISaleCustomerSnapshot {
+export interface ISaleCustomerSnapshot {
     nombre?: string;
     tipoDocumento?: 'DNI' | 'RUC' | 'CE';
     numeroDocumento?: string;
@@ -46,14 +54,12 @@ interface ISaleCustomerSnapshot {
     direccion?: string;
 }
 
-interface ISaleStatusHistory {
+export interface ISaleStatusHistory {
     status: SaleStatus;
     changedAt: Date;
+    reason?: string;
 }
 
-/**
- * INTERFACE PRINCIPAL DE VENTA
- */
 export interface ISale extends Document {
     customer?: Types.ObjectId | IUser;
     customerSnapshot?: ISaleCustomerSnapshot;
@@ -62,11 +68,10 @@ export interface ISale extends Document {
 
     items: ISaleItem[];
 
-    // Matemática de la Venta
-    subtotal: number;              // Suma de (price * qty) - item discounts
-    totalDiscountAmount: number;   // Descuento global adicional
-    totalSurchargeAmount: number;  // Recargos (ej: +5% comisión tarjeta)
-    totalPrice: number;            // Precio final neto a cobrar
+    subtotal: number;
+    totalDiscountAmount: number;
+    totalSurchargeAmount: number;
+    totalPrice: number;
 
     receiptType: 'TICKET' | 'BOLETA' | 'FACTURA';
     receiptNumber?: string;
@@ -81,17 +86,13 @@ export interface ISale extends Document {
     storeLocation?: string;
     deliveryMethod: 'PICKUP' | 'DELIVERY';
 
-    // q
-    isQuote: boolean;              // Flag rápido
-    quoteExpirationDate?: Date;    // Validez de la proforma
+    isQuote: boolean;
+    quoteExpirationDate?: Date;
 
     createdAt: Date;
     updatedAt: Date;
 }
 
-/**
- * SCHEMAS HIJOS
- */
 const saleItemSchema = new Schema<ISaleItem>({
     product: { type: Schema.Types.ObjectId, ref: 'Product', required: true },
     variantId: { type: Schema.Types.ObjectId },
@@ -110,9 +111,6 @@ const customerSnapshotSchema = new Schema<ISaleCustomerSnapshot>({
     direccion: String,
 }, { _id: false });
 
-/**
- * SCHEMA PRINCIPAL
- */
 const saleSchema = new Schema<ISale>({
     customer: { type: Schema.Types.ObjectId, ref: 'User' },
     customerSnapshot: { type: customerSnapshotSchema },
@@ -125,7 +123,6 @@ const saleSchema = new Schema<ISale>({
 
     items: { type: [saleItemSchema], required: true },
 
-    // Totales y Cálculos
     subtotal: { type: Number, required: true, default: 0 },
     totalDiscountAmount: { type: Number, default: 0 },
     totalSurchargeAmount: { type: Number, default: 0 },
@@ -145,7 +142,8 @@ const saleSchema = new Schema<ISale>({
     },
     statusHistory: [{
         status: { type: String, enum: Object.values(SaleStatus) },
-        changedAt: { type: Date, default: Date.now }
+        changedAt: { type: Date, default: Date.now },
+        reason: { type: String },
     }],
 
     paymentMethod: {
@@ -166,29 +164,21 @@ const saleSchema = new Schema<ISale>({
         enum: ['PICKUP', 'DELIVERY'],
         default: 'PICKUP'
     },
+
+    isQuote: { type: Boolean, default: false },
+    quoteExpirationDate: { type: Date },
 }, {
     timestamps: true
 });
 
-/**
- * MIDDLEWARE: CÁLCULO DE TOTALES (PRE-SAVE)
- */
 saleSchema.pre<ISale>('save', function (next) {
-    // 1. Calcular subtotal basado en ítems (Precio * Cantidad - Descuento del ítem)
     const itemsSubtotal = this.items.reduce((sum, item) => {
-        const itemTotal = (item.price * item.quantity) - (item.discount || 0);
-        return sum + itemTotal;
+        return sum + (item.price * item.quantity) - (item.discount || 0);
     }, 0);
 
     this.subtotal = Math.max(0, itemsSubtotal);
+    this.totalPrice = Math.max(0, this.subtotal - (this.totalDiscountAmount || 0) + (this.totalSurchargeAmount || 0));
 
-    // 2. Calcular precio final
-    // Formula: (Subtotal Items) - Descuento Global + Recargos
-    const finalPrice = this.subtotal - (this.totalDiscountAmount || 0) + (this.totalSurchargeAmount || 0);
-
-    this.totalPrice = Math.max(0, finalPrice);
-
-    // 3. Registrar historia si es nueva
     if (this.isNew) {
         this.statusHistory.push({ status: this.status, changedAt: new Date() });
     }
@@ -196,52 +186,20 @@ saleSchema.pre<ISale>('save', function (next) {
     next();
 });
 
-/**
- * MIDDLEWARE: GENERACIÓN DE CORRELATIVO
- */
-/**
- * MIDDLEWARE: GENERACIÓN DE CORRELATIVO (Ventas y Proformas)
- */
-saleSchema.pre<ISale>("save", async function (next) {
-    // Si ya tiene número o no es nuevo, saltar
+saleSchema.pre<ISale>('save', async function (next) {
     if (!this.isNew || this.receiptNumber) return next();
 
     try {
-        let counterName: string;
-        let prefix: string;
-
-        // 1. Determinar el nombre del contador y el prefijo
-        if (this.status === SaleStatus.QUOTE) {
-            counterName = 'PROFORMA';
-            prefix = 'P'; // P de Proforma
-        } else {
-            counterName = this.receiptType; // TICKET, BOLETA o FACTURA
-            prefix = this.receiptType[0];   // T, B o F
-        }
-
-        // 2. Incrementar el contador. Si no existe, inicializa 'seq' en 1000 de forma segura.
-        const counter = await Counter.findOneAndUpdate(
-            { name: counterName },
-            { $inc: { seq: 1 } },
-            { 
-                new: true, 
-                upsert: true,
-                setOnInsert: { seq: 1000 } // <- Si el documento se crea por primera vez, empieza en 1000
-            }
+        this.receiptNumber = await nextReceiptNumber(
+            this.status === SaleStatus.QUOTE ? 'PROFORMA' : this.receiptType,
+            this.$session()
         );
-
-        // 3. Formato premium: P001-00001001, T001-00001001, etc.
-        this.receiptNumber = `${prefix}001-${counter.seq.toString().padStart(8, "0")}`;
-
         next();
     } catch (err: unknown) {
         next(err as any);
     }
 });
 
-/**
- * ÍNDICES
- */
 saleSchema.index({ cashShiftId: 1 });
 saleSchema.index({ customer: 1 });
 saleSchema.index({ employee: 1 });

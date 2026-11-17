@@ -1,4 +1,4 @@
-import { ISale } from "../models/Sale";
+import { ISale } from "../modules/sale/sale.model";
 
 const COMPANY = {
     nombre: "GOPHONE",

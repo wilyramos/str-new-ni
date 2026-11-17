@@ -17,7 +17,7 @@ interface GetSalesParams {
 export const getSale = async (id: string) => {
     try {
         const token = await getToken();
-        const url = `${process.env.API_URL}/sales/${id}`;
+        const url = `${process.env.API_URL}/sales/v3/${id}`;
 
         const req = await fetch(url, {
             method: 'GET',
@@ -32,7 +32,7 @@ export const getSale = async (id: string) => {
         }
 
         const json = await req.json();
-        const saleData = SaleResponsePopulate.parse(json);
+        const saleData = SaleResponsePopulate.parse(json.data);
         return saleData;
 
     } catch (error) {
@@ -61,7 +61,7 @@ export const getSales = async (params: GetSalesParams) => {
         queryParams.append('page', page.toString());
         queryParams.append('limit', limit.toString());
 
-        const url = `${process.env.API_URL}/sales?${queryParams.toString()}`;
+        const url = `${process.env.API_URL}/sales/v3?${queryParams.toString()}`;
 
         const req = await fetch(url, {
             method: 'GET',
@@ -77,7 +77,13 @@ export const getSales = async (params: GetSalesParams) => {
 
         const json = await req.json();
         console.log("JSON response:", json);
-        const salesData = SalesAPIResponse.parse(json);
+        const salesData = SalesAPIResponse.parse({
+            sales: json.data,
+            totalSales: json.meta.total,
+            totalAmount: json.meta.totalAmount,
+            currentPage: json.meta.page,
+            totalPages: json.meta.pages,
+        });
         console.log("Sales data:", salesData);
         return salesData;
 
@@ -120,7 +126,7 @@ export const getSummarySales = async (params: GetSalesParams) => {
             queryParams.append('fechaFin', fechaFin);
         }
 
-        const url = `${process.env.API_URL}/sales/report/summary?${queryParams.toString()}`;
+        const url = `${process.env.API_URL}/sales/v3/reports/summary?${queryParams.toString()}`;
 
         const req = await fetch(url, {
             method: 'GET',
@@ -135,7 +141,7 @@ export const getSummarySales = async (params: GetSalesParams) => {
         }
 
         const json = await req.json();
-        const summaryData: SummaryResponse = json;
+        const summaryData: SummaryResponse = { summary: json.data };
         return summaryData.summary;
 
     } catch (error) {
@@ -175,7 +181,7 @@ export const getMetricsSales = async (params: GetSalesParams) => {
             queryParams.append('fechaFin', fechaFin);
         }
 
-        const url = `${process.env.API_URL}/sales/report/metrics?${queryParams.toString()}`;
+        const url = `${process.env.API_URL}/sales/v3/reports/periods?${queryParams.toString()}`;
         const req = await fetch(url, {
             method: 'GET',
             headers: {
@@ -188,7 +194,7 @@ export const getMetricsSales = async (params: GetSalesParams) => {
             return null;
         }
         const json = await req.json();
-        const metricsData: SalesMetricsResponse = json;
+        const metricsData: SalesMetricsResponse = { report: json.data };
         return metricsData.report;
     } catch (error) {
         console.error("Error fetching sales metrics:", error);
@@ -230,7 +236,7 @@ export const getTopProducts = async (params: GetSalesParams) => {
             queryParams.append('fechaFin', fechaFin);
         }
 
-        const url = `${process.env.API_URL}/sales/report/top-products?${queryParams.toString()}`;
+        const url = `${process.env.API_URL}/sales/v3/reports/top-products?${queryParams.toString()}`;
         console.log("Fetching top products from:", url);
         const req = await fetch(url, {
             method: 'GET',
@@ -246,7 +252,7 @@ export const getTopProducts = async (params: GetSalesParams) => {
         const json = await req.json();
 
         // parse the response
-        const topProducts: TopProductsResponse = json;
+        const topProducts: TopProductsResponse = { topProducts: json.data };
         return topProducts.topProducts;
 
 
@@ -292,7 +298,7 @@ export const getReportByVendors = async (
         if (fechaInicio) queryParams.append("fechaInicio", fechaInicio);
         if (fechaFin) queryParams.append("fechaFin", fechaFin);
 
-        const url = `${process.env.API_URL}/sales/report/vendors?${queryParams.toString()}`;
+        const url = `${process.env.API_URL}/sales/v3/reports/vendors?${queryParams.toString()}`;
 
         const req = await fetch(url, {
             method: "GET",
@@ -306,7 +312,7 @@ export const getReportByVendors = async (
             return null;
         }
 
-        const json: VendorReportResponse = await req.json();
+        const json: VendorReportResponse = { report: (await req.json()).data };
         console.log("Vendor report response:", json);
         return json;
     } catch (error) {

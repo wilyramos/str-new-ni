@@ -44,8 +44,8 @@ export async function createSaleAction(
     }
 
     try {
-        const res = await apiServerClient<{ success: boolean; sale: Sale; message: string }>(
-            "/sales/v2",
+        const res = await apiServerClient<{ success: boolean; data: Sale; message: string }>(
+            "/sales/v3",
             {
                 method: "POST",
                 body: JSON.stringify(validated.data),
@@ -60,7 +60,7 @@ export async function createSaleAction(
             return {
                 success: true,
                 message: res.message,
-                data: res.sale
+                data: res.data
             };
         }
 
@@ -80,8 +80,8 @@ export async function createQuoteAction(
     payload: CreateSalePayload
 ): Promise<SaleActionState> {
     try {
-        const res = await apiServerClient<{ success: boolean; quote: Sale; message: string }>(
-            "/sales/v2/quote",
+        const res = await apiServerClient<{ success: boolean; data: Sale; message: string }>(
+            "/sales/v3/quotes",
             {
                 method: "POST",
                 body: JSON.stringify(payload),
@@ -93,7 +93,7 @@ export async function createQuoteAction(
             return {
                 success: true,
                 message: "Proforma generada correctamente",
-                data: res.quote
+                data: res.data
             };
         }
 
@@ -109,15 +109,14 @@ export async function createQuoteAction(
  */
 export async function convertQuoteAction(
     quoteId: string,
-    employeeId: string,
     paymentMethod: string
 ): Promise<SaleActionState> {
     try {
-        const res = await apiServerClient<{ success: boolean; sale: Sale; message: string }>(
-            `/sales/v2/${quoteId}/convert`,
+        const res = await apiServerClient<{ success: boolean; data: Sale; message: string }>(
+            `/sales/v3/quotes/${quoteId}/convert`,
             {
                 method: "POST",
-                body: JSON.stringify({ employeeId, paymentMethod }),
+                body: JSON.stringify({ paymentMethod }),
             }
         );
 
@@ -127,7 +126,7 @@ export async function convertQuoteAction(
             return {
                 success: true,
                 message: "Venta concretada desde proforma",
-                data: res.sale
+                data: res.data
             };
         }
 
@@ -146,8 +145,8 @@ export async function refundSaleAction(
     reason: string
 ): Promise<SaleActionState> {
     try {
-        const res = await apiServerClient<{ success: boolean; message: string; sale: Sale }>(
-            `/sales/v2/${saleId}/refund`,
+        const res = await apiServerClient<{ success: boolean; message: string; data: Sale }>(
+            `/sales/v3/${saleId}/refund`,
             {
                 method: "POST",
                 body: JSON.stringify({ reason }),
@@ -160,7 +159,7 @@ export async function refundSaleAction(
             return {
                 success: true,
                 message: res.message,
-                data: res.sale
+                data: res.data
             };
         }
 
@@ -180,14 +179,14 @@ export async function getSaleDetailsAction(
 ): Promise<SaleActionState> {
     try {
         // Intersección de tipos para soportar si el backend responde { sale: Sale } o el objeto Sale directo
-        const res = await apiServerClient<{ sale?: Sale } & Partial<Sale>>(
-            `/sales/v2/${saleId}`,
+        const res = await apiServerClient<{ data?: Sale | null }>(
+            `/sales/v3/${saleId}`,
             {
                 method: "GET",
             }
         );
 
-        const saleData = res?.sale || (res?._id ? (res as Sale) : null);
+        const saleData = res?.data ?? null;
 
         if (saleData) {
             return {

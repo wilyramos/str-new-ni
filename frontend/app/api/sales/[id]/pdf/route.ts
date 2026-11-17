@@ -20,7 +20,7 @@ export async function GET(
             return new NextResponse("No autorizado", { status: 401 });
         }
 
-        const res = await fetch(`${process.env.API_URL}/sales/${id}/pdf`, {
+        const res = await fetch(`${process.env.API_URL}/sales/v3/${id}/pdf`, {
             method: "GET",
             headers: { Authorization: `Bearer ${token}` },
         });

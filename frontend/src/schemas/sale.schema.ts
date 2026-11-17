@@ -127,7 +127,7 @@ export const saleSchema = z.object({
  * SPECIFIC SCHEMAS FOR ACTIONS
  */
 
-// Use this for the POST /api/sales/v2 payload
+// Payload de POST /api/sales/v3 (el servidor fija precio, costo, vendedor y caja)
 export const createSaleSchema = saleSchema.omit({
     _id: true,
     receiptNumber: true,
@@ -137,15 +137,15 @@ export const createSaleSchema = saleSchema.omit({
 }).extend({
     // Ensure IDs are sent as strings during creation
     customer: z.string().optional(),
-    employee: z.string(),
-    cashShiftId: z.string(),
+    employee: z.string().optional(),
+    cashShiftId: z.string().optional(),
     items: z.array(z.object({
         product: z.string(),
         variantId: z.string().optional(),
         quantity: z.number().min(1),
-        price: z.number(),
+        price: z.number().optional(),
         discount: z.number().optional(),
-        cost: z.number(),
+        cost: z.number().optional(),
     })),
 });
 

@@ -1,303 +1,326 @@
-import mongoose, { Types } from 'mongoose';
-import { Sale, ISale, SaleStatus, PaymentMethod } from '../../models/Sale';
-import Product from '../../models/Product';
-import { CashShift } from '../cash/cash.model';
+// File: backend/src/modules/sale/sale.service.ts
+import { ClientSession } from 'mongoose';
+import { addDays, differenceInDays, endOfDay, isValid, parseISO, startOfDay } from 'date-fns';
+import { AppError } from '../../utils/AppError';
+import { PaymentStatus } from '../../models/Order';
+import { ISale, PaymentMethod, SaleStatus } from './sale.model';
+import { CreateQuoteInput, CreateSaleInput, SaleExportQuery, SaleHistoryQuery, SalesRangeQuery } from './sale.schema';
+import { DateRange, ISaleRepository, NewSale, SaleHistoryFilter, SaleLine } from './repositories/sale.repository.interface';
+
+const QUOTE_VALIDITY_DAYS = 7;
+const EXPORT_LIMIT = 5000;
+const DAILY_GROUPING_MAX_DAYS = 31;
+
+interface PricedLine {
+    label: string;
+    line: SaleLine;
+}
+
+interface StockRequest {
+    label: string;
+    productId: string;
+    variantId?: string;
+    quantity: number;
+}
 
 export class SaleService {
-    /**
-     * CREAR VENTA REAL
-     * Procesa stock, valida caja y aumenta balance de efectivo.
-     */
-    async createSale(saleData: Partial<ISale>) {
-        const session = await mongoose.startSession();
-        session.startTransaction();
+    constructor(
+        private readonly saleRepository: ISaleRepository,
+        private readonly now: () => Date = () => new Date()
+    ) {}
 
-        try {
-            // 1. Obtener caja activa obligatoria
-            const activeShift = await CashShift.findOne({ status: 'OPEN' }).session(session);
-            if (!activeShift) throw new Error("No hay una caja abierta para registrar la venta.");
+    /** Venta directa: exige caja abierta, fija precios en el servidor y descuenta stock en la misma transacción. */
+    async createSale(input: CreateSaleInput, employeeId: string): Promise<ISale> {
+        return this.saleRepository.withTransaction(async (session) => {
+            const shiftId = await this.saleRepository.findOpenShiftId(session);
+            if (!shiftId) throw new AppError('No hay una caja abierta para registrar la venta.', 400);
 
-            // 2. Asignar datos automáticos
-            saleData.status = SaleStatus.COMPLETED;
-            saleData.cashShiftId = activeShift._id as Types.ObjectId;
-            if (!saleData.employee) saleData.employee = activeShift.openedBy as any;
+            const priced = await this.priceItems(input.items, session);
+            this.assertDiscount(priced, input.totalDiscountAmount);
+            await this.reserveStock(priced.map(toStockRequest), session);
 
-            // 3. Validar y Descontar Stock
-            await this._processStock(saleData.items || [], session);
+            const sale = await this.saleRepository.createSale(
+                this.buildNewSale(input, employeeId, shiftId, priced, {
+                    status: SaleStatus.COMPLETED,
+                    isQuote: false,
+                    paymentMethod: input.paymentMethod,
+                    receiptType: input.receiptType,
+                    deliveryMethod: input.deliveryMethod,
+                    storeLocation: input.storeLocation,
+                }),
+                session
+            );
 
-            // 4. Guardar Venta (Ejecuta middlewares de totales y correlativos)
-            const newSale = new Sale(saleData);
-            await newSale.save({ session });
-
-            // 5. Actualizar Balance de Caja (Solo si es CASH)
-            if (newSale.paymentMethod === PaymentMethod.CASH) {
-                activeShift.totalSalesCash += newSale.totalPrice;
-                activeShift.expectedBalance += newSale.totalPrice;
-                await activeShift.save({ session });
+            if (input.paymentMethod === PaymentMethod.CASH) {
+                await this.saleRepository.adjustShiftCash(
+                    shiftId,
+                    { salesCash: sale.totalPrice, expectedBalance: sale.totalPrice },
+                    session
+                );
             }
-
-            await session.commitTransaction();
-            return newSale;
-        } catch (error) {
-            await session.abortTransaction();
-            throw error;
-        } finally {
-            session.endSession();
-        }
+            return sale;
+        });
     }
 
-    /**
-     * CREAR PROFORMA (QUOTE)
-     * No descuenta stock, no genera número de boleta, no afecta caja.
-     */
-    async createQuote(saleData: Partial<ISale>) {
-        const activeShift = await CashShift.findOne({ status: 'OPEN' });
-        if (!activeShift) throw new Error("Se requiere una caja activa incluso para proformas.");
+    /** Proforma: no toca stock ni caja, pero exige caja abierta como el resto de operaciones de venta. */
+    async createQuote(input: CreateQuoteInput, employeeId: string): Promise<ISale> {
+        const shiftId = await this.saleRepository.findOpenShiftId();
+        if (!shiftId) throw new AppError('Se requiere una caja activa incluso para proformas.', 400);
 
-        saleData.status = SaleStatus.QUOTE;
-        saleData.isQuote = true;
-        saleData.cashShiftId = activeShift._id as Types.ObjectId;
-        // Validez por defecto: 7 días
-        saleData.quoteExpirationDate = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+        const priced = await this.priceItems(input.items);
+        this.assertDiscount(priced, input.totalDiscountAmount);
 
-        const quote = new Sale(saleData);
-        return await quote.save();
+        return this.saleRepository.createSale(
+            this.buildNewSale(input, employeeId, shiftId, priced, {
+                status: SaleStatus.QUOTE,
+                isQuote: true,
+                paymentMethod: PaymentMethod.CASH,
+                receiptType: 'TICKET',
+                quoteExpirationDate: addDays(this.now(), QUOTE_VALIDITY_DAYS),
+            })
+        );
     }
 
-    /**
-     * BOTÓN MÁGICO: CONVERTIR PROFORMA A VENTA
-     * Valida stock actual y genera el comprobante legal.
-     */
-    async convertQuoteToSale(quoteId: string, employeeId: string, paymentMethod?: PaymentMethod) {
-        const session = await mongoose.startSession();
-        session.startTransaction();
-
-        try {
-            const quote = await Sale.findById(quoteId).session(session);
+    /** Convierte una proforma en venta: revalida stock, numera el comprobante y ajusta caja. */
+    async convertQuote(quoteId: string, employeeId: string, paymentMethod?: PaymentMethod): Promise<ISale> {
+        return this.saleRepository.withTransaction(async (session) => {
+            const quote = await this.saleRepository.findSaleById(quoteId, session);
             if (!quote || quote.status !== SaleStatus.QUOTE) {
-                throw new Error("La proforma no existe o ya ha sido procesada.");
+                throw new AppError('La proforma no existe o ya ha sido procesada.', 400);
             }
 
-            const activeShift = await CashShift.findOne({ status: 'OPEN' }).session(session);
-            if (!activeShift) throw new Error("Debe abrir caja para convertir esta proforma en venta.");
+            const shiftId = await this.saleRepository.findOpenShiftId(session);
+            if (!shiftId) throw new AppError('Debe abrir caja para convertir esta proforma en venta.', 400);
 
-            // 1. Validar y Descontar Stock (Crucial: el stock pudo agotarse desde que se hizo la proforma)
-            await this._processStock(quote.items, session);
+            await this.reserveStock(
+                quote.items.map((item) => ({
+                    label: String(item.product),
+                    productId: String(item.product),
+                    variantId: item.variantId ? String(item.variantId) : undefined,
+                    quantity: item.quantity,
+                })),
+                session
+            );
 
-            // 2. Actualizar estado de Proforma a Venta Real
-            quote.status = SaleStatus.COMPLETED;
-            quote.isQuote = false;
-            quote.employee = employeeId as any;
-            if (paymentMethod) quote.paymentMethod = paymentMethod;
+            const receiptNumber = await this.saleRepository.nextReceiptNumber(quote.receiptType, session);
+            const converted = await this.saleRepository.convertQuote(
+                quoteId,
+                { employee: employeeId, paymentMethod, receiptNumber },
+                session
+            );
+            if (!converted) throw new AppError('La proforma no existe o ya ha sido procesada.', 400);
 
-            // Al guardar, el middleware generará el 'receiptNumber' porque ya no es QUOTE
-            await quote.save({ session });
-
-            // 3. Actualizar Caja si el pago final es efectivo
-            if (quote.paymentMethod === PaymentMethod.CASH) {
-                activeShift.totalSalesCash += quote.totalPrice;
-                activeShift.expectedBalance += quote.totalPrice;
-                await activeShift.save({ session });
+            if ((paymentMethod ?? quote.paymentMethod) === PaymentMethod.CASH) {
+                await this.saleRepository.adjustShiftCash(
+                    shiftId,
+                    { salesCash: quote.totalPrice, expectedBalance: quote.totalPrice },
+                    session
+                );
             }
 
-            await session.commitTransaction();
-            return quote;
-        } catch (error) {
-            await session.abortTransaction();
-            throw error;
-        } finally {
-            session.endSession();
-        }
+            return (await this.saleRepository.findSaleById(quoteId, session))!;
+        });
     }
 
-    /**
-     * LÓGICA PRIVADA DE STOCK
-     * Maneja productos simples y variantes.
-     */
-    private async _processStock(items: any[], session: mongoose.ClientSession) {
-        for (const item of items) {
-            if (item.variantId) {
-                // Descontar de Variante
-                const product = await Product.findOneAndUpdate(
-                    {
-                        _id: item.product,
-                        "variants._id": item.variantId,
-                        "variants.stock": { $gte: item.quantity }
-                    },
-                    { $inc: { "variants.$.stock": -item.quantity } },
-                    { session, new: true }
-                );
-                if (!product) throw new Error(`Stock insuficiente para variante de: ${item.product}`);
-            } else {
-                // Descontar de Producto Simple
-                const product = await Product.findOneAndUpdate(
-                    { _id: item.product, stock: { $gte: item.quantity } },
-                    { $inc: { stock: -item.quantity } },
-                    { session, new: true }
-                );
-                if (!product) throw new Error(`Stock insuficiente para el producto: ${item.product}`);
+    /** Anula una venta: repone stock y corrige caja (el turno original si sigue abierto, si no el actual). */
+    async refundSale(saleId: string, reason: string): Promise<ISale> {
+        return this.saleRepository.withTransaction(async (session) => {
+            const sale = await this.saleRepository.findSaleById(saleId, session);
+            if (!sale) throw new AppError('Venta no encontrada.', 404);
+            if (sale.status === SaleStatus.QUOTE) {
+                throw new AppError('Las proformas no se anulan: se descartan sin afectar stock ni caja.', 400);
             }
-        }
+            if (sale.status === SaleStatus.REFUNDED || sale.status === SaleStatus.CANCELED) {
+                throw new AppError('Esta venta ya ha sido anulada o devuelta.', 400);
+            }
+
+            const marked = await this.saleRepository.markRefunded(saleId, reason, session);
+            if (!marked) throw new AppError('Esta venta ya ha sido anulada o devuelta.', 400);
+
+            for (const item of sale.items) {
+                await this.saleRepository.incrementStock(
+                    String(item.product),
+                    item.variantId ? String(item.variantId) : undefined,
+                    item.quantity,
+                    session
+                );
+            }
+
+            if (sale.paymentMethod === PaymentMethod.CASH) {
+                await this.reverseCash(sale, session);
+            }
+
+            return (await this.saleRepository.findSaleById(saleId, session))!;
+        });
     }
 
-    /**
-     * QUERIES DE HISTORIAL
-     */
-    async getSaleHistory(filters: {
-        page?: number;
-        limit?: number;
-        search?: string;
-        startDate?: string;
-        endDate?: string;
-        status?: string;
-        cashShiftId?: string;
-    }) {
-        const {
-            page = 1,
-            limit = 10,
-            search,
-            startDate,
-            endDate,
-            status,
-            cashShiftId
-        } = filters;
-
-        const skip = (page - 1) * limit;
-
-        // Filtro base: Excluir proformas del historial de ventas real
-        const query: any = { status: { $ne: SaleStatus.QUOTE } };
-
-        // Filtro por búsqueda global (Número, Cliente o Documento)
-        if (search) {
-            query.$or = [
-                { receiptNumber: { $regex: search, $options: 'i' } },
-                { "customerSnapshot.nombre": { $regex: search, $options: 'i' } },
-                { "customerSnapshot.numeroDocumento": { $regex: search, $options: 'i' } }
-            ];
-        }
-
-        // Filtro por Rango de Fechas
-        if (startDate || endDate) {
-            query.createdAt = {};
-            if (startDate) query.createdAt.$gte = new Date(startDate);
-            if (endDate) {
-                const end = new Date(endDate);
-                end.setHours(23, 59, 59, 999);
-                query.createdAt.$lte = end;
-            }
-        }
-
-        // Filtro por Estado (COMPLETED, REFUNDED, etc.)
-        if (status) query.status = status;
-
-        // Filtro por Turno de Caja (Útil para ver ventas de un arqueo específico)
-        if (cashShiftId) query.cashShiftId = new Types.ObjectId(cashShiftId);
-
-        const [sales, total] = await Promise.all([
-            Sale.find(query)
-                .sort({ createdAt: -1 })
-                .skip(skip)
-                .limit(limit)
-                .populate('employee', 'nombre')
-                .populate('customer', 'nombre'),
-            Sale.countDocuments(query)
+    async getHistory(query: SaleHistoryQuery) {
+        const filter = this.toHistoryFilter(query);
+        const skip = (query.page - 1) * query.limit;
+        const [sales, total, totalAmount] = await Promise.all([
+            this.saleRepository.findHistory(filter, skip, query.limit),
+            this.saleRepository.countHistory(filter),
+            this.saleRepository.sumHistory(filter),
         ]);
+        return { sales, total, totalAmount };
+    }
 
+    async getQuotes(): Promise<ISale[]> {
+        return this.saleRepository.findQuotes();
+    }
+
+    async getById(id: string): Promise<ISale> {
+        const sale = await this.saleRepository.findSaleDetailById(id);
+        if (!sale) throw new AppError('Venta no encontrada', 404);
+        return sale;
+    }
+
+    async getForExport(query: SaleExportQuery): Promise<ISale[]> {
+        return this.saleRepository.findForExport(this.toHistoryFilter(query), EXPORT_LIMIT);
+    }
+
+    async getPeriodReport(query: SalesRangeQuery) {
+        const range = this.toRange(query);
+        const dateFormat = differenceInDays(range.to, range.from) <= DAILY_GROUPING_MAX_DAYS ? '%Y-%m-%d' : '%Y-%m';
+        return this.saleRepository.salesByPeriod(range, dateFormat);
+    }
+
+    async getSummary(query: SalesRangeQuery) {
+        return this.saleRepository.salesSummary(this.toRange(query));
+    }
+
+    async getTopProducts(query: SalesRangeQuery & { limit: number }) {
+        return this.saleRepository.topProducts(this.toRange(query), query.limit);
+    }
+
+    async getVendorReport(query: SalesRangeQuery) {
+        return this.saleRepository.vendorReport(this.toRange(query));
+    }
+
+    /** Fija precio, costo y producto desde la base de datos; nunca confía en valores enviados por el cliente. */
+    private async priceItems(
+        items: { product: string; variantId?: string; quantity: number }[],
+        session?: ClientSession
+    ): Promise<PricedLine[]> {
+        const priced: PricedLine[] = [];
+
+        for (const item of items) {
+            const product = await this.saleRepository.findSellableProduct(item.product, session);
+            if (!product) throw new AppError(`Producto no encontrado: ${item.product}`, 400);
+
+            let price = product.precio || 0;
+            let cost = product.costo || 0;
+            let variantId: SaleLine['variantId'];
+
+            if (item.variantId) {
+                const variant = product.variants.find((v) => String(v._id) === item.variantId);
+                if (!variant) throw new AppError(`Variante no encontrada para el producto: ${product.nombre}`, 400);
+                price = variant.precio ?? price;
+                cost = variant.costo ?? cost;
+                variantId = variant._id;
+            }
+
+            priced.push({
+                label: product.nombre,
+                line: {
+                    product: product._id,
+                    variantId,
+                    quantity: item.quantity,
+                    price,
+                    cost,
+                    discount: 0,
+                },
+            });
+        }
+
+        return priced;
+    }
+
+    private assertDiscount(priced: PricedLine[], discount: number) {
+        const subtotal = priced.reduce((sum, { line }) => sum + line.price * line.quantity, 0);
+        if (discount > subtotal) throw new AppError('El descuento no puede superar el total de la venta.', 400);
+    }
+
+    private async reserveStock(requests: StockRequest[], session?: ClientSession) {
+        for (const request of requests) {
+            const ok = await this.saleRepository.decrementStock(request.productId, request.variantId, request.quantity, session);
+            if (!ok) throw new AppError(`Stock insuficiente para: ${request.label}`, 400);
+        }
+    }
+
+    private async reverseCash(sale: ISale, session: ClientSession) {
+        const shiftId = String(sale.cashShiftId);
+        if (await this.saleRepository.isShiftOpen(shiftId, session)) {
+            await this.saleRepository.adjustShiftCash(shiftId, { salesCash: -sale.totalPrice, expectedBalance: -sale.totalPrice }, session);
+            return;
+        }
+
+        const currentShiftId = await this.saleRepository.findOpenShiftId(session);
+        if (currentShiftId) {
+            await this.saleRepository.adjustShiftCash(currentShiftId, { expectedBalance: -sale.totalPrice }, session);
+        }
+    }
+
+    private buildNewSale(
+        draft: CreateQuoteInput,
+        employeeId: string,
+        shiftId: string,
+        priced: PricedLine[],
+        extra: Partial<Pick<NewSale, 'status' | 'isQuote' | 'paymentMethod' | 'receiptType' | 'deliveryMethod' | 'storeLocation' | 'quoteExpirationDate'>> & {
+            status: SaleStatus;
+            isQuote: boolean;
+            paymentMethod: PaymentMethod;
+            receiptType: NewSale['receiptType'];
+        }
+    ): NewSale {
         return {
-            sales,
-            total,
-            totalPages: Math.ceil(total / limit),
-            currentPage: page
+            customer: draft.customer,
+            customerSnapshot: draft.customerSnapshot,
+            employee: employeeId,
+            cashShiftId: shiftId,
+            items: priced.map(({ line }) => line),
+            totalDiscountAmount: draft.totalDiscountAmount,
+            paymentStatus: PaymentStatus.APPROVED,
+            deliveryMethod: extra.deliveryMethod ?? 'PICKUP',
+            storeLocation: extra.storeLocation,
+            status: extra.status,
+            isQuote: extra.isQuote,
+            paymentMethod: extra.paymentMethod,
+            receiptType: extra.receiptType,
+            quoteExpirationDate: extra.quoteExpirationDate,
         };
     }
 
-    async getQuotes() {
-        return await Sale.find({ status: SaleStatus.QUOTE })
-            .sort({ createdAt: -1 })
-            .populate('employee', 'nombre');
+    private toHistoryFilter(query: SaleHistoryQuery | SaleExportQuery): SaleHistoryFilter {
+        const filter: SaleHistoryFilter = {
+            search: query.search,
+            status: query.status,
+            cashShiftId: query.cashShiftId,
+        };
+        if (query.startDate) filter.from = startOfDay(this.parseDate(query.startDate, 'startDate'));
+        if (query.endDate) filter.to = endOfDay(this.parseDate(query.endDate, 'endDate'));
+        return filter;
     }
 
-    async getSaleById(id: string) {
-        return await Sale.findById(id)
-            .populate('employee', 'nombre')
-            .populate('items.product', 'nombre imagenes');
+    private toRange(query: SalesRangeQuery): DateRange {
+        return {
+            from: startOfDay(this.parseDate(query.fechaInicio, 'fechaInicio')),
+            to: endOfDay(this.parseDate(query.fechaFin, 'fechaFin')),
+        };
     }
 
-    /**
-     * ANULAR / DEVOLVER VENTA COMPLETA
-     * Restablece stock, resta de caja y cambia estado.
-     */
-    async refundSale(saleId: string, reason: string) {
-        const session = await mongoose.startSession();
-        session.startTransaction();
-
-        try {
-            const sale = await Sale.findById(saleId).session(session);
-            if (!sale) throw new Error("Venta no encontrada.");
-            if (sale.status === SaleStatus.REFUNDED || sale.status === SaleStatus.CANCELED) {
-                throw new Error("Esta venta ya ha sido anulada o devuelta.");
-            }
-
-            // 1. REINGRESAR STOCK AL INVENTARIO
-            await this._reverseStock(sale.items, session);
-
-            // 2. AJUSTAR CAJA (Solo si la venta fue en CASH y la caja sigue abierta)
-            if (sale.paymentMethod === PaymentMethod.CASH) {
-                const activeShift = await CashShift.findById(sale.cashShiftId).session(session);
-
-                // Si la caja del turno original sigue abierta, restamos directamente
-                if (activeShift && activeShift.status === 'OPEN') {
-                    activeShift.totalSalesCash -= sale.totalPrice;
-                    activeShift.expectedBalance -= sale.totalPrice;
-                    await activeShift.save({ session });
-                } else {
-                    // Si la caja ya cerró, se registra como una "Salida de Caja" en el turno actual
-                    // Esto es para auditoría: "Salió dinero hoy por una devolución de ayer"
-                    const currentOpenShift = await CashShift.findOne({ status: 'OPEN' }).session(session);
-                    if (currentOpenShift) {
-                        currentOpenShift.expectedBalance -= sale.totalPrice;
-                        // Opcional: Registrar un 'movement' automático de tipo 'OUT'
-                        await currentOpenShift.save({ session });
-                    }
-                }
-            }
-
-            // 3. ACTUALIZAR ESTADO DE LA VENTA
-            sale.status = SaleStatus.REFUNDED;
-            sale.statusHistory.push({ status: SaleStatus.REFUNDED, changedAt: new Date() });
-            // Guardamos el motivo en un campo de notas si lo tienes, o en el historial
-            await sale.save({ session });
-
-            await session.commitTransaction();
-            return sale;
-        } catch (error) {
-            await session.abortTransaction();
-            throw error;
-        } finally {
-            session.endSession();
-        }
+    private parseDate(value: string, field: string): Date {
+        const date = parseISO(value);
+        if (!isValid(date)) throw new AppError(`Fecha inválida en ${field}`, 400);
+        return date;
     }
+}
 
-    /**
-     * LÓGICA PRIVADA: REVERSAR STOCK
-     */
-    private async _reverseStock(items: any[], session: mongoose.ClientSession) {
-        for (const item of items) {
-            if (item.variantId) {
-                // Devolver a Variante
-                await Product.findOneAndUpdate(
-                    { _id: item.product, "variants._id": item.variantId },
-                    { $inc: { "variants.$.stock": item.quantity } },
-                    { session }
-                );
-            } else {
-                // Devolver a Producto Simple
-                await Product.findOneAndUpdate(
-                    { _id: item.product },
-                    { $inc: { stock: item.quantity } },
-                    { session }
-                );
-            }
-        }
-    }
+function toStockRequest({ label, line }: PricedLine): StockRequest {
+    return {
+        label,
+        productId: String(line.product),
+        variantId: line.variantId ? String(line.variantId) : undefined,
+        quantity: line.quantity,
+    };
 }

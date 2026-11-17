@@ -37,7 +37,7 @@ export async function submitSaleAction(orderData: CreateSaleInput, prevState: Ac
     }
 
     console.log(dataParsed.data)
-    const url = `${process.env.API_URL}/sales`
+    const url = `${process.env.API_URL}/sales/v3`
     const req = await fetch(url, {
         method: 'POST',
         headers: {
@@ -54,7 +54,7 @@ export async function submitSaleAction(orderData: CreateSaleInput, prevState: Ac
         const errors = ErrorResponseSchema.parse(json)
         return {
             errors: [errors.message],
-            success: json.saleId ? json.saleId : ''
+            success: json.data?._id ? json.data?._id : ''
         }
     }
 
@@ -62,9 +62,9 @@ export async function submitSaleAction(orderData: CreateSaleInput, prevState: Ac
 
     revalidatePath("/pos")
 
-    console.log("Venta creada con ID:", json.saleId);
+    console.log("Venta creada con ID:", json.data?._id);
     return {
         errors: [],
-        success: json.saleId
+        success: json.data?._id
     }
 }

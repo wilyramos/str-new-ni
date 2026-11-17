@@ -22,7 +22,7 @@ export async function GET(
       return NextResponse.json({ error: "Configuration Error" }, { status: 500 });
     }
 
-    const backendUrl = `${API_URL}/sales/v2/${id}/ticket`;
+    const backendUrl = `${API_URL}/sales/v3/${id}/ticket`;
 
     const response = await fetch(backendUrl, {
       method: "GET",

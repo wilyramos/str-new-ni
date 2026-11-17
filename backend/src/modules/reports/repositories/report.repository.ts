@@ -1,6 +1,6 @@
 // File: backend/src/modules/reports/repositories/report.repository.ts
 import Product from '../../../models/Product';
-import { Sale, SaleStatus } from '../../../models/Sale';
+import { Sale, SaleStatus } from '../../sale/sale.model';
 import { InventoryStats, IReportRepository, SalesStats } from './report.repository.interface';
 
 export class ReportRepository implements IReportRepository {

@@ -14,7 +14,6 @@ import authRouter from './routes/authRouter'
 import productRouter from './routes/productRouter'
 import categoryRouter from './routes/categoryRouter'
 import orderRouter from './routes/orderRouter'
-import saleRouter from './routes/saleRouter'
 import userRouter from './routes/userRouter'
 import purchaseRouter from './modules/purchase/purchase.router'
 import brandRouter from './modules/brand/brand.router'
@@ -22,7 +21,6 @@ import lineRouter from './modules/line/line.router'
 
 // Rutas v2
 import productRouterV2 from './modules/product/product.routes'
-import saleRouterV2 from './modules/sale/sale.routes'
 import cashRouter from './modules/cash/cash.router'
 import reportRouter from './modules/reports/report.router'
 import userRouterV2 from './modules/users/users.router'
@@ -42,6 +40,7 @@ import discountRouter from './modules/discount/discount.router'
 
 // Rutas version 3: ultima 08/2026
 import productRouterV3 from './modules/product-v3/product.router'
+import saleRouterV3 from './modules/sale/sale.router'
 import checkoutRouterV3 from './modules/checkout/checkout.router'
 import categoryRouterV3 from './modules/category/category.router'
 import favoriteRouterV3 from './modules/favorite-v3/favorite.router'
@@ -111,6 +110,7 @@ setupSwagger(app)
 
 // Rutas V3
 app.use('/api/products/v3', productRouterV3);
+app.use('/api/sales/v3', saleRouterV3);
 app.use('/api/checkout/v3', checkoutRouterV3);
 app.use('/api/categories/v3', categoryRouterV3);
 app.use('/api/favorites/v3', favoriteRouterV3);
@@ -119,7 +119,6 @@ app.use('/api/users/v3', userRouterV3);
 app.use('/api/auth/v3', authRouterV3);
 // Rutas V2
 app.use('/api/products/v2', productRouterV2)
-app.use('/api/sales/v2', saleRouterV2)
 app.use('/api/cash/v2', cashRouter)
 app.use('/api/reports/v2', reportRouter)
 app.use('/api/users/v2', userRouterV2)
@@ -143,7 +142,6 @@ app.use('/api/category', categoryRouter)
 app.use('/api/brands', brandRouter)
 app.use('/api/products', productRouter)
 app.use('/api/orders', orderRouter)
-app.use('/api/sales', saleRouter)
 app.use('/api/lines', lineRouter)
 app.use('/api/purchases', purchaseRouter)
 
