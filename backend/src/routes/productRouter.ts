@@ -116,33 +116,6 @@ router.get('/',
 
 // Get new products
 
-// Search products by query
-router.get('/search',
-    body('query')
-        .optional()
-        .isString()
-        .withMessage('Query must be a string'),
-    body('page')
-        .optional()
-        .isNumeric()
-        .withMessage('Page must be a number'),
-    body('limit')
-        .optional()
-        .isNumeric()
-        .withMessage('Limit must be a number'),
-    handleInputErrors,
-    ProductController.searchProducts
-);
-
-// Search products in index
-router.get('/searchindex',
-    query('query')
-        .isString()
-        .withMessage('Query must be a string'),
-    handleInputErrors,
-    ProductController.searchProductsIndex
-);
-
 // getProductsMainPage
 router.get('/mainpage', ProductController.getProductsMainPage);
 
@@ -159,12 +132,6 @@ router.get('/newarrivals/all',
     ProductController.getNewArrivals
 );
 
-// get a list of products 
-
-router.get('/list',
-    
-    ProductController.searchListProducts
-);
 
 router.get('/filter',
 

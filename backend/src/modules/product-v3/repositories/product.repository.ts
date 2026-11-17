@@ -60,4 +60,112 @@ export class ProductRepository implements IProductRepository {
     async findAllSlugs(): Promise<{ slug: string; updatedAt?: Date }[]> {
         return await ProductModel.find().select('slug updatedAt').lean();
     }
+
+    async searchList(q: string, limit: number): Promise<unknown[]> {
+        const regex = new RegExp(escapeRegex(q), 'i');
+        return await ProductModel.find({
+            $or: [
+                { nombre: regex },
+                { descripcion: regex },
+                { sku: regex },
+                { barcode: regex },
+            ]
+        })
+            .populate('brand', 'nombre slug')
+            .limit(limit)
+            .lean();
+    }
+
+    async searchPaginated(q: string, page: number, limit: number): Promise<PaginatedProducts> {
+        const regex = new RegExp(escapeRegex(q), 'i');
+        const filter: FilterQuery<IProduct> = {
+            $or: [{ nombre: regex }, { descripcion: regex }],
+        };
+        const [products, total] = await Promise.all([
+            ProductModel.find(filter)
+                .skip((page - 1) * limit)
+                .limit(limit)
+                .populate('categoria', 'nombre slug')
+                .populate('brand', 'nombre slug')
+                .populate('line', 'nombre slug')
+                .lean(),
+            ProductModel.countDocuments(filter),
+        ]);
+        return { products, total };
+    }
+
+    // Búsqueda en índice Atlas Search (dropdown del buscador)
+    async searchIndex(searchText: string): Promise<unknown[]> {
+            const pipeline: any[] = [
+                // 1. Etapa de Búsqueda (Atlas Search)
+                // Usamos el mismo índice 'ecommerce_search_products' que creamos para la página principal
+                {
+                    $search: {
+                        index: "ecommerce_search_products",
+                        compound: {
+                            should: [
+                                {
+                                    text: {
+                                        query: searchText,
+                                        path: "nombre",
+                                        score: { boost: { value: 3 } }, // Prioridad 1: Coincidencia en Nombre
+                                        fuzzy: { maxEdits: 1 } // Permite pequeños errores (ej: "ipone" -> "iphone")
+                                    }
+                                },
+                                {
+                                    text: {
+                                        query: searchText,
+                                        path: "variants.nombre",
+                                        score: { boost: { value: 2 } }, // Prioridad 2: Coincidencia en Variante
+                                        fuzzy: { maxEdits: 1 }
+                                    }
+                                },
+                                {
+                                    text: {
+                                        query: searchText,
+                                        path: "descripcion",
+                                        score: { boost: { value: 1 } }, // Prioridad 3: Descripción
+                                        fuzzy: { maxEdits: 1 }
+                                    }
+                                }
+                            ],
+                            minimumShouldMatch: 1 // Al menos una coincidencia es necesaria
+                        }
+                    }
+                },
+                // 2. Match (Filtros duros)
+                // Filtramos por activos. Nota: Es más eficiente hacer esto después del search
+                // a menos que isActive esté indexado como "token" en Atlas Search.
+                {
+                    $match: {
+                        isActive: true
+                    }
+                },
+                // 3. Limit (Solo necesitamos 5 para el dropdown)
+                {
+                    $limit: 5
+                },
+                // 4. Project (Equivalente a .select() y .slice())
+                {
+                    $project: {
+                        _id: 1,
+                        nombre: 1,
+                        precio: 1,
+                        precioComparativo: 1,
+                        breand: 1,
+                        slug: 1,
+                        esDestacado: 1,
+                        esNuevo: 1,
+                        // MongoDB Aggregation usa $slice para recortar arrays
+                        imagenes: { $slice: ["$imagenes", 1] }
+                    }
+                }
+            ];
+
+        return await ProductModel.aggregate(pipeline);
+    }
+}
+
+function escapeRegex(text: string): string {
+    return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }

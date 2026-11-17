@@ -54,6 +54,11 @@ export class ProductController {
     );
     getBySlug = this.plain((req) => this.productService.getBySlug(req.params.slug));
     getAllSlugs = this.plain(() => this.productService.getAllSlugs());
+    searchList = this.plain((req) => this.productService.searchList(qs(req, 'q')));
+    searchProducts = this.plain((req) =>
+        this.productService.searchProducts(qs(req, 'query'), qs(req, 'page'), qs(req, 'limit'))
+    );
+    searchIndex = this.plain((req) => this.productService.searchIndex(qs(req, 'query')));
 
     private plain(handler: (req: Request) => Promise<unknown>) {
         return async (req: Request, res: Response, next: NextFunction): Promise<void> => {

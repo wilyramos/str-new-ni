@@ -106,7 +106,7 @@ export const searchProducts = async ({ query, page, limit }: {
     limit?: number;
 }) => {
     // console.log("seeding")
-    const url = `${process.env.API_URL}/products/search?query=${encodeURIComponent(query)}&page=${page}&limit=${limit}`;
+    const url = `${process.env.API_URL}/products/v3/search?query=${encodeURIComponent(query)}&page=${page}&limit=${limit}`;
     const req = await fetch(url, {
         method: 'GET'
     });
@@ -222,7 +222,7 @@ export const getAllProductsSlug = async ({ q }: GetProductListParams) => {
         const params = new URLSearchParams();
         if (q) params.set("q", q);
 
-        const url = `${process.env.API_URL}/products/list?${params.toString()}`;
+        const url = `${process.env.API_URL}/products/v3/list?${params.toString()}`;
 
         const req = await fetch(url, {
             method: 'GET',

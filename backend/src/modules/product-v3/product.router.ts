@@ -2,7 +2,8 @@ import { Router } from 'express';
 import { ProductController } from './product.controller';
 import { ProductService } from './product.service';
 import { ProductRepository } from './repositories/product.repository';
-import { validateRequest } from '../../middleware/validate.middleware';
+import { query } from 'express-validator';
+import { validateRequest, handleInputErrors } from '../../middleware/validate.middleware';
 import { searchAdminSchema } from './product.schema';
 import { authorizeAdmin } from '../../middleware/auth.middleware';
 
@@ -27,6 +28,16 @@ router.get('/frontpage/all', productController.getFrontPage);
 router.get('/all/slug', productController.getAllSlugs);
 router.get('/brand/:brandSlug', productController.getByBrandSlug);
 router.get('/slug/:slug', productController.getBySlug);
+
+// Búsquedas (públicas)
+router.get('/list', productController.searchList);
+router.get('/search', productController.searchProducts);
+router.get(
+    '/searchindex',
+    [query('query').isString().withMessage('Query must be a string')],
+    handleInputErrors,
+    productController.searchIndex
+);
 
 // Ruta dinámica al final (Pública para que el carrito/favoritos la puedan leer)
 router.get('/:id', productController.getById);

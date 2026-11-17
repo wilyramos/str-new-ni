@@ -69,6 +69,34 @@ export class ProductService {
         return this.productRepository.findAllSlugs();
     }
 
+    // ── Búsquedas públicas ──
+
+    async searchList(q: string | undefined) {
+        if (!q) throw new AppError('Invalid query', 400);
+        return this.productRepository.searchList(q, 10);
+    }
+
+    async searchProducts(q: string | undefined, page?: string, limit?: string) {
+        const pageNum = toPositiveInt(page, 1);
+        const limitNum = toPositiveInt(limit, 10);
+        const { products, total } = await this.productRepository.searchPaginated((q ?? '').trim(), pageNum, limitNum);
+
+        if (products.length === 0) throw new AppError('No se encontraron productos', 404);
+
+        return {
+            products,
+            totalPages: Math.ceil(total / limitNum),
+            currentPage: pageNum,
+            totalProducts: total,
+        };
+    }
+
+    async searchIndex(q: string | undefined) {
+        const text = (q ?? '').trim();
+        if (!text) return [];
+        return this.productRepository.searchIndex(text);
+    }
+
     private async paginate(
         filter: Record<string, unknown>,
         pageRaw: string | undefined,
