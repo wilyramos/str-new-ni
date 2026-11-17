@@ -153,7 +153,7 @@ export const getProductsMainPage = async ({
         ...rest as Record<string, string> // Asegura que rest sea del tipo correcto
     });
 
-    const url = `${process.env.API_URL}/products/mainpage?${params.toString()}`;
+    const url = `${process.env.API_URL}/products/v3/mainpage?${params.toString()}`;
     const req = await fetch(url, {
         method: 'GET',
     });
@@ -420,7 +420,7 @@ export const getProductsForCatalog = async (
         });
 
         // 3. Fetch al Endpoint Maestro
-        const url = `${process.env.API_URL}/products/mainpage?${params.toString()}`;
+        const url = `${process.env.API_URL}/products/v3/mainpage?${params.toString()}`;
 
         const req = await fetch(url, {
             method: "GET",

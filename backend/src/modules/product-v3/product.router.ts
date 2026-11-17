@@ -6,12 +6,15 @@ import { query } from 'express-validator';
 import { validateRequest, handleInputErrors } from '../../middleware/validate.middleware';
 import { searchAdminSchema } from './product.schema';
 import { authorizeAdmin } from '../../middleware/auth.middleware';
+import { CatalogService } from './catalog/catalog.service';
+import { CatalogController } from './catalog/catalog.controller';
 
 const router = Router();
 
 const productRepository = new ProductRepository();
 const productService = new ProductService(productRepository);
 const productController = new ProductController(productService);
+const catalogController = new CatalogController(new CatalogService(productRepository));
 
 // Rutas específicas primero
 router.get(
@@ -29,7 +32,8 @@ router.get('/all/slug', productController.getAllSlugs);
 router.get('/brand/:brandSlug', productController.getByBrandSlug);
 router.get('/slug/:slug', productController.getBySlug);
 
-// Filtros de catálogo (públicos)
+// Catálogo (públicos)
+router.get('/mainpage', catalogController.getMainPage);
 router.get('/filter', productController.getByFilter);
 
 // Búsquedas (públicas)

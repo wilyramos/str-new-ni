@@ -18,4 +18,5 @@ export interface IProductRepository {
     searchIndex(searchText: string): Promise<unknown[]>;
     findCategoryIdBySlug(slug: string): Promise<string | null>;
     findFiltered(filter: FilterQuery<IProduct>, sort: Record<string, 1 | -1>, page: number, limit: number): Promise<PaginatedProducts>;
+    aggregate(pipeline: any[]): Promise<any[]>;
 }

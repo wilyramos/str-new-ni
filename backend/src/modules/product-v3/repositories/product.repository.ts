@@ -95,6 +95,10 @@ export class ProductRepository implements IProductRepository {
         return { products, total };
     }
 
+    async aggregate(pipeline: any[]): Promise<any[]> {
+        return await ProductModel.aggregate(pipeline);
+    }
+
     async findCategoryIdBySlug(slug: string): Promise<string | null> {
         const category = await CategoryModel.findOne({ slug }).select('_id').lean();
         return category ? String(category._id) : null;
