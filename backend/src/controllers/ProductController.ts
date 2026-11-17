@@ -12,10 +12,10 @@ import Brand from '../modules/brand/brand.model';
 import { Types } from 'mongoose';
 import mongoose from 'mongoose';
 import sharp from 'sharp';
-import Line from '../models/ProductLine';
+import Line from '../modules/line/line.model';
 import { getCategoryFamilyIds } from '../services/category.service';
 import Collection from '../modules/collection/collection.model';
-import ProductLine from '../models/ProductLine';
+import ProductLine from '../modules/line/line.model';
 
 
 const CATALOG_FACET = {

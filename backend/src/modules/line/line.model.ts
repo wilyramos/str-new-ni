@@ -1,8 +1,10 @@
-// File: backend/src/models/ProductLine.ts
+// File: backend/src/modules/line/line.model.ts
 
-import mongoose, { Schema, Document, Types } from 'mongoose';
+import mongoose, { Schema, Types } from 'mongoose';
 
-export interface IProductLine extends Document {
+// Tipo plano del dominio (no extiende Document).
+export interface IProductLine {
+    _id: Types.ObjectId;
     nombre: string;
     slug: string;
     descripcion?: string;
@@ -15,6 +17,14 @@ export interface IProductLine extends Document {
     createdAt: Date;
     updatedAt: Date;
 }
+
+type Ref = { _id: Types.ObjectId; nombre: string; slug: string };
+
+/** Línea con marca y categoría resueltas (null si fueron eliminadas). */
+export type ProductLineWithRefs = Omit<IProductLine, 'brand' | 'category'> & {
+    brand: (Ref & { logo?: string }) | null;
+    category?: Ref | null;
+};
 
 const productLineSchema = new Schema<IProductLine>(
     {
@@ -33,11 +43,11 @@ const productLineSchema = new Schema<IProductLine>(
     },
     {
         timestamps: true,
-        collection: 'lines'
+        collection: 'lines',
     }
 );
 
 productLineSchema.index({ brand: 1, slug: 1 });
 
-// Exportamos el modelo como 'ProductLine' (para usarlo en refs)
+// El modelo se registra como 'ProductLine' porque así lo referencian Product y Discount.
 export default mongoose.model<IProductLine>('ProductLine', productLineSchema);

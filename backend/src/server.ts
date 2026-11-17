@@ -19,7 +19,7 @@ import saleRouter from './routes/saleRouter'
 import userRouter from './routes/userRouter'
 import purchaseRouter from './modules/purchase/purchase.router'
 import brandRouter from './modules/brand/brand.router'
-import lineRouter from './routes/line.router'
+import lineRouter from './modules/line/line.router'
 
 // Rutas v2
 import productRouterV2 from './modules/product/product.routes'
