@@ -1,20 +1,20 @@
 // File: backend/src/modules/sliderbanner/sliderbanner.model.ts
+// Banners del carrusel principal de la tienda.
 
-import mongoose, { Schema, Document } from 'mongoose';
+import mongoose, { Schema, Types } from 'mongoose';
 
-export type SliderLayout =
-    | 'image-only'
-    | 'default'
-    | 'media-left'
-    | 'background-media';
+export const SLIDER_LAYOUTS = ['image-only', 'default', 'media-left', 'background-media'] as const;
+export const SLIDER_THEMES = ['dark', 'light', 'custom'] as const;
+export const SLIDER_OBJECT_FITS = ['contain', 'cover', 'fill'] as const;
 
-export type SliderTheme = 'dark' | 'light' | 'custom';
+export type SliderLayout = (typeof SLIDER_LAYOUTS)[number];
+export type SliderTheme = (typeof SLIDER_THEMES)[number];
 
 export interface ISliderMedia {
     imageUrl?: string;
-    mobileImageUrl?: string; 
+    mobileImageUrl?: string;
     videoUrl?: string;
-    objectFit?: 'contain' | 'cover' | 'fill';
+    objectFit?: (typeof SLIDER_OBJECT_FITS)[number];
 }
 
 export interface ISliderPrice {
@@ -38,7 +38,14 @@ export interface ISliderCountdown {
     showDays?: boolean;
 }
 
-export interface ISliderBanner extends Document {
+export interface ISliderSchedule {
+    startsAt?: Date;
+    endsAt?: Date;
+}
+
+// Tipo plano del dominio (no extiende Document).
+export interface ISliderBanner {
+    _id: Types.ObjectId;
     title?: string;
     subtitle?: string;
     description?: string;
@@ -49,26 +56,19 @@ export interface ISliderBanner extends Document {
     media?: ISliderMedia;
     design: ISliderDesign;
     countdown?: ISliderCountdown;
+    schedule?: ISliderSchedule;
     isActive: boolean;
     order: number;
-    schedule?: {
-        startsAt?: Date;
-        endsAt?: Date;
-    };
+    createdAt: Date;
+    updatedAt: Date;
 }
-
-// ── Sub-schemas ───────────────────────────────────────────────────────────────
 
 const sliderMediaSchema = new Schema<ISliderMedia>(
     {
         imageUrl: { type: String, trim: true },
         mobileImageUrl: { type: String, trim: true },
         videoUrl: { type: String, trim: true },
-        objectFit: {
-            type: String,
-            enum: ['contain', 'cover', 'fill'],
-            default: 'cover',
-        },
+        objectFit: { type: String, enum: SLIDER_OBJECT_FITS, default: 'cover' },
     },
     { _id: false }
 );
@@ -85,13 +85,8 @@ const sliderPriceSchema = new Schema<ISliderPrice>(
 
 const sliderDesignSchema = new Schema<ISliderDesign>(
     {
-        layout: {
-            type: String,
-            enum: ['image-only', 'default', 'media-left', 'background-media'],
-            default: 'default',
-            required: true,
-        },
-        theme: { type: String, enum: ['dark', 'light', 'custom'], default: 'dark' },
+        layout: { type: String, enum: SLIDER_LAYOUTS, default: 'default', required: true },
+        theme: { type: String, enum: SLIDER_THEMES, default: 'dark' },
         bgColor: { type: String },
         accentColor: { type: String },
         textColor: { type: String },
@@ -108,7 +103,7 @@ const sliderCountdownSchema = new Schema<ISliderCountdown>(
     { _id: false }
 );
 
-const sliderScheduleSchema = new Schema(
+const sliderScheduleSchema = new Schema<ISliderSchedule>(
     {
         startsAt: { type: Date },
         endsAt: { type: Date },
@@ -116,15 +111,12 @@ const sliderScheduleSchema = new Schema(
     { _id: false }
 );
 
-// ── Schema principal ──────────────────────────────────────────────────────────
-
 const sliderBannerSchema = new Schema<ISliderBanner>(
     {
         title: { type: String, trim: true },
         subtitle: { type: String, trim: true },
         description: { type: String, trim: true },
         terms: { type: String, trim: true },
-
         price: { type: sliderPriceSchema },
         destUrl: { type: String, trim: true },
         openInNewTab: { type: Boolean, default: false },
@@ -132,7 +124,6 @@ const sliderBannerSchema = new Schema<ISliderBanner>(
         design: { type: sliderDesignSchema, default: () => ({ layout: 'default', theme: 'dark' }) },
         countdown: { type: sliderCountdownSchema },
         schedule: { type: sliderScheduleSchema },
-
         isActive: { type: Boolean, default: true },
         order: { type: Number, default: 0 },
     },

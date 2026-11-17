@@ -1,129 +1,50 @@
-import { RequestHandler } from 'express';
-import { SliderBannerService, sliderBannerService } from './sliderbanner.service';
+// File: backend/src/modules/sliderbanner/sliderbanner.controller.ts
+import { Request, Response } from 'express';
+import { ApiResponse } from '../../utils/ApiResponse';
+import { catchAsync } from '../../utils/catchAsync';
+import { GetBannersQuery } from './sliderbanner.schema';
+import { SliderBannerService } from './sliderbanner.service';
 
 export class SliderBannerController {
-    constructor(private readonly service: SliderBannerService) {}
+    constructor(private readonly bannerService: SliderBannerService) { }
 
-    // ── HELPERS ───────────────────────────────────────────────────────────────
+    getActive = catchAsync(async (_req: Request, res: Response) => {
+        const banners = await this.bannerService.getVisible();
+        ApiResponse.success(res, 200, 'Banners activos obtenidos', banners);
+    });
 
-    private parseBoolean(value: unknown): boolean | undefined {
-        if (value === 'true') return true;
-        if (value === 'false') return false;
-        return undefined;
-    }
+    getAll = catchAsync(async (req: Request, res: Response) => {
+        const result = await this.bannerService.getAll(req.query as unknown as GetBannersQuery);
+        ApiResponse.paginated(res, result.items, result.total, result.page, result.limit, 200, 'Banners obtenidos');
+    });
 
-    private parsePositiveInt(value: unknown, fallback: number): number {
-        const n = parseInt(value as string, 10);
-        return Number.isFinite(n) && n > 0 ? n : fallback;
-    }
+    getById = catchAsync(async (req: Request, res: Response) => {
+        const banner = await this.bannerService.getById(req.params.id);
+        ApiResponse.success(res, 200, 'Banner obtenido', banner);
+    });
 
-    // ── PUBLIC (STOREFRONT) ───────────────────────────────────────────────────
+    create = catchAsync(async (req: Request, res: Response) => {
+        const banner = await this.bannerService.create(req.body);
+        ApiResponse.success(res, 201, 'Banner creado correctamente', banner);
+    });
 
-    getActive: RequestHandler = async (_req, res, next) => {
-        try {
-            const banners = await this.service.getActiveBanners();
-            res.status(200).json({ success: true, data: banners });
-        } catch (error) {
-            next(error);
-        }
-    };
+    update = catchAsync(async (req: Request, res: Response) => {
+        const banner = await this.bannerService.update(req.params.id, req.body);
+        ApiResponse.success(res, 200, 'Banner actualizado correctamente', banner);
+    });
 
-    // ── ADMIN ─────────────────────────────────────────────────────────────────
+    toggleActive = catchAsync(async (req: Request, res: Response) => {
+        const banner = await this.bannerService.toggleActive(req.params.id);
+        ApiResponse.success(res, 200, `Banner ${banner.isActive ? 'activado' : 'desactivado'}`, banner);
+    });
 
-    getAll: RequestHandler = async (req, res, next) => {
-        try {
-            const result = await this.service.getAllForAdmin({
-                page:     this.parsePositiveInt(req.query.page, 1),
-                limit:    this.parsePositiveInt(req.query.limit, 10),
-                isActive: this.parseBoolean(req.query.isActive),
-                search:   req.query.search as string | undefined,
-            });
+    delete = catchAsync(async (req: Request, res: Response) => {
+        await this.bannerService.delete(req.params.id);
+        ApiResponse.success(res, 200, 'Banner eliminado correctamente');
+    });
 
-            res.status(200).json({ success: true, ...result });
-        } catch (error) {
-            next(error);
-        }
-    };
-
-    getById: RequestHandler = async (req, res, next) => {
-        try {
-            const banner = await this.service.getById(req.params.id);
-            res.status(200).json({ success: true, data: banner });
-        } catch (error) {
-            next(error);
-        }
-    };
-
-    create: RequestHandler = async (req, res, next) => {
-        try {
-            const banner = await this.service.create(req.body);
-            res.status(201).json({ success: true, data: banner });
-        } catch (error) {
-            next(error);
-        }
-    };
-
-    update: RequestHandler = async (req, res, next) => {
-        try {
-            const banner = await this.service.update(req.params.id, req.body);
-            res.status(200).json({ success: true, data: banner });
-        } catch (error) {
-            next(error);
-        }
-    };
-
-    delete: RequestHandler = async (req, res, next) => {
-        try {
-            await this.service.delete(req.params.id);
-            res.status(204).send();
-        } catch (error) {
-            next(error);
-        }
-    };
-
-    toggleActive: RequestHandler = async (req, res, next) => {
-        try {
-            const banner = await this.service.toggleActive(req.params.id);
-            res.status(200).json({ success: true, data: banner });
-        } catch (error) {
-            next(error);
-        }
-    };
-
-    reorder: RequestHandler = async (req, res, next) => {
-        try {
-            const { items } = req.body;
-
-            if (!Array.isArray(items) || items.length === 0) {
-                res.status(400).json({
-                    success: false,
-                    message: 'El cuerpo debe contener un array "items" no vacío',
-                });
-                return;
-            }
-
-            const isValid = items.every(
-                (item) =>
-                    item &&
-                    typeof item.id === 'string' &&
-                    item.id.trim() !== '' &&
-                    typeof item.order === 'number',
-            );
-
-            if (!isValid) {
-                res.status(400).json({
-                    success: false,
-                    message: 'Cada item debe tener el formato { id: string, order: number }',
-                });
-                return;
-            }
-
-            await this.service.reorderBanners(items);
-            res.status(200).json({ success: true, message: 'Orden actualizado correctamente' });
-        } catch (error) {
-            next(error);
-        }
-    };
+    reorder = catchAsync(async (req: Request, res: Response) => {
+        await this.bannerService.reorder(req.body.items);
+        ApiResponse.success(res, 200, 'Orden actualizado correctamente');
+    });
 }
-
-export const sliderBannerController = new SliderBannerController(sliderBannerService);

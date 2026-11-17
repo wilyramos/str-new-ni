@@ -272,7 +272,7 @@ export async function deleteSliderBannerAction(id: string): Promise<ActionState>
             headers: await getAuthHeaders(),
         });
 
-        if (res.status === 204) {
+        if (res.ok) {
             revalidateTag("banners-active");
             revalidatePath(ADMIN_BANNERS_PATH);
             return { success: true, data: null };
