@@ -1,135 +1,73 @@
-import { UpdateQuery } from 'mongoose';
-import { Advertisement, IAdvertisement } from './advertisement.model';
+// File: backend/src/modules/advertisement/advertisement.service.ts
+// Avisos de la tienda (barra superior y popup) con programación por fechas.
+
 import { AppError } from '../../utils/AppError';
+import { AdLayoutType } from './advertisement.model';
+import { CreateAdDto, GetAdsQuery, UpdateAdDto } from './advertisement.schema';
+import { IAdvertisementRepository } from './repositories/advertisement.repository.interface';
+
+interface AdRules {
+    layout: AdLayoutType;
+    imageUrl?: string;
+    startDate?: Date | null;
+    endDate?: Date | null;
+}
 
 export class AdvertisementService {
-    /**
-     * Recupera los avisos vigentes y habilitados para el escaparate público.
-     * Evalúa dinámicamente si la fecha de hoy se encuentra en el rango parametrizado.
-     */
-    async getActiveAds(): Promise<IAdvertisement[]> {
-        const now = new Date();
+    constructor(
+        private readonly adRepository: IAdvertisementRepository,
+        private readonly now: () => Date = () => new Date()
+    ) { }
 
-        return await Advertisement.find({
-            isActive: true,
-            $and: [
-                {
-                    $or: [
-                        { startDate: { $exists: false } },
-                        { startDate: { $eq: null } },
-                        { startDate: { $lte: now } }
-                    ]
-                },
-                {
-                    $or: [
-                        { endDate: { $exists: false } },
-                        { endDate: { $eq: null } },
-                        { endDate: { $gte: now } }
-                    ]
-                }
-            ]
-        })
-        .sort({ createdAt: -1 }) // Prioriza siempre las campañas de carga más recientes
-        .lean();
+    /** Avisos activos y vigentes en este momento, para la tienda. */
+    async getActive() {
+        return await this.adRepository.findActiveAt(this.now());
     }
 
-    /**
-     * Obtiene el listado completo y paginado de avisos para el Panel Administrativo.
-     */
-    async getAllAds(page: number = 1, limit: number = 10): Promise<{
-        data: IAdvertisement[];
-        meta: { total: number; page: number; pages: number; limit: number }
-    }> {
-        const skip = (page - 1) * limit;
-
-        // Ejecuciones paralelas estructuradas mediante buffers nativos de Node
-        const [data, total] = await Promise.all([
-            Advertisement.find()
-                .sort({ createdAt: -1 })
-                .skip(skip)
-                .limit(limit)
-                .lean(),
-            Advertisement.countDocuments()
-        ]);
-
-        const pages = Math.ceil(total / limit);
-
-        return {
-            data: data as IAdvertisement[],
-            meta: { total, page, pages, limit }
-        };
+    async getAll({ page, limit }: GetAdsQuery) {
+        const { items, total } = await this.adRepository.findPaginated(page, limit);
+        return { items, total, page, limit };
     }
 
-    /**
-     * Obtiene una campaña publicitaria en particular basándose en su ID binario.
-     */
-    async getAdById(id: string): Promise<IAdvertisement> {
-        const ad = await Advertisement.findById(id).lean();
-        
-        if (!ad) {
-            throw new AppError('El banner o aviso publicitario solicitado no existe.', 404);
+    async getById(id: string) {
+        const ad = await this.adRepository.findById(id);
+        if (!ad) throw new AppError('El aviso publicitario solicitado no existe.', 404);
+        return ad;
+    }
+
+    async create(data: CreateAdDto) {
+        this.validate(data);
+        return await this.adRepository.create(data);
+    }
+
+    async update(id: string, data: UpdateAdDto) {
+        const current = await this.getById(id);
+
+        // Las reglas se validan sobre el resultado final, no solo sobre los campos enviados.
+        this.validate({
+            layout: data.layout ?? current.layout,
+            imageUrl: data.imageUrl !== undefined ? data.imageUrl : current.imageUrl,
+            startDate: data.startDate !== undefined ? data.startDate : current.startDate,
+            endDate: data.endDate !== undefined ? data.endDate : current.endDate,
+        });
+
+        const updated = await this.adRepository.update(id, data);
+        if (!updated) throw new AppError('No se localizó el aviso publicitario para actualizarlo.', 404);
+        return updated;
+    }
+
+    async delete(id: string) {
+        const deleted = await this.adRepository.delete(id);
+        if (!deleted) throw new AppError('No se encontró el aviso publicitario a eliminar.', 404);
+        return deleted;
+    }
+
+    private validate({ layout, imageUrl, startDate, endDate }: AdRules) {
+        if (layout === 'modal_popup' && !imageUrl) {
+            throw new AppError('El formato Modal Emergente (Popup) requiere una imagen publicitaria.', 400);
         }
-
-        return ad as IAdvertisement;
-    }
-
-    /**
-     * Registra un nuevo aviso en el sistema aplicando validaciones lógicas de consistencia.
-     */
-    async createAd(adData: Partial<IAdvertisement>): Promise<IAdvertisement> {
-        this.validateAdPayload(adData);
-
-        const newAd = new Advertisement(adData);
-        return await newAd.save();
-    }
-
-    /**
-     * Modifica las propiedades o vigencia temporal de un aviso administrativo existente.
-     */
-    async updateAd(id: string, updateData: UpdateQuery<IAdvertisement>): Promise<IAdvertisement> {
-        this.validateAdPayload(updateData as Partial<IAdvertisement>);
-
-        const updatedAd = await Advertisement.findByIdAndUpdate(
-            id,
-            { $set: updateData },
-            { new: true, runValidators: true }
-        );
-
-        if (!updatedAd) {
-            throw new AppError('No se localizó el aviso publicitario para aplicar la actualización.', 404);
-        }
-
-        return updatedAd;
-    }
-
-    /**
-     * Remueve permanentemente un aviso de la base de datos.
-     */
-    async deleteAd(id: string): Promise<IAdvertisement> {
-        const deletedAd = await Advertisement.findByIdAndDelete(id);
-
-        if (!deletedAd) {
-            throw new AppError('No se encontró el aviso publicitario seleccionado para remover.', 404);
-        }
-
-        return deletedAd;
-    }
-
-    /**
-     * Validación lógica interna de consistencia de datos de campañas publicitarias
-     */
-    private validateAdPayload(data: Partial<IAdvertisement>): void {
-        if (data.layout === 'modal_popup' && !data.imageUrl) {
-            throw new AppError('El formato de Modal Emergente (Popup) requiere obligatoriamente una imagen publicitaria adjunta.', 400);
-        }
-
-        if (data.startDate && data.endDate) {
-            const start = new Date(data.startDate).getTime();
-            const end = new Date(data.endDate).getTime();
-
-            if (start >= end) {
-                throw new AppError('La fecha de vencimiento (cierre) debe ser estrictamente posterior a la fecha de inicio programada.', 400);
-            }
+        if (startDate && endDate && startDate.getTime() >= endDate.getTime()) {
+            throw new AppError('La fecha de cierre debe ser posterior a la fecha de inicio.', 400);
         }
     }
 }

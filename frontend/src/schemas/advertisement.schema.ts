@@ -96,17 +96,17 @@ export type UpdateAdDTO = z.infer<typeof UpdateAdDTOSchema>;
 
 /**
  * Valida de forma segura el payload del detalle individual de un aviso.
- * Intercepta si viene empaquetado en `{ ok, data }` o plano desde la raíz.
+ * Intercepta si viene empaquetado en `{ success, data }` (ApiResponse) o plano desde la raíz.
  */
 export const AdApiResponseSchema = z.preprocess((val) => {
     if (!val || typeof val !== "object") return {};
-    if ("ok" in val && "data" in val) return val;
+    if ("success" in val && "data" in val) return val;
     return {
-        ok: true,
+        success: true,
         data: val
     };
 }, z.object({
-    ok: z.boolean(),
+    success: z.boolean(),
     data: AdvertisementSchema
 }));
 
@@ -117,11 +117,11 @@ export type AdApiResponse = z.infer<typeof AdApiResponseSchema>;
  */
 export const AdListApiResponseSchema = z.preprocess((val) => {
     if (!val) return {};
-    if (Array.isArray(val)) return { ok: true, data: val };
+    if (Array.isArray(val)) return { success: true, data: val };
     if (typeof val === "object" && "data" in val) return val;
     return {};
 }, z.object({
-    ok: z.boolean(),
+    success: z.boolean(),
     data: z.array(AdvertisementSchema)
 }));
 
@@ -131,7 +131,7 @@ export type AdListApiResponse = z.infer<typeof AdListApiResponseSchema>;
  * Mapea las estructuras paginadas de control total de avisos para el CMS administrativo.
  */
 export const AdPaginatedApiResponseSchema = z.object({
-    ok:   z.boolean(),
+    success: z.boolean(),
     data: z.array(AdvertisementSchema),
     meta: z.object({
         total: z.number(),
