@@ -69,7 +69,6 @@ export const Header = ({ user }: { user: User }) => {
 
             {isOpen && showClosingModal && currentShiftId && user._id && (
                 <CashClosingModal 
-                    userId={user._id}
                     shiftId={currentShiftId}
                     onClose={() => setShowClosingModal(false)}
                 />

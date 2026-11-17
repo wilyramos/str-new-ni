@@ -1,92 +1,40 @@
-import { RequestHandler, Request, Response } from 'express';
+// File: backend/src/modules/cash/cash.controller.ts
+import { Request, Response } from 'express';
+import { ApiResponse } from '../../utils/ApiResponse';
+import { catchAsync } from '../../utils/catchAsync';
 import { CashService } from './cash.service';
 
-const cashService = new CashService();
+export class CashController {
+    constructor(private readonly cashService: CashService) { }
 
-/**
- * Tipamos explícitamente para evitar conflictos con el retorno de Express
- * Eliminamos el 'return' antes de res.status() para que la función devuelva void.
- */
+    getStatus = catchAsync(async (_req: Request, res: Response) => {
+        const status = await this.cashService.getStatus();
+        ApiResponse.success(res, 200, 'Estado de caja obtenido', status);
+    });
 
-export const getStatus: RequestHandler = async (req, res) => {
-    try {
-        const shift = await cashService.getActiveShift();
-        res.status(200).json({ isOpen: !!shift, shift });
-    } catch (error: unknown) {
-        const message = error instanceof Error ? error.message : 'Error desconocido';
-        res.status(500).json({ message });
-    }
-};
+    // El responsable es siempre el usuario autenticado, nunca un id enviado por el cliente.
+    open = catchAsync(async (req: Request, res: Response) => {
+        const shift = await this.cashService.openShift(String(req.user!._id), req.body.initialBalance);
+        ApiResponse.success(res, 201, 'Caja abierta correctamente', shift);
+    });
 
-export const open: RequestHandler = async (req, res) => {
-    try {
-        // El responsable es siempre el usuario autenticado, nunca un id enviado por el cliente.
-        const { initialBalance } = req.body as { initialBalance: number };
-        const userId = String(req.user!._id);
+    addMovement = catchAsync(async (req: Request, res: Response) => {
+        const shift = await this.cashService.addMovement(req.body);
+        ApiResponse.success(res, 201, 'Movimiento registrado correctamente', shift);
+    });
 
-        const shift = await cashService.openShift(userId, initialBalance);
-        res.status(201).json({ success: true, shift });
-    } catch (error: unknown) {
-        const message = error instanceof Error ? error.message : 'Error al abrir caja';
-        res.status(400).json({ success: false, message });
-    }
-};
+    close = catchAsync(async (req: Request, res: Response) => {
+        const shift = await this.cashService.closeShift(String(req.user!._id), req.body);
+        ApiResponse.success(res, 200, 'Caja cerrada y arqueo registrado', shift);
+    });
 
-export const addMovement: RequestHandler = async (req, res) => {
-    try {
-        const { shiftId, type, amount, reason } = req.body;
-        const shift = await cashService.addMovement(shiftId, type, amount, reason);
-        res.status(200).json({ success: true, shift });
-    } catch (error: unknown) {
-        const message = error instanceof Error ? error.message : 'Error en movimiento';
-        res.status(400).json({ success: false, message });
-    }
-};
+    getSummary = catchAsync(async (req: Request, res: Response) => {
+        const summary = await this.cashService.getClosingSummary(req.params.shiftId);
+        ApiResponse.success(res, 200, 'Resumen de caja obtenido', summary);
+    });
 
-export const close: RequestHandler = async (req, res) => {
-    try {
-        const { shiftId, realBalance, notes } = req.body;
-        const userId = String(req.user!._id);
-        const shift = await cashService.closeShift(shiftId, realBalance, userId, notes);
-        res.status(200).json({ success: true, shift });
-    } catch (error: unknown) {
-        const message = error instanceof Error ? error.message : 'Error al cerrar caja';
-        res.status(400).json({ success: false, message });
-    }
-};
-
-export const getSummary: RequestHandler = async (req, res) => {
-    try {
-        const { shiftId } = req.params;
-
-        if (!shiftId) {
-            res.status(400).json({ success: false, message: "ID de turno requerido" });
-            return; // Importante: corta la ejecución devolviendo void
-        }
-
-        const summary = await cashService.getClosingSummary(shiftId);
-
-        res.status(200).json({
-            success: true,
-            summary
-        });
-    } catch (error: unknown) {
-        const message = error instanceof Error ? error.message : 'Error al obtener resumen';
-        res.status(500).json({ success: false, message });
-    }
-};
-
-export const getMovements: RequestHandler = async (req, res) => {
-    try {
-        const { shiftId } = req.params;
-        if (!shiftId) {
-            res.status(400).json({ success: false, message: "ID de turno requerido" });
-            return;
-        }
-        const movements = await cashService.getMovements(shiftId);
-        res.status(200).json({ success: true, movements });
-    } catch (error: unknown) {
-        const message = error instanceof Error ? error.message : 'Error al obtener movimientos';
-        res.status(500).json({ success: false, message });
-    }
-};
+    getMovements = catchAsync(async (req: Request, res: Response) => {
+        const movements = await this.cashService.getMovements(req.params.shiftId);
+        ApiResponse.success(res, 200, 'Movimientos obtenidos', movements);
+    });
+}

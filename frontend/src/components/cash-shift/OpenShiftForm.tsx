@@ -5,7 +5,7 @@ import { useActionState } from "react";
 import { openCashAction } from "@/actions/cash-actions";
 import { DollarSign, Loader2 } from "lucide-react";
 
-export function OpenShiftForm({ userId }: { userId: string }) {
+export function OpenShiftForm() {
     const [state, formAction, pending] = useActionState(
         openCashAction,
         {
@@ -29,12 +29,6 @@ export function OpenShiftForm({ userId }: { userId: string }) {
             </p>
 
             <form action={formAction} className="space-y-4">
-                <input
-                    type="hidden"
-                    name="userId"
-                    value={userId}
-                />
-
                 <div className="relative">
                     <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 font-bold text-xl">
                         S/

@@ -1,0 +1,80 @@
+// File: backend/src/modules/reports/repositories/report.repository.ts
+import Product from '../../../models/Product';
+import { Sale, SaleStatus } from '../../../models/Sale';
+import { InventoryStats, IReportRepository, SalesStats } from './report.repository.interface';
+
+export class ReportRepository implements IReportRepository {
+    async getSalesStats(since: Date): Promise<SalesStats> {
+        const [result] = await Sale.aggregate([
+            { $match: { createdAt: { $gte: since }, status: SaleStatus.COMPLETED } },
+            {
+                $facet: {
+                    totals: [
+                        {
+                            $group: {
+                                _id: null,
+                                totalSales: { $sum: '$totalPrice' },
+                                totalOrders: { $sum: 1 },
+                                // Utilidad = (precio - costo unitario) × cantidad, por cada ítem
+                                netProfit: {
+                                    $sum: {
+                                        $reduce: {
+                                            input: '$items',
+                                            initialValue: 0,
+                                            in: {
+                                                $add: [
+                                                    '$$value',
+                                                    {
+                                                        $multiply: [
+                                                            { $subtract: ['$$this.price', { $ifNull: ['$$this.cost', 0] }] },
+                                                            { $ifNull: ['$$this.quantity', 1] },
+                                                        ],
+                                                    },
+                                                ],
+                                            },
+                                        },
+                                    },
+                                },
+                            },
+                        },
+                    ],
+                    byMethod: [
+                        { $group: { _id: '$paymentMethod', amount: { $sum: '$totalPrice' } } },
+                        { $project: { _id: 0, method: '$_id', amount: 1 } },
+                        { $sort: { method: 1 } },
+                    ],
+                },
+            },
+        ]);
+
+        const totals = result?.totals?.[0];
+
+        return {
+            totalSales: totals?.totalSales ?? 0,
+            totalOrders: totals?.totalOrders ?? 0,
+            netProfit: totals?.netProfit ?? 0,
+            salesByMethod: result?.byMethod ?? [],
+        };
+    }
+
+    async getInventoryStats(): Promise<InventoryStats> {
+        const [result] = await Product.aggregate([
+            { $match: { isActive: true } },
+            {
+                $group: {
+                    _id: null,
+                    inventoryValue: {
+                        $sum: { $multiply: [{ $ifNull: ['$costo', 0] }, { $ifNull: ['$stock', 0] }] },
+                    },
+                    // Product no define `minStock` todavía: hasta entonces este conteo es 0.
+                    lowStockCount: { $sum: { $cond: [{ $lte: ['$stock', '$minStock'] }, 1, 0] } },
+                },
+            },
+        ]);
+
+        return {
+            inventoryValue: result?.inventoryValue ?? 0,
+            lowStockCount: result?.lowStockCount ?? 0,
+        };
+    }
+}

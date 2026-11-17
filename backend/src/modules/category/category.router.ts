@@ -4,7 +4,7 @@ import { Router } from 'express';
 import { param } from 'express-validator';
 import { categoryController } from './category.controller';
 import { authorizeAdmin } from '../../middleware/auth.middleware';
-import { validateRequest } from '../../middleware/validate.middleware';
+import { validateRequest, handleInputErrors } from '../../middleware/validate.middleware';
 import { 
     CreateCategorySchema, 
     UpdateCategorySchema, 
@@ -21,12 +21,14 @@ router.get('/tree', categoryController.getTree);
 router.get(
     '/slug/:slug',
     [param('slug').trim().notEmpty().withMessage('El slug es requerido')],
+    handleInputErrors,
     categoryController.getBySlug
 );
 
 router.get(
     '/:id',
     [param('id').isMongoId().withMessage('El ID ingresado no es válido')],
+    handleInputErrors,
     categoryController.getById
 );
 
@@ -62,12 +64,14 @@ router.put(
 router.patch(
     '/:id/toggle-status',
     [param('id').isMongoId().withMessage('El ID ingresado no es válido')],
+    handleInputErrors,
     categoryController.toggleStatus
 );
 
 router.put(
     '/:id',
     [param('id').isMongoId().withMessage('El ID ingresado no es válido')],
+    handleInputErrors,
     validateRequest(UpdateCategorySchema),
     categoryController.update
 );
@@ -75,6 +79,7 @@ router.put(
 router.delete(
     '/:id',
     [param('id').isMongoId().withMessage('El ID ingresado no es válido')],
+    handleInputErrors,
     categoryController.delete
 );
 

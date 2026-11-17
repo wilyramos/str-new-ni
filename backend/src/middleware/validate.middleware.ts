@@ -19,19 +19,19 @@ export const validateRequest = (schema: ZodType<any, any, any>) => {
                 params: req.params,
             });
 
-            req.body = validatedData.body;
+            // Solo se reemplaza lo que el schema declara; el resto queda intacto.
+            if (validatedData.body !== undefined) req.body = validatedData.body;
 
             // Express define 'query' y 'params' con getters: la asignación directa lanza TypeError.
-            Object.defineProperty(req, 'query', {
-                value: validatedData.query,
-                writable: true,
-                configurable: true,
-            });
-            Object.defineProperty(req, 'params', {
-                value: validatedData.params,
-                writable: true,
-                configurable: true,
-            });
+            for (const key of ['query', 'params'] as const) {
+                if (validatedData[key] !== undefined) {
+                    Object.defineProperty(req, key, {
+                        value: validatedData[key],
+                        writable: true,
+                        configurable: true,
+                    });
+                }
+            }
 
             next();
         } catch (error) {

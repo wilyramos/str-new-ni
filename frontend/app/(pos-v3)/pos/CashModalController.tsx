@@ -5,11 +5,10 @@ import { useCashStore } from "@/src/store/useCashStore";
 import { CashOpeningModal } from "@/src/components/pos/CashOpeningModal";
 
 interface Props {
-    userId: string;
     isCashOpen: boolean; // Estado inicial que viene del servidor
 }
 
-export const CashModalController = ({ userId, isCashOpen }: Props) => {
+export const CashModalController = ({ isCashOpen }: Props) => {
     // 1. Escuchamos el trigger del Header desde el Store
     const { isModalOpen, toggleModal, isOpen: storeIsOpen } = useCashStore();
     
@@ -34,7 +33,6 @@ export const CashModalController = ({ userId, isCashOpen }: Props) => {
 
     return (
         <CashOpeningModal 
-            userId={userId} 
             onClose={() => {
                 setIsDismissed(true); // Permite navegar sin el modal encima
                 toggleModal(false);   // Resetea el estado del Store para el Header

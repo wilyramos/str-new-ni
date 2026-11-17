@@ -1,9 +1,12 @@
-//File: backend/src/utils/catchAsync.ts
+// File: backend/src/utils/catchAsync.ts
 
-import { Request, Response, NextFunction } from 'express';
+import { Request, Response, NextFunction, RequestHandler } from 'express';
 
-export const catchAsync = (fn: Function) => {
-    return (req: Request, res: Response, next: NextFunction) => {
-        fn(req, res, next).catch(next); // El .catch(next) envía el error al middleware global
+type AsyncHandler = (req: Request, res: Response, next: NextFunction) => Promise<unknown>;
+
+/** Envuelve un handler async: cualquier error se delega al manejador global. */
+export const catchAsync = (fn: AsyncHandler): RequestHandler => {
+    return (req, res, next) => {
+        fn(req, res, next).catch(next);
     };
 };

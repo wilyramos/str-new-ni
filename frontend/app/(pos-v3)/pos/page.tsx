@@ -44,7 +44,6 @@ export default async function TerminalTresPage() {
             {/* 4. Overlays & Controllers */}
             {session.user._id && (
                 <CashModalController 
-                    userId={session.user._id} 
                     isCashOpen={cashStatus.isOpen} 
                 />
             )}

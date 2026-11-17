@@ -36,8 +36,8 @@ export const CashService = {
 
             if (!res.ok) return { isOpen: false, shift: null };
 
-            const data = await res.json();
-            if (!data.shift) return { isOpen: false, shift: null };
+            const { data } = await res.json();
+            if (!data?.shift) return { isOpen: false, shift: null };
 
             const validated = cashShiftSchema.safeParse(data.shift);
 
@@ -66,8 +66,8 @@ export const CashService = {
 
             if (!res.ok) return null;
 
-            const data = await res.json();
-            const validated = cashSummarySchema.safeParse(data.summary);
+            const { data } = await res.json();
+            const validated = cashSummarySchema.safeParse(data);
 
             if (!validated.success) {
                 console.error("Zod Validation Error (Cash Summary):", validated.error.format());
@@ -98,8 +98,8 @@ export const CashService = {
 
             if (!res.ok) return [];
 
-            const data = await res.json();
-            const validated = cashMovementsArraySchema.safeParse(data.movements);
+            const { data } = await res.json();
+            const validated = cashMovementsArraySchema.safeParse(data);
 
             if (!validated.success) {
                 console.error("Zod Validation Error (Movements):", validated.error.format());

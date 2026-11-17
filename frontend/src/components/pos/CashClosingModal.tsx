@@ -21,7 +21,7 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 
-export const CashClosingModal = ({ userId, shiftId, onClose }: { userId: string; shiftId: string; onClose: () => void }) => {
+export const CashClosingModal = ({ shiftId, onClose }: { shiftId: string; onClose: () => void }) => {
     const resetCash = useCashStore((state) => state.reset);
     const [summary, setSummary] = useState<CashSummary | null>(null);
     const [isLoading, setIsLoading] = useState(true);
@@ -56,9 +56,8 @@ export const CashClosingModal = ({ userId, shiftId, onClose }: { userId: string;
         const formData = new FormData(event.currentTarget);
         const payload = {
             shiftId,
-            userId,
             realBalance: Number(formData.get("realBalance")),
-            notes: formData.get("notes") as string
+            notes: (formData.get("notes") as string) || undefined
         };
         startTransition(() => { formAction(payload); });
     };

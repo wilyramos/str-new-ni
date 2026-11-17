@@ -1,9 +1,13 @@
+// File: backend/src/modules/cash/cash.model.ts
 import mongoose, { Schema, Document } from 'mongoose';
+
+export type CashShiftStatus = 'OPEN' | 'CLOSED';
+export type CashMovementType = 'INCOME' | 'EXPENSE';
 
 export interface ICashShift extends Document {
     openedBy: mongoose.Types.ObjectId;
     closedBy?: mongoose.Types.ObjectId;
-    status: 'OPEN' | 'CLOSED';
+    status: CashShiftStatus;
     openingDate: Date;
     closingDate?: Date;
     initialBalance: number;
@@ -14,6 +18,14 @@ export interface ICashShift extends Document {
     realBalance?: number;
     difference?: number;
     notes?: string;
+}
+
+export interface ICashMovement extends Document {
+    shiftId: mongoose.Types.ObjectId;
+    type: CashMovementType;
+    amount: number;
+    reason: string;
+    createdAt: Date;
 }
 
 const CashShiftSchema = new Schema<ICashShift>({
@@ -32,12 +44,13 @@ const CashShiftSchema = new Schema<ICashShift>({
     notes: { type: String }
 });
 
-export const CashMovement = mongoose.model('CashMovement', new Schema({
+const CashMovementSchema = new Schema<ICashMovement>({
     shiftId: { type: Schema.Types.ObjectId, ref: 'CashShift', required: true },
     type: { type: String, enum: ['INCOME', 'EXPENSE'], required: true },
     amount: { type: Number, required: true },
     reason: { type: String, required: true },
     createdAt: { type: Date, default: Date.now }
-}));
+});
 
+export const CashMovement = mongoose.model<ICashMovement>('CashMovement', CashMovementSchema);
 export const CashShift = mongoose.model<ICashShift>('CashShift', CashShiftSchema);

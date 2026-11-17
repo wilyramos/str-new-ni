@@ -27,12 +27,10 @@ import { Label } from "@/components/ui/label";
 import { useRouter } from "next/navigation";
 
 interface Props {
-    userId?: string;
     onClose?: () => void;
 }
 
 export const CashOpeningModal = ({
-    userId,
     onClose,
 }: Props) => {
 
@@ -66,8 +64,6 @@ export const CashOpeningModal = ({
 
     }, [state, setOpen, toggleModal, router]);
 
-    if (!userId) return null;
-
     return (
         <Dialog
             open={true}
@@ -91,12 +87,6 @@ export const CashOpeningModal = ({
                     action={formAction}
                     className="space-y-6"
                 >
-
-                    <input
-                        type="hidden"
-                        name="userId"
-                        value={userId}
-                    />
 
                     <div className="space-y-3">
 

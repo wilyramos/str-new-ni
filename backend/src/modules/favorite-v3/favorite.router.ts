@@ -5,6 +5,7 @@ import { favoriteController } from './favorite.controller';
 
 // 1. Corrección de importación: Ruta correcta y función authenticate
 import { authenticate } from '../../middleware/auth.middleware';
+import { handleInputErrors } from '../../middleware/validate.middleware';
 
 const router = Router();
 
@@ -14,12 +15,14 @@ router.use(authenticate);
 router.post(
     '/toggle',
     [body('productId').isMongoId().withMessage('ID de producto inválido')],
+    handleInputErrors,
     favoriteController.toggle
 );
 
 router.post(
     '/sync',
     [body('productIds').isArray().withMessage('Se espera un array de IDs')],
+    handleInputErrors,
     favoriteController.sync
 );
 

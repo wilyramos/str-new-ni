@@ -9,14 +9,14 @@ import { Info } from "lucide-react";
 import { CashStoreSync } from "@/src/components/cash-shift/CashStoreSync";
 
 export default async function CashShiftPage() {
-    const { user } = await verifySession();
+    await verifySession();
     const { isOpen, shift } = await CashService.getStatus();
 
     // Si la caja no está abierta, mostramos el Modal industrial
     if (!isOpen || !shift) {
         return (
             <div className="flex flex-col items-center justify-center min-h-[calc(100vh-64px)] bg-[var(--color-bg-primary)]">
-                <CashOpeningModal userId={user._id} />
+                <CashOpeningModal />
 
                 {/* Opcional: Un placeholder visual de fondo mientras el modal está abierto */}
                 <div className="text-center space-y-4 opacity-20 select-none">

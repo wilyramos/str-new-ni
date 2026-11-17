@@ -22,7 +22,6 @@ export async function openCashAction(
     formData: FormData
 ): Promise<CashActionState> {
     const initialBalance = Number(formData.get("initialBalance"));
-    const userId = String(formData.get("userId"));
 
     if (initialBalance < 0) {
         return {
@@ -32,16 +31,14 @@ export async function openCashAction(
     }
 
     try {
+        // El backend toma el responsable del token de sesión.
         const res = await apiServerClient<{
             success: boolean;
-            shift: CashShift;
+            data: CashShift;
             message?: string;
         }>("/cash/v2/open", {
             method: "POST",
-            body: JSON.stringify({
-                initialBalance,
-                userId,
-            }),
+            body: JSON.stringify({ initialBalance }),
         });
 
         if (res.success) {
@@ -51,7 +48,7 @@ export async function openCashAction(
             return {
                 success: true,
                 message: "Caja abierta correctamente",
-                data: res.shift,
+                data: res.data,
             };
         }
 
@@ -77,7 +74,7 @@ export async function openCashAction(
  */
 export async function closeCashAction(
     _prevState: CashActionState, // Cambiado de any a CashActionState
-    payload: { shiftId: string; realBalance: number; userId: string; notes?: string }
+    payload: { shiftId: string; realBalance: number; notes?: string }
 ): Promise<CashActionState> { // Especificar retorno
     try {
         const res = await apiServerClient<{ success: boolean; message?: string }>(

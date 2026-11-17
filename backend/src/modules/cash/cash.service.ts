@@ -1,127 +1,74 @@
-/* File: backend/src/modules/cash/cash.service.ts 
-    @Author: whramos 
-    @Description: Logic for managing cash shifts, movements, and financial summaries.
-*/
+// File: backend/src/modules/cash/cash.service.ts
+// Reglas de negocio de los turnos de caja: apertura, movimientos, arqueo y cierre.
 
-import { Sale, SaleStatus } from '../../models/Sale';
-import { CashShift, CashMovement } from './cash.model';
+import { AppError } from '../../utils/AppError';
+import { ICashRepository } from './repositories/cash.repository.interface';
+import { AddMovementDto, CloseShiftDto } from './cash.schema';
+
+const PAYMENT_METHODS = ['CASH', 'CARD', 'YAPE', 'PLIN', 'TRANSFER'] as const;
+type PaymentBreakdown = Record<(typeof PAYMENT_METHODS)[number], number>;
 
 export class CashService {
-  /**
-   * Retrieves the currently open shift, if any.
-   */
-  async getActiveShift() {
-    return await CashShift.findOne({ status: 'OPEN' }).populate('openedBy', 'nombre');
-  }
+    constructor(private readonly cashRepository: ICashRepository) { }
 
-  /**
-   * Starts a new cash shift.
-   */
-  async openShift(userId: string, initialBalance: number) {
-    const existing = await this.getActiveShift();
-    if (existing) throw new Error("A cash shift is already open.");
+    async getStatus() {
+        const shift = await this.cashRepository.findOpenShift();
+        return { isOpen: !!shift, shift };
+    }
 
-    return await CashShift.create({
-      openedBy: userId,
-      initialBalance,
-      expectedBalance: initialBalance
-    });
-  }
+    async openShift(userId: string, initialBalance: number) {
+        const existing = await this.cashRepository.findOpenShift();
+        if (existing) throw new AppError('Ya existe una caja abierta.', 409);
 
-  /**
-   * Registers manual cash entries or withdrawals (Incomes/Expenses).
-   */
-  async addMovement(shiftId: string, type: 'INCOME' | 'EXPENSE', amount: number, reason: string) {
-    const shift = await CashShift.findById(shiftId);
-    if (!shift || shift.status === 'CLOSED') throw new Error("Shift not found or already closed.");
+        return await this.cashRepository.createShift(userId, initialBalance);
+    }
 
-    await CashMovement.create({ shiftId, type, amount, reason });
+    /** Registra un ingreso o egreso manual en un turno abierto. */
+    async addMovement({ shiftId, type, amount, reason }: AddMovementDto) {
+        const shift = await this.cashRepository.registerMovement(shiftId, type, amount, reason);
+        if (!shift) throw new AppError('El turno de caja no existe o ya está cerrado.', 400);
+        return shift;
+    }
 
-    if (type === 'INCOME') shift.totalIncomes += amount;
-    else shift.totalExpenses += amount;
+    /** Cierra el turno y registra la diferencia entre el saldo real y el esperado. */
+    async closeShift(userId: string, { shiftId, realBalance, notes }: CloseShiftDto) {
+        const shift = await this.cashRepository.findShiftById(shiftId);
+        if (!shift) throw new AppError('Turno de caja no encontrado.', 404);
+        if (shift.status === 'CLOSED') throw new AppError('El turno de caja ya está cerrado.', 400);
 
-    // Recalculate Expected Balance: Start + Sales + Incomes - Expenses
-    shift.expectedBalance = shift.initialBalance + shift.totalSalesCash + shift.totalIncomes - shift.totalExpenses;
+        const closed = await this.cashRepository.closeShift(shiftId, {
+            realBalance,
+            difference: realBalance - shift.expectedBalance,
+            closedBy: userId,
+            notes,
+        });
+        // Otro usuario lo cerró entre la lectura y la escritura.
+        if (!closed) throw new AppError('El turno de caja ya está cerrado.', 400);
 
-    return await shift.save();
-  }
+        return closed;
+    }
 
-  /**
-   * Internal hook to update cash balance when a sale is completed.
-   */
-  async updateCashFromSale(amount: number) {
-    const shift = await this.getActiveShift();
-    if (!shift) return;
+    /** Resumen para el arqueo: totales de ventas reales y desglose por método de pago. */
+    async getClosingSummary(shiftId: string) {
+        const shift = await this.cashRepository.findShiftByIdWithOperator(shiftId);
+        if (!shift) throw new AppError('Turno de caja no encontrado.', 404);
 
-    shift.totalSalesCash += amount;
-    shift.expectedBalance += amount;
-    await shift.save();
-  }
+        const sales = await this.cashRepository.findSaleTotalsByShift(shiftId);
 
-  /**
-   * Finalizes the shift and registers the audit difference.
-   */
-  async closeShift(shiftId: string, realBalance: number, userId: string, notes?: string) {
-    const shift = await CashShift.findById(shiftId);
-    if (!shift || shift.status === 'CLOSED') throw new Error("Shift is already closed.");
+        const breakdown = Object.fromEntries(PAYMENT_METHODS.map((m) => [m, 0])) as PaymentBreakdown;
+        let calculatedTotal = 0;
 
-    shift.realBalance = realBalance;
-    shift.difference = realBalance - shift.expectedBalance;
-    shift.status = 'CLOSED';
-    shift.closedBy = userId as any;
-    shift.closingDate = new Date();
-    shift.notes = notes;
+        for (const sale of sales) {
+            calculatedTotal += sale.totalPrice;
+            if (sale.paymentMethod in breakdown) {
+                breakdown[sale.paymentMethod as keyof PaymentBreakdown] += sale.totalPrice;
+            }
+        }
 
-    return await shift.save();
-  }
+        return { shift, calculatedTotal, salesCount: sales.length, breakdown };
+    }
 
-  /**
-   * COMPREHENSIVE SUMMARY FOR THE ARQUEO MODAL
-   * Fixed: Matches frontend Zod schema expectations.
-   */
-  async getClosingSummary(shiftId: string) {
-    // 1. Get Shift details with operator name
-    const shift = await CashShift.findById(shiftId).populate('openedBy', 'nombre');
-    if (!shift) throw new Error("Turno de caja no encontrado.");
-
-    // 2. Retrieve real sales (Exclude proformas/Quotes)
-    const sales = await Sale.find({
-      cashShiftId: shiftId,
-      status: { $ne: SaleStatus.QUOTE }
-    });
-
-    // 3. Calculate financial totals
-    const calculatedTotal = sales.reduce((acc, sale) => acc + sale.totalPrice, 0);
-
-    // 4. Detailed payment method breakdown (Optional, but useful for Passthrough)
-    const breakdown = {
-      CASH: 0,
-      CARD: 0,
-      YAPE: 0,
-      PLIN: 0,
-      TRANSFER: 0
-    };
-
-    sales.forEach(sale => {
-      const method = sale.paymentMethod as keyof typeof breakdown;
-      if (breakdown[method] !== undefined) {
-        breakdown[method] += sale.totalPrice;
-      }
-    });
-
-    // 5. Return precise structure for 'cashSummarySchema'
-    return {
-      shift,             // Required by Zod
-      calculatedTotal,   // Required by Zod
-      salesCount: sales.length, // Required by Zod
-      breakdown          // Extra info (allowed by .passthrough())
-    };
-  }
-
-  /**
- * Retrieves all manual movements for a specific shift.
- */
-async getMovements(shiftId: string) {
-  return await CashMovement.find({ shiftId }).sort({ createdAt: -1 });
-}
+    async getMovements(shiftId: string) {
+        return await this.cashRepository.findMovementsByShift(shiftId);
+    }
 }

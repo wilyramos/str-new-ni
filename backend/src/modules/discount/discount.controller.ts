@@ -42,7 +42,6 @@ export const discountController = {
 
     // ── CRUD ADMINISTRATIVO ─────────────────────────────
     create: catchAsync(async (req: Request, res: Response) => {
-        console.log('req.body', req.body);
         const discount = await discountService.createDiscount(req.body);
         ApiResponse.success(res, 201, 'Descuento o cupón creado exitosamente', discount);
     }),
