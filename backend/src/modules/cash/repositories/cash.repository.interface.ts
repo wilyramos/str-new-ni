@@ -1,5 +1,5 @@
 // File: backend/src/modules/cash/repositories/cash.repository.interface.ts
-import { ICashMovement, ICashShift, CashMovementType } from '../cash.model';
+import { CashMovementType, CashShiftWithOperator, ICashMovement, ICashShift } from '../cash.model';
 
 export interface ShiftSaleTotal {
     totalPrice: number;
@@ -13,12 +13,12 @@ export interface CloseShiftData {
     notes?: string;
 }
 
+// Todos los métodos devuelven objetos planos, nunca documentos de Mongoose.
 export interface ICashRepository {
-    /** Turno abierto actual (con el nombre de quien lo abrió), o null. */
-    findOpenShift(): Promise<ICashShift | null>;
+    /** Turno abierto actual, o null. */
+    findOpenShift(): Promise<CashShiftWithOperator | null>;
     findShiftById(id: string): Promise<ICashShift | null>;
-    /** Igual que findShiftById, con el nombre de quien lo abrió. */
-    findShiftByIdWithOperator(id: string): Promise<ICashShift | null>;
+    findShiftByIdWithOperator(id: string): Promise<CashShiftWithOperator | null>;
     createShift(openedBy: string, initialBalance: number): Promise<ICashShift>;
     /**
      * Registra el movimiento y ajusta los totales del turno de forma atómica.

@@ -1,12 +1,16 @@
 // File: backend/src/modules/cash/cash.model.ts
-import mongoose, { Schema, Document } from 'mongoose';
+import mongoose, { Schema, Types } from 'mongoose';
 
 export type CashShiftStatus = 'OPEN' | 'CLOSED';
 export type CashMovementType = 'INCOME' | 'EXPENSE';
 
-export interface ICashShift extends Document {
-    openedBy: mongoose.Types.ObjectId;
-    closedBy?: mongoose.Types.ObjectId;
+// Tipos planos del dominio: es lo que el repositorio entrega al resto del módulo.
+// No extienden Document, así el servicio no depende de Mongoose.
+
+export interface ICashShift {
+    _id: Types.ObjectId;
+    openedBy: Types.ObjectId;
+    closedBy?: Types.ObjectId;
     status: CashShiftStatus;
     openingDate: Date;
     closingDate?: Date;
@@ -20,8 +24,19 @@ export interface ICashShift extends Document {
     notes?: string;
 }
 
-export interface ICashMovement extends Document {
-    shiftId: mongoose.Types.ObjectId;
+export interface CashOperator {
+    _id: Types.ObjectId;
+    nombre: string;
+}
+
+/** Turno con el usuario que lo abrió ya resuelto (null si ese usuario fue eliminado). */
+export type CashShiftWithOperator = Omit<ICashShift, 'openedBy'> & {
+    openedBy: CashOperator | null;
+};
+
+export interface ICashMovement {
+    _id: Types.ObjectId;
+    shiftId: Types.ObjectId;
     type: CashMovementType;
     amount: number;
     reason: string;

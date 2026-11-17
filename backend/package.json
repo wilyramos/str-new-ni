@@ -5,8 +5,11 @@
   "scripts": {
     "dev": "nodemon --exec ts-node src/index.ts",
     "dev:api": "nodemon src/index.ts --api",
-    "build": "tsc",
-    "start": "node ./dist/index.js"
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node ./dist/index.js",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit"
   },
   "author": "wily ramos",
   "license": "ISC",
@@ -53,6 +56,7 @@
     "@types/swagger-ui-express": "^4.1.8",
     "nodemon": "^3.1.9",
     "ts-node": "^10.9.2",
-    "typescript": "^5.8.3"
+    "typescript": "^5.8.3",
+    "vitest": "^5.1.0"
   }
 }
