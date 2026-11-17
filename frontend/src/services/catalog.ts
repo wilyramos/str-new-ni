@@ -110,7 +110,7 @@ export const getCatalogDataNewArrivals = async (
         });
 
         // Apunta al endpoint de novedades
-        const url = `${process.env.API_URL}/products/newarrivals/all?${params.toString()}`;
+        const url = `${process.env.API_URL}/products/v3/newarrivals/all?${params.toString()}`;
 
         const res = await fetch(url, {
             method: "GET",

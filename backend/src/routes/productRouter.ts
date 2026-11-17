@@ -124,11 +124,6 @@ router.get('/offers/all',
     ProductController.getOffers
 );
 
-router.get('/newarrivals/all', 
-
-    ProductController.getNewArrivals
-);
-
 
 router.get('/:id', ProductController.getProductById);
 

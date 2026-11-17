@@ -225,4 +225,144 @@ export class CatalogService {
             filters,
         };
     }
+
+    // Novedades: productos marcados como nuevos o creados en los últimos 45 días.
+    // Respuesta con la forma de CatalogResponseSchema (pagination / filters / context).
+    async getNewArrivals(query: QueryParams) {
+        const page = Math.max(1, toPositiveInt(first(query.page), 1));
+        const limit = Math.max(1, toPositiveInt(first(query.limit), 24));
+        const skip = (page - 1) * limit;
+        const sort = first(query.sort);
+        const priceRange = first(query.priceRange);
+
+        const daysAgo = new Date();
+        daysAgo.setDate(daysAgo.getDate() - 45);
+
+        // Filtro maestro
+        const matchStage: any = {
+            isActive: true,
+            $or: [{ esNuevo: true }, { createdAt: { $gte: daysAgo } }],
+        };
+
+        if (priceRange) {
+            const [min, max] = priceRange.split('-').map(Number);
+            if (!isNaN(min) && !isNaN(max)) {
+                matchStage.$and = matchStage.$and || [];
+                matchStage.$and.push({
+                    $or: [
+                        { precio: { $gte: min, $lte: max } },
+                        { 'variants.precio': { $gte: min, $lte: max } },
+                    ],
+                });
+            }
+        }
+
+        // Atributos dinámicos (cualquier query que no sea reservado)
+        const reserved = ['limit', 'page', 'sort', 'priceRange'];
+        const attrConditions: any[] = [];
+        for (const key of Object.keys(query)) {
+            if (reserved.includes(key)) continue;
+            const raw = query[key];
+            const values = (Array.isArray(raw) ? raw : [raw]).filter((v): v is string => typeof v === 'string');
+            if (values.length > 0) {
+                attrConditions.push({
+                    $or: [
+                        { [`atributos.${key}`]: { $in: values } },
+                        { 'variants.atributos': { $elemMatch: { [key]: { $in: values } } } },
+                    ],
+                });
+            }
+        }
+        if (attrConditions.length > 0) {
+            matchStage.$and = matchStage.$and || [];
+            matchStage.$and.push(...attrConditions);
+        }
+
+        let sortStage: any = { createdAt: -1 };
+        if (sort === 'price-asc') sortStage = { precio: 1 };
+        if (sort === 'price-desc') sortStage = { precio: -1 };
+
+        const pipeline: any[] = [
+            { $match: matchStage },
+            {
+                $facet: {
+                    products: [
+                        { $sort: sortStage },
+                        { $skip: skip },
+                        { $limit: limit },
+                        { $lookup: { from: 'brands', localField: 'brand', foreignField: '_id', as: 'brand' } },
+                        { $unwind: { path: '$brand', preserveNullAndEmptyArrays: true } },
+                        { $lookup: { from: 'productlines', localField: 'line', foreignField: '_id', as: 'line' } },
+                        { $unwind: { path: '$line', preserveNullAndEmptyArrays: true } },
+                        {
+                            $project: {
+                                nombre: 1, slug: 1, precio: 1, precioComparativo: 1,
+                                imagenes: 1, stock: 1, atributos: 1, variants: 1,
+                                brand: { nombre: 1, slug: 1 },
+                                line: { nombre: 1, slug: 1 },
+                                categoria: 1, esDestacado: 1, esNuevo: 1, createdAt: 1,
+                            },
+                        },
+                    ],
+                    totalCount: [{ $count: 'count' }],
+                    brands: [
+                        { $group: { _id: '$brand' } },
+                        { $match: { _id: { $ne: null } } },
+                        { $lookup: { from: 'brands', localField: '_id', foreignField: '_id', as: 'b' } },
+                        { $unwind: '$b' },
+                        { $project: { id: { $toString: '$b._id' }, nombre: '$b.nombre', slug: '$b.slug' } },
+                        { $sort: { nombre: 1 } },
+                    ],
+                    lines: [
+                        { $group: { _id: '$line' } },
+                        { $match: { _id: { $ne: null } } },
+                        { $lookup: { from: 'productlines', localField: '_id', foreignField: '_id', as: 'l' } },
+                        { $unwind: '$l' },
+                        { $project: { id: { $toString: '$l._id' }, nombre: '$l.nombre', slug: '$l.slug' } },
+                        { $sort: { nombre: 1 } },
+                    ],
+                    categories: [
+                        { $group: { _id: '$categoria' } },
+                        { $match: { _id: { $ne: null } } },
+                        { $lookup: { from: 'categories', localField: '_id', foreignField: '_id', as: 'c' } },
+                        { $unwind: '$c' },
+                        { $project: { id: { $toString: '$c._id' }, nombre: '$c.nombre', slug: '$c.slug' } },
+                        { $sort: { nombre: 1 } },
+                    ],
+                    atributos: CATALOG_FACET.atributos,
+                    priceRangeFacet: [
+                        { $group: { _id: null, min: { $min: '$precio' }, max: { $max: '$precio' } } },
+                    ],
+                },
+            },
+        ];
+
+        const [data] = await this.productRepository.aggregate(pipeline);
+        const totalProducts = data.totalCount[0]?.count || 0;
+
+        return {
+            products: data.products,
+            pagination: {
+                currentPage: page,
+                totalPages: Math.ceil(totalProducts / limit) || 1,
+                totalItems: totalProducts,
+            },
+            filters: {
+                brands: data.brands || [],
+                lines: data.lines || [],
+                categories: data.categories || [],
+                atributos: data.atributos || [],
+                price: data.priceRangeFacet[0]
+                    ? [{ min: data.priceRangeFacet[0].min, max: data.priceRangeFacet[0].max }]
+                    : [],
+            },
+            context: {
+                categoryName: 'Lo Último',
+                brandName: null,
+                lineName: null,
+                searchQuery: null,
+            },
+            isFallback: false,
+        };
+    }
 }

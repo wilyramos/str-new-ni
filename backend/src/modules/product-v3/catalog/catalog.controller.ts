@@ -14,4 +14,13 @@ export class CatalogController {
             next(error);
         }
     };
+
+    getNewArrivals = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const data = await this.catalogService.getNewArrivals(req.query as Record<string, string | string[] | undefined>);
+            res.status(200).json(data);
+        } catch (error) {
+            next(error);
+        }
+    };
 }
