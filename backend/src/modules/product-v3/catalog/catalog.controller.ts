@@ -15,6 +15,27 @@ export class CatalogController {
         }
     };
 
+    getCatalogBySlugs = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const data = await this.catalogService.getCatalogBySlugs(req.query as Record<string, string | string[] | undefined>);
+            res.status(200).json(data);
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    getCatalogByCollectionSlug = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const data = await this.catalogService.getCatalogByCollectionSlug(
+                req.params.slug,
+                req.query as Record<string, string | string[] | undefined>
+            );
+            res.status(200).json(data);
+        } catch (error) {
+            next(error);
+        }
+    };
+
     getOffers = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
         try {
             const data = await this.catalogService.getOffers(req.query as Record<string, string | string[] | undefined>);

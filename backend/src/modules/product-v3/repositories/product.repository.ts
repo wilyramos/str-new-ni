@@ -3,7 +3,8 @@ import ProductModel, { IProduct } from '../../../models/Product';
 import BrandModel from '../../brand/brand.model';
 import CategoryModel from '../../../models/Category';
 import LineModel from '../../line/line.model';
-import { CatalogContext, ContextDoc, IProductRepository, PaginatedProducts } from './product.repository.interface';
+import CollectionModel from '../../collection/collection.model';
+import { CatalogContext, CollectionDoc, ContextDoc, IProductRepository, PaginatedProducts } from './product.repository.interface';
 
 export class ProductRepository implements IProductRepository {
     async searchForAdmin(term: string, limit: number): Promise<Partial<IProduct>[]> {
@@ -98,6 +99,23 @@ export class ProductRepository implements IProductRepository {
 
     async aggregate(pipeline: any[]): Promise<any[]> {
         return await ProductModel.aggregate(pipeline);
+    }
+
+    async findLineIdBySlug(slug: string): Promise<string | null> {
+        const line = await LineModel.findOne({ slug }).select('_id').lean();
+        return line ? String(line._id) : null;
+    }
+
+    async findActiveCollectionBySlug(slug: string): Promise<CollectionDoc | null> {
+        const collection = await CollectionModel.findOne({ slug, isActive: true }).lean();
+        if (!collection) return null;
+        return {
+            _id: collection._id as unknown as ContextDoc['_id'],
+            name: collection.name,
+            description: collection.description ?? null,
+            image: collection.image ?? null,
+            color: collection.color ?? null,
+        };
     }
 
     // Identifica qué es cada slug (categoría, marca o línea). Si un slug coincide con

@@ -116,9 +116,6 @@ router.get('/',
 
 // Get new products
 
-router.get('/catalog/resolve', ProductController.getCatalogBySlugs);
-router.get('/collections/:slug/catalog', ProductController.getCatalogByCollectionSlug);
-
 
 router.get('/:id', ProductController.getProductById);
 

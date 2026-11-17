@@ -36,6 +36,8 @@ router.get('/slug/:slug', productController.getBySlug);
 router.get('/mainpage', catalogController.getMainPage);
 router.get('/newarrivals/all', catalogController.getNewArrivals);
 router.get('/offers/all', catalogController.getOffers);
+router.get('/catalog/resolve', catalogController.getCatalogBySlugs);
+router.get('/collections/:slug/catalog', catalogController.getCatalogByCollectionSlug);
 router.get('/filter', productController.getByFilter);
 
 // Búsquedas (públicas)

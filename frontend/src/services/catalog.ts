@@ -28,7 +28,7 @@ export const getCatalogData = async (
         });
 
         // 2. Llamada al Backend
-        const url = `${process.env.API_URL}/products/catalog/resolve?${params.toString()}`;
+        const url = `${process.env.API_URL}/products/v3/catalog/resolve?${params.toString()}`;
 
         const res = await fetch(url, {
             method: "GET",
@@ -144,7 +144,7 @@ export const getCatalogDataByCollection = async (
             else params.append(key, value);
         });
 
-        const url = `${process.env.API_URL}/products/collections/${collectionSlug}/catalog?${params.toString()}`;
+        const url = `${process.env.API_URL}/products/v3/collections/${collectionSlug}/catalog?${params.toString()}`;
 
         const res = await fetch(url, {
             method: "GET",
