@@ -70,6 +70,29 @@ export class ProductService {
         return this.productRepository.findAllSlugs();
     }
 
+    // ── Administración de productos (lectura con costo, borrado, estado) ──
+
+    async getAdminById(id: string) {
+        if (!/^[0-9a-fA-F]{24}$/.test(id)) throw new AppError('ID de producto inválido', 400);
+        const product = await this.productRepository.findByIdAdmin(id);
+        if (!product) throw new AppError('Product not found', 404);
+        return product;
+    }
+
+    async remove(id: string) {
+        const deleted = await this.productRepository.deleteById(id);
+        if (!deleted) throw new AppError('Producto no encontrado', 404);
+        return { message: 'Producto eliminado correctamente' };
+    }
+
+    async setStatus(id: string, isActive: boolean) {
+        const updated = await this.productRepository.setActiveById(id, isActive);
+        if (!updated) throw new AppError('Producto no encontrado', 404);
+        return {
+            message: `Estado del producto actualizado correctamente a ${isActive ? 'activo' : 'inactivo'}`,
+        };
+    }
+
     // ── Productos relacionados: misma línea → misma categoría (aleatorio) → misma marca ──
 
     async getRelated(slug: string) {

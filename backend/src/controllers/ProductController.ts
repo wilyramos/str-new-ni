@@ -528,46 +528,6 @@ export class ProductController {
     }
 
     // Get product with pagination
-    static async getProductById(req: Request, res: Response) {
-        try {
-            const { id } = req.params;
-
-            const product = await Product.findById(id)
-                .select('+costo')
-                .populate('categoria', 'nombre slug')
-                .populate('brand', 'nombre slug')
-                .populate('line', 'nombre slug')
-            // .populate('collections', 'name slug isSystem');
-
-            if (!product) {
-                res.status(404).json({ message: 'Product not found' });
-                return;
-            }
-
-            res.status(200).json(product);
-        } catch (error: any) {
-            res.status(500).json({ message: 'Error obteniendo el producto', error: error.message });
-            return;
-        }
-    }
-
-
-    static async deleteProduct(req: Request, res: Response) {
-        try {
-            const productId = req.params.id;
-            const product = await Product.findById(productId);
-            if (!product) {
-                res.status(404).json({ message: 'Producto no encontrado' });
-                return;
-            }
-            await product.deleteOne();
-            res.status(200).json({ message: 'Producto eliminado correctamente' });
-        } catch (error) {
-            res.status(500).json({ message: 'Error eliminando el producto' });
-            return;
-        }
-    }
-
     static async uploadImagesToProduct(req: Request, res: Response) {
         const form = formidable({
             multiples: true  // Permite recibir varios archivos
@@ -713,44 +673,6 @@ export class ProductController {
                 return;
             }
         });
-    }
-
-
-    static async getAllImagesFromCloudinary(req: Request, res: Response) {
-        try {
-            const resources = await cloudinary.api.resources({
-                type: 'upload',
-                prefix: 'products/',
-                max_results: 100
-            });
-            const imageUrls = resources.resources.map((resource: any) => resource.secure_url);
-            res.status(200).json({ images: imageUrls });
-        } catch (error) {
-            console.error("Error al obtener las imágenes:", error);
-            res.status(500).json({ message: 'Error al obtener las imágenes' });
-        }
-    }
-
-    static async updateProductStatus(req: Request, res: Response) {
-        const { id } = req.params;
-        const { isActive } = req.body;
-
-        try {
-            const product = await Product.findById(id);
-            if (!product) {
-                res.status(404).json({ message: 'Producto no encontrado' });
-                return;
-            }
-
-            product.isActive = isActive;
-            await product.save();
-
-            res.status(200).json({ message: `Estado del producto actualizado correctamente a ${isActive ? 'activo' : 'inactivo'}` });
-        } catch (error) {
-            // console.error("Error al actualizar el estado del producto:", error);
-            res.status(500).json({ message: 'Error al actualizar el estado del producto' });
-            return;
-        }
     }
 
 

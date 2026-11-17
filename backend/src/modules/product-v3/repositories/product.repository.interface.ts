@@ -55,4 +55,7 @@ export interface IProductRepository {
     findSameLine(lineId: Types.ObjectId, excludeId: Types.ObjectId, limit: number): Promise<any[]>;
     sampleByCategory(categoryId: Types.ObjectId, excludedIds: Types.ObjectId[], size: number): Promise<any[]>;
     findSameBrand(brandId: Types.ObjectId, excludedIds: string[], limit: number): Promise<any[]>;
+    findByIdAdmin(id: string): Promise<any | null>;
+    deleteById(id: string): Promise<boolean>;
+    setActiveById(id: string, isActive: boolean): Promise<boolean>;
 }

@@ -2,10 +2,10 @@ import { Router } from 'express';
 import { ProductController } from './product.controller';
 import { ProductService } from './product.service';
 import { ProductRepository } from './repositories/product.repository';
-import { query } from 'express-validator';
+import { body, query } from 'express-validator';
 import { validateRequest, handleInputErrors } from '../../middleware/validate.middleware';
 import { searchAdminSchema } from './product.schema';
-import { authorizeAdmin } from '../../middleware/auth.middleware';
+import { authorizeAdmin, authorizeAdminOrVendedor } from '../../middleware/auth.middleware';
 import { CatalogService } from './catalog/catalog.service';
 import { CatalogController } from './catalog/catalog.controller';
 
@@ -22,6 +22,17 @@ router.get(
     authorizeAdmin,
     validateRequest(searchAdminSchema),
     productController.searchAdmin
+);
+
+// Administración (detalle con costo: admin y vendedor; escrituras: solo admin)
+router.get('/admin/:id', authorizeAdminOrVendedor, productController.adminGetById);
+router.delete('/:id', authorizeAdmin, productController.remove);
+router.put(
+    '/:id/status',
+    authorizeAdmin,
+    [body('isActive').isBoolean().withMessage('Status must be a boolean')],
+    handleInputErrors,
+    productController.setStatus
 );
 
 // Lecturas de catálogo (públicas)

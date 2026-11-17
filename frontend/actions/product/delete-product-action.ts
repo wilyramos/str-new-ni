@@ -13,7 +13,7 @@ type ActionStateType = {
 export async function DeleteProduct(productId: string, prevState: ActionStateType) {
 
     const token = await getToken();
-    const url = `${process.env.API_URL}/products/${productId}`;
+    const url = `${process.env.API_URL}/products/v3/${productId}`;
     const req = await fetch(url, {
         method: 'DELETE',
         headers: {

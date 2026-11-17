@@ -11,8 +11,8 @@ import { cache } from "react";
 
 
 export const getProduct = async (id: string) => {
-    const token = getToken();
-    const url = `${process.env.API_URL}/products/${id}`;
+    const token = await getToken();
+    const url = `${process.env.API_URL}/products/v3/admin/${id}`;
 
     const req = await fetch(url, {
         method: 'GET',

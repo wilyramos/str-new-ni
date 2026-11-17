@@ -17,7 +17,7 @@ export async function UpdateStatusProduct(productId: string, prevState: ActionSt
     console.log("Updating status for product:", productId, "with previous state:", prevState);
 
     const token = await getToken();
-    const url = `${process.env.API_URL}/products/${productId}/status`;
+    const url = `${process.env.API_URL}/products/v3/${productId}/status`;
     const req = await fetch(url, {
         method: 'PUT',
         headers: {

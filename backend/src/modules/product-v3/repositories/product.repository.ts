@@ -101,6 +101,26 @@ export class ProductRepository implements IProductRepository {
         return await ProductModel.aggregate(pipeline);
     }
 
+    // Detalle para administración: incluye el costo (campo oculto por defecto)
+    async findByIdAdmin(id: string): Promise<any | null> {
+        return await ProductModel.findById(id)
+            .select('+costo')
+            .populate('categoria', 'nombre slug')
+            .populate('brand', 'nombre slug')
+            .populate('line', 'nombre slug')
+            .lean();
+    }
+
+    async deleteById(id: string): Promise<boolean> {
+        const result = await ProductModel.deleteOne({ _id: id });
+        return result.deletedCount > 0;
+    }
+
+    async setActiveById(id: string, isActive: boolean): Promise<boolean> {
+        const result = await ProductModel.updateOne({ _id: id }, { $set: { isActive } });
+        return result.matchedCount > 0;
+    }
+
     async findRelatedBase(slug: string): Promise<RelatedBase | null> {
         const product = await ProductModel.findOne({ slug }).select('_id categoria brand line').lean();
         return product as unknown as RelatedBase | null;

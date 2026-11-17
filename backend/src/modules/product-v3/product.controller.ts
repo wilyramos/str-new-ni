@@ -55,6 +55,9 @@ export class ProductController {
     getBySlug = this.plain((req) => this.productService.getBySlug(req.params.slug));
     getAllSlugs = this.plain(() => this.productService.getAllSlugs());
     getRelated = this.plain((req) => this.productService.getRelated(req.params.slug));
+    adminGetById = this.plain((req) => this.productService.getAdminById(req.params.id));
+    remove = this.plain((req) => this.productService.remove(req.params.id));
+    setStatus = this.plain((req) => this.productService.setStatus(req.params.id, String(req.body.isActive) === 'true'));
     searchList = this.plain((req) => this.productService.searchList(qs(req, 'q')));
     searchProducts = this.plain((req) =>
         this.productService.searchProducts(qs(req, 'query'), qs(req, 'page'), qs(req, 'limit'))

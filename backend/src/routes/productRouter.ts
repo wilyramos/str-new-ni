@@ -117,7 +117,6 @@ router.get('/',
 // Get new products
 
 
-router.get('/:id', ProductController.getProductById);
 
 // Get products by SLUG
 
@@ -127,7 +126,6 @@ router.put('/:id',
     ProductController.updateProduct
 );
 
-router.delete('/:id', authenticate, isAdmin, ProductController.deleteProduct);
 
 
 // uploadImage Product
@@ -142,15 +140,6 @@ router.post('/upload-images',
     ProductController.uploadImageCloudinary
 );
 
-// Actualizar el estado de un producto
-router.put('/:id/status',
-    authenticate, isAdmin,
-    body('isActive')
-        .isBoolean()
-        .withMessage('Status must be a boolean'),
-    handleInputErrors,
-    ProductController.updateProductStatus
-);
 
 
 
@@ -158,11 +147,6 @@ router.put('/:id/status',
 
 
 
-// Get all imanges from cloudinary
-router.get('/imagesss/cloudinary/all', 
-    authenticate, isAdmin,
-    ProductController.getAllImagesFromCloudinary
-);
 
 
 
