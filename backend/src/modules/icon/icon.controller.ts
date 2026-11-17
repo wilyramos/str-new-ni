@@ -1,89 +1,35 @@
 // File: backend/src/modules/icon/icon.controller.ts
-
-import { Request, Response, NextFunction } from 'express';
+import { Request, Response } from 'express';
+import { ApiResponse } from '../../utils/ApiResponse';
+import { catchAsync } from '../../utils/catchAsync';
 import { IconService } from './icon.service';
-import { ApiResponse } from '../../utils/ApiResponse'; // Ajustar ruta relativa según tu arquitectura
-import { AppError } from '../../utils/AppError';
-import { Types } from 'mongoose';
 
 export class IconController {
-    static async create(req: Request, res: Response, next: NextFunction): Promise<void> {
-        try {
-            const { key, nombre, mediaId, grupo, order, isActive } = req.body;
+    constructor(private readonly iconService: IconService) { }
 
-            if (!key || !nombre || !mediaId) {
-                throw new AppError('Los campos key, nombre y mediaId son obligatorios', 400);
-            }
+    list = catchAsync(async (req: Request, res: Response) => {
+        const includeInactive = (req.query as unknown as { includeInactive: boolean }).includeInactive;
+        const icons = await this.iconService.list(includeInactive);
+        ApiResponse.success(res, 200, 'Listado de íconos obtenido exitosamente', icons);
+    });
 
-            const newIcon = await IconService.create({
-                key,
-                nombre,
-                mediaId,
-                grupo,
-                order,
-                isActive,
-            });
+    getOne = catchAsync(async (req: Request, res: Response) => {
+        const icon = await this.iconService.getById(req.params.id);
+        ApiResponse.success(res, 200, 'Ícono obtenido exitosamente', icon);
+    });
 
-            ApiResponse.success(res, 201, 'Ícono creado exitosamente en el catálogo', newIcon);
-        } catch (error) {
-            next(error);
-        }
-    }
+    create = catchAsync(async (req: Request, res: Response) => {
+        const icon = await this.iconService.create(req.body);
+        ApiResponse.success(res, 201, 'Ícono creado exitosamente en el catálogo', icon);
+    });
 
-    static async update(req: Request, res: Response, next: NextFunction): Promise<void> {
-        try {
-            const { id } = req.params;
-            if (!Types.ObjectId.isValid(id)) {
-                throw new AppError('ID de ícono inválido', 400);
-            }
+    update = catchAsync(async (req: Request, res: Response) => {
+        const icon = await this.iconService.update(req.params.id, req.body);
+        ApiResponse.success(res, 200, 'Ícono actualizado correctamente', icon);
+    });
 
-            const updatedIcon = await IconService.update(id, req.body);
-
-            ApiResponse.success(res, 200, 'Ícono actualizado correctamente', updatedIcon);
-        } catch (error) {
-            next(error);
-        }
-    }
-
-    static async list(req: Request, res: Response, next: NextFunction): Promise<void> {
-        try {
-            // Se asume parámetro opcional para ver inactivos (útil para el panel de administración)
-            const includeInactive = req.query.includeInactive === 'true';
-            const icons = await IconService.listAll(includeInactive);
-
-            ApiResponse.success(res, 200, 'Listado de íconos obtenido exitosamente', icons);
-        } catch (error) {
-            next(error);
-        }
-    }
-
-    static async getOne(req: Request, res: Response, next: NextFunction): Promise<void> {
-        try {
-            const { id } = req.params;
-            if (!Types.ObjectId.isValid(id)) {
-                throw new AppError('ID de ícono inválido', 400);
-            }
-
-            const icon = await IconService.getById(id);
-
-            ApiResponse.success(res, 200, 'Ícono obtenido exitosamente', icon);
-        } catch (error) {
-            next(error);
-        }
-    }
-
-    static async delete(req: Request, res: Response, next: NextFunction): Promise<void> {
-        try {
-            const { id } = req.params;
-            if (!Types.ObjectId.isValid(id)) {
-                throw new AppError('ID de ícono inválido', 400);
-            }
-
-            await IconService.deleteLogically(id);
-
-            ApiResponse.success(res, 200, 'Ícono eliminado correctamente del catálogo');
-        } catch (error) {
-            next(error);
-        }
-    }
+    delete = catchAsync(async (req: Request, res: Response) => {
+        await this.iconService.delete(req.params.id);
+        ApiResponse.success(res, 200, 'Ícono eliminado correctamente del catálogo');
+    });
 }
