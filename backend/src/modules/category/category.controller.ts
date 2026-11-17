@@ -14,6 +14,26 @@ export const categoryController = {
         ApiResponse.success(res, 200, 'Árbol de categorías obtenido exitosamente', tree);
     }),
 
+    list: catchAsync(async (req: Request, res: Response) => {
+        const categories = await categoryService.listCategories();
+        ApiResponse.success(res, 200, 'Categorías obtenidas', categories);
+    }),
+
+    listRoots: catchAsync(async (req: Request, res: Response) => {
+        const roots = await categoryService.listRoots();
+        ApiResponse.success(res, 200, 'Categorías raíz obtenidas', roots);
+    }),
+
+    listSubcategories: catchAsync(async (req: Request, res: Response) => {
+        const subs = await categoryService.listSubcategories();
+        ApiResponse.success(res, 200, 'Subcategorías obtenidas', subs);
+    }),
+
+    listChildrenOf: catchAsync(async (req: Request, res: Response) => {
+        const children = await categoryService.listChildrenOf(req.params.id);
+        ApiResponse.success(res, 200, 'Subcategorías obtenidas', children);
+    }),
+
     getById: catchAsync(async (req: Request, res: Response) => {
         const category = await categoryService.getCategoryById(req.params.id);
         ApiResponse.success(res, 200, 'Categoría obtenida', category);

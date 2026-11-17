@@ -150,6 +150,26 @@ export class CategoryService {
         return tree;
     }
 
+    // ── Listados públicos (solo lectura, misma forma que el legacy /api/category) ──
+
+    async listCategories() {
+        return this.categoryRepository.findPublished({}, true);
+    }
+
+    async listRoots() {
+        return this.categoryRepository.findPublished({ parent: null, isActive: true }, false);
+    }
+
+    async listSubcategories() {
+        return this.categoryRepository.findPublished({ parent: { $ne: null }, isActive: true }, true);
+    }
+
+    async listChildrenOf(parentId: string) {
+        const base = await this.categoryRepository.findById(parentId);
+        if (!base || !base.isActive) throw new AppError('Categoría base no encontrada o inactiva.', 404);
+        return this.categoryRepository.findPublished({ parent: parentId, isActive: true }, false);
+    }
+
     async getCategoryById(id: string) {
         const category = await this.categoryRepository.findById(id);
         if (!category) throw new AppError('Categoría no encontrada.', 404);

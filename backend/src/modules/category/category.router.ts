@@ -17,6 +17,17 @@ const router = Router();
 
 // ── 1. PUBLIC ROUTES ──────────────────────────────────────────────────
 router.get('/tree', categoryController.getTree);
+router.get('/roots', categoryController.listRoots);
+router.get('/subcategories', categoryController.listSubcategories);
+
+router.get(
+    '/:id/subcategories',
+    [param('id').isMongoId().withMessage('El ID ingresado no es válido')],
+    handleInputErrors,
+    categoryController.listChildrenOf
+);
+
+router.get('/', categoryController.list);
 
 router.get(
     '/slug/:slug',

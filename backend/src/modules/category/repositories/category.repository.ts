@@ -30,6 +30,14 @@ export class CategoryRepository implements ICategoryRepository {
             .lean();
     }
 
+    async findPublished(filter: Record<string, unknown>, populateParent: boolean): Promise<ICategory[]> {
+        const query = CategoryModel.find({ ...filter, deletedAt: null }).sort({ order: 1, createdAt: -1 });
+        if (populateParent) query.populate('parent', '_id nombre slug');
+        return await query
+            .select('_id nombre slug descripcion parent attributes image order isActive createdAt updatedAt')
+            .lean();
+    }
+
     async findByParentId(parentId: string): Promise<ICategory[]> {
         return await CategoryModel.find({ parent: parentId, deletedAt: null }).lean();
     }

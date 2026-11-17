@@ -7,6 +7,7 @@ export interface ICategoryRepository {
     findBySlug(slug: string): Promise<ICategory | null>;
     findByNameOrSlug(name: string, slug: string): Promise<ICategory | null>;
     findAll(filter?: Record<string, unknown>): Promise<ICategory[]>;
+    findPublished(filter: Record<string, unknown>, populateParent: boolean): Promise<ICategory[]>;
     findByParentId(parentId: string): Promise<ICategory[]>;
     findActiveChildrenForCategories(ids: string[]): Promise<ICategory[]>;
     update(id: string, data: Partial<ICategory>): Promise<ICategory | null>;

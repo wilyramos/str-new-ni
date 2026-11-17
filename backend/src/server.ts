@@ -12,7 +12,6 @@ import { AppError } from './utils/AppError'
 // Rutas v1
 import authRouter from './routes/authRouter'
 import productRouter from './routes/productRouter'
-import categoryRouter from './routes/categoryRouter'
 import orderRouter from './routes/orderRouter'
 import userRouter from './routes/userRouter'
 import purchaseRouter from './modules/purchase/purchase.router'
@@ -138,7 +137,6 @@ app.use('/api/icons', iconRouter)
 // Rutas V1
 app.use('/api/auth', authRouter)
 app.use('/api/users', userRouter)
-app.use('/api/category', categoryRouter)
 app.use('/api/brands', brandRouter)
 app.use('/api/products', productRouter)
 app.use('/api/orders', orderRouter)

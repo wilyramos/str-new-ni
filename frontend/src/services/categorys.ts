@@ -11,7 +11,14 @@ import {
     type CategoryListResponse,
 } from "@/src/schemas/category.schema";
 
-const BASE = `${process.env.API_URL}/category`;
+// Lectura pública de categorías: módulo v3 del backend (respuestas envueltas en { data }).
+const BASE = `${process.env.API_URL}/categories/v3`;
+
+async function unwrap(res: Response): Promise<unknown> {
+    if (!res.ok) notFound();
+    const body = await res.json();
+    return body.data;
+}
 
 // ─── Por ID ───────────────────────────────────────────────────────────────────
 
@@ -20,9 +27,7 @@ export const getCategory = cache(async (id: string): Promise<CategoryResponse> =
         next: { tags: ["categories", `category-${id}`] },
     });
 
-    if (!res.ok) notFound();
-
-    return apiCategorySchema.parse(await res.json());
+    return apiCategorySchema.parse(await unwrap(res));
 });
 
 // ─── Por slug ─────────────────────────────────────────────────────────────────
@@ -32,9 +37,7 @@ export const getCategoryBySlug = cache(async (slug: string): Promise<CategoryRes
         next: { tags: ["categories", `category-slug-${slug}`] },
     });
 
-    if (!res.ok) notFound();
-
-    return apiCategorySchema.parse(await res.json());
+    return apiCategorySchema.parse(await unwrap(res));
 });
 
 // ─── Todas ────────────────────────────────────────────────────────────────────
@@ -44,46 +47,35 @@ export const getCategories = cache(async (): Promise<CategoryListResponse> => {
         next: { tags: ["categories"] },
     });
 
-    if (!res.ok) notFound();
-
-    return apiCategoryListSchema.parse(await res.json());
+    return apiCategoryListSchema.parse(await unwrap(res));
 });
 
 // ─── Categorías raíz (antes "patterns") ──────────────────────────────────────
-// Endpoint actualizado: GET /category/roots
 
 export const getRootCategories = cache(async (): Promise<CategoryListResponse> => {
     const res = await fetch(`${BASE}/roots`, {
         next: { tags: ["categories", "root-categories"] },
     });
 
-    if (!res.ok) notFound();
-
-    return apiCategoryListSchema.parse(await res.json());
+    return apiCategoryListSchema.parse(await unwrap(res));
 });
 
 // ─── Todas las subcategorías pobladas ────────────────────────────────────────
-// Endpoint actualizado: GET /category/subcategories
 
 export const getAllSubcategories = cache(async (): Promise<CategoryListResponse> => {
     const res = await fetch(`${BASE}/subcategories`, {
         next: { tags: ["categories", "subcategories"] },
     });
 
-    if (!res.ok) notFound();
-
-    return apiCategoryListSchema.parse(await res.json());
+    return apiCategoryListSchema.parse(await unwrap(res));
 });
 
 // ─── Subcategorías de una categoría específica ───────────────────────────────
-// Endpoint nuevo: GET /category/:id/subcategories
 
 export const getSubcategoriesById = cache(async (id: string): Promise<CategoryListResponse> => {
     const res = await fetch(`${BASE}/${id}/subcategories`, {
         next: { tags: ["categories", `subcategories-${id}`] },
     });
 
-    if (!res.ok) notFound();
-
-    return apiCategoryListSchema.parse(await res.json());
+    return apiCategoryListSchema.parse(await unwrap(res));
 });
