@@ -1,77 +1,40 @@
 // File: backend/src/modules/inventory/inventory.controller.ts
 
-import { Request, Response, NextFunction } from 'express';
-import { inventoryService } from './inventory.service';
+import { Request, Response } from 'express';
 import { ApiResponse } from '../../utils/ApiResponse';
+import { catchAsync } from '../../utils/catchAsync';
+import { GetInventoryLogsQuery, GetInventoryQuery } from './inventory.schema';
+import { InventoryService } from './inventory.service';
 
-export const inventoryController = {
-    async getInventory(req: Request, res: Response, next: NextFunction): Promise<void> {
-        try {
-            const search = req.query.search as string | undefined;
-            const filter = req.query.filter as 'low' | 'out' | 'all' | undefined;
-            const page = Number(req.query.page) || 1;
-            const limit = Number(req.query.limit) || 10;
+export class InventoryController {
+    constructor(private readonly inventoryService: InventoryService) { }
 
-            const result = await inventoryService.getInventory({
-                search,
-                filter,
-                page,
-                limit,
-            });
+    getInventory = catchAsync(async (req: Request, res: Response) => {
+        const result = await this.inventoryService.getInventory(req.query as unknown as GetInventoryQuery);
 
-            ApiResponse.paginated(
-                res,
-                result.items,
-                result.total,
-                result.page,
-                result.limit,
-                200,
-                'Inventario obtenido exitosamente'
-            );
-        } catch (error) {
-            next(error);
-        }
-    },
+        ApiResponse.paginated(
+            res,
+            result.items,
+            result.total,
+            result.page,
+            result.limit,
+            200,
+            'Inventario obtenido exitosamente'
+        );
+    });
 
-    async adjustStock(req: Request, res: Response, next: NextFunction): Promise<void> {
-        try {
-            const { productId, variantId, newStock, reason } = req.body;
-            const actionBy = (req as any).user?.email || (req as any).user?.nombre || 'Administrador';
+    adjustStock = catchAsync(async (req: Request, res: Response) => {
+        // El responsable del ajuste es siempre el usuario autenticado.
+        const actionBy = req.user!.email || req.user!.nombre;
+        const data = await this.inventoryService.adjustStock(req.body, actionBy);
 
-            const data = await inventoryService.adjustStock({
-                productId,
-                variantId,
-                newStock: Number(newStock),
-                reason,
-                actionBy,
-            });
+        ApiResponse.success(res, 200, 'Stock de inventario actualizado correctamente', data);
+    });
 
-            ApiResponse.success(
-                res,
-                200,
-                'Stock de inventario actualizado correctamente',
-                data
-            );
-        } catch (error) {
-            next(error);
-        }
-    },
+    getInventoryLogs = catchAsync(async (req: Request, res: Response) => {
+        const { productId, limit } = req.query as unknown as GetInventoryLogsQuery;
+        const logs = await this.inventoryService.getInventoryLogs(productId, limit);
 
-    async getInventoryLogs(req: Request, res: Response, next: NextFunction): Promise<void> {
-        try {
-            const productId = req.query.productId as string | undefined;
-            const limit = Number(req.query.limit) || 50;
-
-            const logs = await inventoryService.getInventoryLogs(productId, limit);
-
-            ApiResponse.success(
-                res,
-                200,
-                'Historial de auditoría de inventario obtenido',
-                logs
-            );
-        } catch (error) {
-            next(error);
-        }
-    },
-};
+        ApiResponse.success(res, 200, 'Historial de auditoría de inventario obtenido', logs);
+    });
+}

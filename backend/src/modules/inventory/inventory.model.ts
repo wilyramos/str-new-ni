@@ -1,10 +1,12 @@
 // File: backend/src/modules/inventory/inventory.model.ts
 
-import mongoose, { Schema, Document, Types } from 'mongoose';
+import mongoose, { Schema, Types } from 'mongoose';
 
 export type InventoryLogType = 'adjustment' | 'sale' | 'return' | 'purchase';
 
-export interface IInventoryLog extends Document {
+// Tipo plano del dominio (no extiende Document).
+export interface IInventoryLog {
+    _id: Types.ObjectId;
     productId: Types.ObjectId;
     variantId?: Types.ObjectId;
     type: InventoryLogType;
@@ -16,6 +18,11 @@ export interface IInventoryLog extends Document {
     referenceId?: string;   // ID opcional de Orden o Venta de referencia
     createdAt: Date;
 }
+
+/** Log con los datos básicos del producto ya resueltos (null si el producto fue eliminado). */
+export type InventoryLogWithProduct = Omit<IInventoryLog, 'productId'> & {
+    productId: { _id: Types.ObjectId; nombre: string; sku?: string } | null;
+};
 
 const inventoryLogSchema = new Schema<IInventoryLog>(
     {

@@ -1,16 +1,18 @@
 // File: backend/src/modules/inventory/inventory.router.ts
 
 import { Router } from 'express';
-import { inventoryController } from './inventory.controller';
-import { authenticate, isAdmin } from '../../middleware/auth.middleware';
+import { authorizeAdmin } from '../../middleware/auth.middleware';
+import { validateRequest } from '../../middleware/validate.middleware';
+import { inventoryController } from './inventory.container';
+import { AdjustStockSchema, GetInventoryLogsSchema, GetInventorySchema } from './inventory.schema';
 
 const router = Router();
 
-// Todas las rutas de inventario requieren autenticación activa y rol de Administrador
-router.use(authenticate, isAdmin);
+// Todo el inventario es exclusivo de administradores
+router.use(authorizeAdmin);
 
-router.get('/', inventoryController.getInventory);
-router.get('/logs', inventoryController.getInventoryLogs);
-router.patch('/adjust', inventoryController.adjustStock);
+router.get('/', validateRequest(GetInventorySchema), inventoryController.getInventory);
+router.get('/logs', validateRequest(GetInventoryLogsSchema), inventoryController.getInventoryLogs);
+router.patch('/adjust', validateRequest(AdjustStockSchema), inventoryController.adjustStock);
 
 export default router;
