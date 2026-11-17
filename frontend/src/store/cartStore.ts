@@ -9,7 +9,6 @@ import {
     TReceiptType,
     receiptTypeSchema,
 } from '@/src/schemas';
-import { saveCartToDB } from '@/lib/api/cart';
 
 
 interface Store {
@@ -33,7 +32,6 @@ interface Store {
     removeFromCart: (id: string, variantId?: string) => void;
 
     clearCart: () => void;
-    saveCart: () => Promise<void>;
     calculateTotal: () => void;
 
     setDni: (dni: string) => void;
@@ -171,9 +169,6 @@ export const useCartStore = create<Store>()(
                 },
 
                 clearCart: () => set({ cart: [], total: 0 }),
-                saveCart: async () => {
-                    await saveCartToDB(get().cart);
-                },
                 setDni: (dni) => set({ dni }),
                 clearDni: () => set({ dni: undefined }),
                 clearComprobante: () => set({ comprobante: 'TICKET' }),
