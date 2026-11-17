@@ -17,7 +17,7 @@ import cartRouter from './routes/cartRouter'
 import orderRouter from './routes/orderRouter'
 import saleRouter from './routes/saleRouter'
 import userRouter from './routes/userRouter'
-import purchaseRouter from './routes/purchaseRouter'
+import purchaseRouter from './modules/purchase/purchase.router'
 import brandRouter from './routes/brandRouter'
 import lineRouter from './routes/line.router'
 

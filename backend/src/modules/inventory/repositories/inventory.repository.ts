@@ -1,6 +1,7 @@
 // File: backend/src/modules/inventory/repositories/inventory.repository.ts
 import { Types } from 'mongoose';
 import Product from '../../../models/Product';
+import { escapeRegex } from '../../../utils/regex';
 import { IInventoryLog, InventoryLog, InventoryLogWithProduct } from '../inventory.model';
 import {
     CreateInventoryLogData,
@@ -9,8 +10,6 @@ import {
     StockUpdateResult,
 } from './inventory.repository.interface';
 
-/** Escapa el texto del usuario para usarlo como literal dentro de una expresión regular. */
-const escapeRegex = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 export class InventoryRepository implements IInventoryRepository {
     async findProducts(search?: string): Promise<InventoryProduct[]> {

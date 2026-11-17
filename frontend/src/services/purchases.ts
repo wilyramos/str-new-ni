@@ -19,8 +19,12 @@ export const getPurchase = async (id: string) => {
             },
         });
 
-        const data = await response.json();
-        console.log("daa", data)
+        if (!response.ok) {
+            return null;
+        }
+
+        // El backend responde { success, message, data }
+        const { data } = await response.json();
         const result = purchaseSchemaPopulated.safeParse(data);
 
         if (!result.success) {
@@ -71,9 +75,15 @@ export const getPurchases = async ({ page = 1, limit = 10, ...filters }: getPurc
             return null;
         }
 
-        const data = await response.json();
+        // El backend responde { success, message, data, meta: { total, page, pages, limit } }
+        const { data, meta } = await response.json();
 
-        const result = purchasesResponseSchema.safeParse(data);
+        const result = purchasesResponseSchema.safeParse({
+            total: meta?.total,
+            page: meta?.page,
+            limit: meta?.limit,
+            purchases: data,
+        });
         if (!result.success) {
             console.error("Schema validation error:", result.error.format());
             return null;
