@@ -1,15 +1,17 @@
-// File: backend/src/models/Brand.ts
+// File: backend/src/modules/brand/brand.model.ts
 
-import mongoose, { Schema, Document } from "mongoose";
+import mongoose, { Schema, Types } from 'mongoose';
 
-export interface IBrand extends Document {
+// Tipo plano del dominio (no extiende Document).
+export interface IBrand {
+    _id: Types.ObjectId;
     nombre: string;
     slug: string;
     descripcion?: string;
     logo?: string;
     isActive: boolean;
-    createdAt: Date; // Añadido para el tipado estricto del backend
-    updatedAt: Date; // Añadido para el tipado estricto del backend
+    createdAt: Date;
+    updatedAt: Date;
 }
 
 export const brandSchema = new Schema<IBrand>(
@@ -20,9 +22,7 @@ export const brandSchema = new Schema<IBrand>(
         logo: { type: String, trim: true },
         isActive: { type: Boolean, default: true },
     },
-    {
-        timestamps: true, // Esto genera automáticamente createdAt y updatedAt
-    }
+    { timestamps: true }
 );
 
-export default mongoose.model<IBrand>("Brand", brandSchema);
+export default mongoose.model<IBrand>('Brand', brandSchema);

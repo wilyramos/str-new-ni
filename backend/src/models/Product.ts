@@ -2,7 +2,7 @@
 
 import mongoose, { Schema, Document, PopulatedDoc, Types } from 'mongoose';
 import { ICategory } from './Category';
-import { IBrand } from './Brand';
+import { IBrand } from '../modules/brand/brand.model';
 import { IProductLine } from './ProductLine';
 
 // ── Interfaces ────────────────────────────────────────────────────────────────

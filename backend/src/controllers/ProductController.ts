@@ -8,7 +8,7 @@ import formidable from 'formidable';
 import { v4 as uuid } from 'uuid';
 import cloudinary from '../config/cloudinary';
 import { generateUniqueSlug } from '../utils/slug';
-import Brand from '../models/Brand';
+import Brand from '../modules/brand/brand.model';
 import { Types } from 'mongoose';
 import mongoose from 'mongoose';
 import sharp from 'sharp';

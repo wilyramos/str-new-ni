@@ -18,9 +18,13 @@ export async function uploadImageBrand(formData: FormData) {
     });
     
 
-    const images = await req.json();
-    console.log(images);
-    const success = ImageSchema.parse(images);
+    const json = await req.json();
+    if (!req.ok) {
+        throw new Error(json?.message || "Error al subir la imagen");
+    }
+
+    // El backend responde { success, message, data: { image } }
+    const success = ImageSchema.parse(json.data);
 
     return success;
 }

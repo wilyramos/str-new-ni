@@ -9,7 +9,8 @@ export const getBrands = cache(async (): Promise<Brand[]> => {
         next: { tags: ["brands-storefront"] },
     });
     if (!res.ok) return [];
-    return res.json();
+    const { data } = await res.json();
+    return data ?? [];
 });
 
 export const getActiveBrands = cache(async (): Promise<Brand[]> => {
@@ -17,7 +18,8 @@ export const getActiveBrands = cache(async (): Promise<Brand[]> => {
         next: { tags: ["brands-storefront"] }, // <-- Tag asignado para el carrusel del home
     });
     if (!res.ok) return [];
-    return res.json();
+    const { data } = await res.json();
+    return data ?? [];
 });
 
 export const getBrandBySlug = async (slug: string): Promise<Brand | null> => {
@@ -26,7 +28,7 @@ export const getBrandBySlug = async (slug: string): Promise<Brand | null> => {
         next: { tags: [`brand-slug-${slug}`] },
     });
 
-    console.log('Fetching brand by slug:', slug, 'Response status:', res.status);
     if (!res.ok) return null;
-    return res.json();
+    const { data } = await res.json();
+    return data ?? null;
 };

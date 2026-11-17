@@ -18,7 +18,7 @@ import orderRouter from './routes/orderRouter'
 import saleRouter from './routes/saleRouter'
 import userRouter from './routes/userRouter'
 import purchaseRouter from './modules/purchase/purchase.router'
-import brandRouter from './routes/brandRouter'
+import brandRouter from './modules/brand/brand.router'
 import lineRouter from './routes/line.router'
 
 // Rutas v2

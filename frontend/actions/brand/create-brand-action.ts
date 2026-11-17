@@ -21,11 +21,9 @@ export async function createBrandAction(
         descripcion: formData.get("descripcion") as string,
         logo: formData.get("logo") ? (formData.get("logo") as string) : undefined
     };
-    console.log("brandData", brandData);
 
     const parsed = createBrandSchema.safeParse(brandData);
 
-    console.log("Parsed brandData:", parsed);
     if (!parsed.success) {
         return {
             errors: parsed.error.errors.map(e => e.message),
