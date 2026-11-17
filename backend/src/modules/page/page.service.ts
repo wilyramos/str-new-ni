@@ -1,144 +1,101 @@
 // File: backend/src/modules/page/page.service.ts
+// Páginas institucionales: protege rutas reservadas de la tienda y las páginas legales obligatorias.
 
-import { UpdateQuery, Types } from 'mongoose';
-import { Page, IPage } from './page.model';
-import { AppError } from '../../utils/AppError';
 import slugify from 'slugify';
+import { AppError } from '../../utils/AppError';
+import { CreatePageDto, GetPagesQuery, UpdatePageDto } from './page.schema';
+import { IPageRepository } from './repositories/page.repository.interface';
 
-const RESERVED_SLUGS = [
-    "admin", "api", "pos", "staff", "auth", "carrito", "catalogo", 
-    "categorias", "checkout", "checkout-result", "colecciones", 
-    "libro-de-reclamaciones", "novedades", "ofertas", "productos", 
-    "profile", "search", "track-order", "login", "registro", "perfil"
+/** Rutas del e-commerce que una página no puede ocupar. */
+export const RESERVED_SLUGS = [
+    'admin', 'api', 'pos', 'staff', 'auth', 'carrito', 'catalogo',
+    'categorias', 'checkout', 'checkout-result', 'colecciones',
+    'libro-de-reclamaciones', 'novedades', 'ofertas', 'productos',
+    'profile', 'search', 'track-order', 'login', 'registro', 'perfil',
 ];
 
-const IMMUTABLE_SLUGS = ["terminos-y-condiciones", "cambios-devoluciones"];
+/** Páginas legales obligatorias: no se pueden eliminar ni cambiar de ruta. */
+export const IMMUTABLE_SLUGS = ['terminos-y-condiciones', 'cambios-devoluciones'];
+
+export const toPageSlug = (text: string): string => slugify(text, { lower: true, strict: true, trim: true, locale: 'es' });
 
 export class PageService {
+    constructor(private readonly pageRepository: IPageRepository) { }
 
-    async getPageBySlug(slug: string): Promise<IPage> {
-        const page = await Page.findOne({ slug, isActive: true }).lean();
-        if (!page) {
-            throw new AppError('La página solicitada no está disponible o no existe.', 404);
-        }
-        return page as IPage;
+    async getBySlug(slug: string) {
+        const page = await this.pageRepository.findActiveBySlug(slug);
+        if (!page) throw new AppError('La página solicitada no está disponible o no existe.', 404);
+        return page;
     }
 
-    async getAllPages(page: number = 1, limit: number = 10): Promise<{
-        data: IPage[];
-        meta: { total: number; page: number; pages: number; limit: number }
-    }> {
-        const skip = (page - 1) * limit;
-
-        const [data, total] = await Promise.all([
-            Page.find()
-                .sort({ createdAt: -1 })
-                .skip(skip)
-                .limit(limit)
-                .lean(),
-            Page.countDocuments()
-        ]);
-
-        const pages = Math.ceil(total / limit);
-
-        return {
-            data: data as IPage[],
-            meta: { total, page, pages, limit }
-        };
+    async getAll({ page, limit }: GetPagesQuery) {
+        const { items, total } = await this.pageRepository.findPaginated(page, limit);
+        return { items, total, page, limit };
     }
 
-    async getPageById(id: string): Promise<IPage> {
-        if (!Types.ObjectId.isValid(id)) {
-            throw new AppError('El identificador de página provisto tiene un formato inválido.', 400);
-        }
-
-        const page = await Page.findById(id).lean();
-        if (!page) {
-            throw new AppError('La página solicitada no existe.', 404);
-        }
-        return page as IPage;
+    async getById(id: string) {
+        const page = await this.pageRepository.findById(id);
+        if (!page) throw new AppError('La página solicitada no existe.', 404);
+        return page;
     }
 
-    async createPage(pageData: Partial<IPage>): Promise<IPage> {
-        if (!pageData.title) {
-            throw new AppError('El título de la página es obligatorio.', 400);
-        }
+    async create(data: CreatePageDto) {
+        const slug = this.buildSlug(data.slug || data.title);
+        await this.ensureSlugAvailable(slug);
 
-        const baseText = pageData.slug || pageData.title;
-        pageData.slug = slugify(baseText, { lower: true, strict: true, trim: true, locale: "es" });
-
-        if (RESERVED_SLUGS.includes(pageData.slug.toLowerCase().trim())) {
-            throw new AppError(`La ruta '/${pageData.slug}' está protegida porque corresponde a una sección crítica del e-commerce.`, 400);
-        }
-
-        await this.checkSlugUniqueness(pageData.slug);
-
-        const newPage = new Page(pageData);
-        return await newPage.save();
+        return await this.pageRepository.create({ ...data, slug });
     }
 
-    async updatePage(id: string, updateData: UpdateQuery<IPage>): Promise<IPage> {
-        if (!Types.ObjectId.isValid(id)) {
-            throw new AppError('El identificador de página provisto tiene un formato inválido.', 400);
-        }
+    async update(id: string, data: UpdatePageDto) {
+        const current = await this.pageRepository.findById(id);
+        if (!current) throw new AppError('No se localizó la página para aplicar la actualización.', 404);
 
-        const currentPage = await Page.findById(id).lean();
-        if (!currentPage) {
-            throw new AppError('No se localizó la página para aplicar la actualización.', 404);
-        }
+        const changes = { ...data };
+        delete changes.slug;
 
-        if (updateData.slug || updateData.title) {
-            const baseText = updateData.slug || updateData.title;
-            const newSlug = slugify(baseText, { lower: true, strict: true, trim: true, locale: "es" });
+        // La ruta se recalcula si se envía slug o título (slug vacío = derivado del título).
+        const slugSource = data.slug || data.title;
+        if (slugSource) {
+            const slug = this.buildSlug(slugSource);
 
-            if (IMMUTABLE_SLUGS.includes(currentPage.slug) && newSlug !== currentPage.slug) {
-                throw new AppError(`No está permitido modificar la ruta (slug) de la página legal obligatoria '/${currentPage.slug}'.`, 400);
+            if (IMMUTABLE_SLUGS.includes(current.slug) && slug !== current.slug) {
+                throw new AppError(`No está permitido modificar la ruta de la página legal obligatoria '/${current.slug}'.`, 400);
             }
+            if (slug !== current.slug) await this.ensureSlugAvailable(slug, id);
 
-            if (RESERVED_SLUGS.includes(newSlug.toLowerCase().trim())) {
-                throw new AppError(`La ruta '/${newSlug}' corresponde a una sección reservada de la plataforma e-commerce.`, 400);
-            }
-
-            updateData.slug = newSlug;
-            await this.checkSlugUniqueness(newSlug, id);
+            Object.assign(changes, { slug });
         }
 
-        const updatedPage = await Page.findByIdAndUpdate(
-            id,
-            { $set: updateData },
-            { new: true, runValidators: true }
-        );
-
-        return updatedPage!;
+        const updated = await this.pageRepository.update(id, changes);
+        if (!updated) throw new AppError('No se localizó la página para aplicar la actualización.', 404);
+        return updated;
     }
 
-    async deletePage(id: string): Promise<IPage> {
-        if (!Types.ObjectId.isValid(id)) {
-            throw new AppError('El identificador de página provisto tiene un formato inválido.', 400);
-        }
-
-        const page = await Page.findById(id).lean();
-        if (!page) {
-            throw new AppError('No se encontró la página seleccionada para remover.', 404);
-        }
+    async delete(id: string) {
+        const page = await this.pageRepository.findById(id);
+        if (!page) throw new AppError('No se encontró la página seleccionada para eliminar.', 404);
 
         if (IMMUTABLE_SLUGS.includes(page.slug)) {
-            throw new AppError(`La página '/${page.slug}' es vital para el cumplimiento legal del e-commerce y no puede ser eliminada.`, 400);
+            throw new AppError(`La página '/${page.slug}' es obligatoria por cumplimiento legal y no puede eliminarse.`, 400);
         }
 
-        const deletedPage = await Page.findByIdAndDelete(id);
-        return deletedPage!;
+        const deleted = await this.pageRepository.delete(id);
+        if (!deleted) throw new AppError('No se encontró la página seleccionada para eliminar.', 404);
+        return deleted;
     }
 
-    private async checkSlugUniqueness(slug: string, excludeId?: string): Promise<void> {
-        const query: Record<string, any> = { slug };
-        if (excludeId) {
-            query._id = { $ne: new Types.ObjectId(excludeId) };
+    private buildSlug(text: string) {
+        const slug = toPageSlug(text);
+        if (!slug) throw new AppError('El título o slug debe contener letras o números.', 400);
+        if (RESERVED_SLUGS.includes(slug)) {
+            throw new AppError(`La ruta '/${slug}' está reservada para una sección del e-commerce.`, 400);
         }
+        return slug;
+    }
 
-        const exists = await Page.findOne(query).select('_id').lean();
-        if (exists) {
-            throw new AppError('El slug generado o provisto ya se encuentra registrado por otra página.', 400);
+    private async ensureSlugAvailable(slug: string, excludeId?: string) {
+        if (await this.pageRepository.existsSlug(slug, excludeId)) {
+            throw new AppError('El slug generado o provisto ya está registrado por otra página.', 409);
         }
     }
 }
