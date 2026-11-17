@@ -85,7 +85,7 @@ export const getProductsByFilter = async ({
     }
 
 
-    const url = `${process.env.API_URL}/products/filter?${params.toString()}`;
+    const url = `${process.env.API_URL}/products/v3/filter?${params.toString()}`;
 
     const req = await fetch(url, {
         method: "GET",

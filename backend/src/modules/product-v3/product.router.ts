@@ -29,6 +29,9 @@ router.get('/all/slug', productController.getAllSlugs);
 router.get('/brand/:brandSlug', productController.getByBrandSlug);
 router.get('/slug/:slug', productController.getBySlug);
 
+// Filtros de catálogo (públicos)
+router.get('/filter', productController.getByFilter);
+
 // Búsquedas (públicas)
 router.get('/list', productController.searchList);
 router.get('/search', productController.searchProducts);

@@ -59,6 +59,9 @@ export class ProductController {
         this.productService.searchProducts(qs(req, 'query'), qs(req, 'page'), qs(req, 'limit'))
     );
     searchIndex = this.plain((req) => this.productService.searchIndex(qs(req, 'query')));
+    getByFilter = this.plain((req) =>
+        this.productService.getByFilter(req.query as Record<string, string | string[] | undefined>)
+    );
 
     private plain(handler: (req: Request) => Promise<unknown>) {
         return async (req: Request, res: Response, next: NextFunction): Promise<void> => {

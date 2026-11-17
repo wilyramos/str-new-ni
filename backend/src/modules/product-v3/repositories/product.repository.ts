@@ -1,6 +1,7 @@
 import { FilterQuery } from 'mongoose';
 import ProductModel, { IProduct } from '../../../models/Product';
 import BrandModel from '../../brand/brand.model';
+import CategoryModel from '../../../models/Category';
 import { IProductRepository, PaginatedProducts } from './product.repository.interface';
 
 export class ProductRepository implements IProductRepository {
@@ -88,6 +89,29 @@ export class ProductRepository implements IProductRepository {
                 .populate('categoria', 'nombre slug')
                 .populate('brand', 'nombre slug')
                 .populate('line', 'nombre slug')
+                .lean(),
+            ProductModel.countDocuments(filter),
+        ]);
+        return { products, total };
+    }
+
+    async findCategoryIdBySlug(slug: string): Promise<string | null> {
+        const category = await CategoryModel.findOne({ slug }).select('_id').lean();
+        return category ? String(category._id) : null;
+    }
+
+    async findFiltered(
+        filter: FilterQuery<IProduct>,
+        sort: Record<string, 1 | -1>,
+        page: number,
+        limit: number
+    ): Promise<PaginatedProducts> {
+        const [products, total] = await Promise.all([
+            ProductModel.find(filter)
+                .skip((page - 1) * limit)
+                .limit(limit)
+                .sort(sort)
+                .populate('brand', 'nombre slug')
                 .lean(),
             ProductModel.countDocuments(filter),
         ]);

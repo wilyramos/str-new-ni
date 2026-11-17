@@ -69,6 +69,82 @@ export class ProductService {
         return this.productRepository.findAllSlugs();
     }
 
+    // ── Filtros de catálogo ──
+
+    async getByFilter(query: Record<string, string | string[] | undefined>) {
+        const page = toPositiveInt(first(query.page), 1);
+        const limit = toPositiveInt(first(query.limit), 10);
+
+        const filter: Record<string, any> = { isActive: true };
+
+        const category = first(query.category);
+        if (category) {
+            const categoryId = await this.productRepository.findCategoryIdBySlug(category);
+            // Si la categoría no existe, no debe devolver productos (ni los que no tienen categoría)
+            filter.categoria = categoryId ? categoryId : { $in: [] };
+        }
+
+        const brandSlug = first(query.brand);
+        if (brandSlug) {
+            const brandId = await this.productRepository.findBrandIdBySlug(brandSlug);
+            if (brandId) filter.brand = brandId;
+        }
+
+        const priceRange = first(query.priceRange);
+        if (priceRange) {
+            const [minStr, maxStr] = priceRange.split('-');
+            const min = Number(minStr);
+            const max = Number(maxStr);
+            if (isNaN(min) || isNaN(max) || min < 0 || max < 0 || min > max) {
+                throw new AppError('Invalid price range', 400);
+            }
+            // Precio del producto base O precio de la variante
+            filter.$or = [
+                { precio: { $gte: min, $lte: max } },
+                { 'variants.precio': { $gte: min, $lte: max } },
+            ];
+        }
+
+        // Atributos dinámicos: atributos[Tamaño]=250ml,500ml ; cada uno se combina con $and
+        const dynamicAttributeFilters: Record<string, unknown>[] = [];
+        for (const key of Object.keys(query)) {
+            if (!(key.startsWith('atributos[') && key.endsWith(']'))) continue;
+            const attrKey = key.slice(10, -1);
+            if (attrKey.length === 0) continue;
+
+            const raw = query[key];
+            let values: string[] = [];
+            if (typeof raw === 'string') {
+                values = raw.split(',').map((v) => v.trim()).filter(Boolean);
+            } else if (Array.isArray(raw)) {
+                values = raw.map((v) => String(v).trim()).filter(Boolean);
+            }
+
+            if (values.length > 0) {
+                dynamicAttributeFilters.push({
+                    $or: [
+                        { [`atributos.${attrKey}`]: { $in: values } },
+                        { variants: { $elemMatch: { [`atributos.${attrKey}`]: { $in: values } } } },
+                    ],
+                });
+            }
+        }
+        if (dynamicAttributeFilters.length > 0) {
+            filter.$and = [...(filter.$and ?? []), ...dynamicAttributeFilters];
+        }
+
+        const sort = sortOptionFor(first(query.sort));
+
+        const { products, total } = await this.productRepository.findFiltered(filter, sort, page, limit);
+
+        return {
+            products,
+            totalPages: Math.ceil(total / limit),
+            currentPage: page,
+            totalProducts: total,
+        };
+    }
+
     // ── Búsquedas públicas ──
 
     async searchList(q: string | undefined) {
@@ -118,6 +194,22 @@ export class ProductService {
             currentPage: page,
             totalProducts: total,
         };
+    }
+}
+
+function first(value: string | string[] | undefined): string | undefined {
+    if (Array.isArray(value)) return value[0];
+    return value;
+}
+
+function sortOptionFor(sort: string | undefined): Record<string, 1 | -1> {
+    switch (sort) {
+        case 'price-asc': return { precio: 1 };
+        case 'price-desc': return { precio: -1 };
+        case 'name-asc': return { nombre: 1 };
+        case 'name-desc': return { nombre: -1 };
+        case 'recientes': return { createdAt: -1 };
+        default: return { stock: -1, createdAt: -1 };
     }
 }
 
