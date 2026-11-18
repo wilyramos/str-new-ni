@@ -43,7 +43,7 @@ export const collectionService = {
         if (filters.type) params.set("type", filters.type);
 
         const res = await fetch(
-            `${API_URL}/collections${params.size ? `?${params}` : ""}`,
+            `${API_URL}/collections/v3${params.size ? `?${params}` : ""}`,
             { headers: await authHeaders(false), cache: "no-store" }
         );
         if (!res.ok) throw new Error("Error al obtener las colecciones");
