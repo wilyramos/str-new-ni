@@ -1,0 +1,98 @@
+// backend/src/modules/product-v3/catalog/catalog.facets.ts
+// Facetas compartidas de catálogo (pipelines de $facet).
+
+export const CATALOG_FACET = {
+    totalCount: [{ $count: 'count' }],
+    brands: [
+        { $group: { _id: "$brand" } },
+        { $match: { _id: { $ne: null } } },
+        { $lookup: { from: "brands", localField: "_id", foreignField: "_id", as: "b" } },
+        { $unwind: "$b" },
+        { $project: { id: { $toString: "$b._id" }, nombre: "$b.nombre", slug: "$b.slug" } },
+        { $sort: { nombre: 1 } }
+    ],
+    lines: [
+        { $match: { line: { $exists: true, $ne: null } } },
+        { $group: { _id: "$line" } },
+        { $addFields: { lObj: { $toObjectId: "$_id" } } },
+        { $lookup: { from: "productlines", localField: "lObj", foreignField: "_id", as: "l" } },
+        { $unwind: "$allAttrs" },
+        { $group: { _id: { k: "$allAttrs.k", v: "$allAttrs.v" }, count: { $sum: 1 } } },
+        {
+            $group: {
+                _id: "$_id.k",
+                values: { $push: { value: "$_id.v", count: "$count" } }
+            }
+        },
+        { $project: { name: "$_id", values: 1, _id: 0 } }
+    ],
+    categories: [
+        { $group: { _id: "$categoria" } },
+        { $match: { _id: { $ne: null } } },
+        { $lookup: { from: "categories", localField: "_id", foreignField: "_id", as: "c" } },
+        { $unwind: "$c" },
+        { $project: { id: { $toString: "$c._id" }, nombre: "$c.nombre", slug: "$c.slug" } },
+        { $sort: { nombre: 1 } }
+    ],
+    atributos: [
+        {
+            $project: {
+                categoria: 1, // Necesario para el lookup de reglas
+                allAttrs: {
+                    $concatArrays: [
+                        { $objectToArray: { $ifNull: ["$atributos", {}] } },
+                        {
+                            $reduce: {
+                                input: { $ifNull: ["$variants", []] },
+                                initialValue: [],
+                                in: { $concatArrays: ["$$value", { $objectToArray: { $ifNull: ["$$this.atributos", {}] } }] }
+                            }
+                        }
+                    ]
+                }
+            }
+        },
+        { $unwind: "$allAttrs" },
+        { $match: { "allAttrs.v": { $nin: [null, ""] } } },
+        // --- MATCH PARA EVALUAR isFilterable ---
+        {
+            $lookup: {
+                from: "categories",
+                localField: "categoria",
+                foreignField: "_id",
+                as: "catInfo"
+            }
+        },
+        { $unwind: { path: "$catInfo", preserveNullAndEmptyArrays: true } },
+        {
+            $addFields: {
+                matchedAttrRule: {
+                    $filter: {
+                        input: { $ifNull: ["$catInfo.attributes", []] },
+                        as: "rule",
+                        cond: { $eq: [{ $toLower: "$$rule.name" }, { $toLower: "$allAttrs.k" }] }
+                    }
+                }
+            }
+        },
+        { $unwind: { path: "$matchedAttrRule", preserveNullAndEmptyArrays: true } },
+        {
+            $match: {
+                "matchedAttrRule.isFilterable": { $ne: false } // Excluye si explícitamente se apagó
+            }
+        },
+        // --- FIN LÓGICA DE FILTRADO ---
+        { $group: { _id: { k: "$allAttrs.k", v: "$allAttrs.v" }, count: { $sum: 1 } } },
+        {
+            $group: {
+                _id: "$_id.k",
+                values: { $push: { value: "$_id.v", count: "$count" } }
+            }
+        },
+        { $project: { name: "$_id", values: 1, _id: 0 } },
+        { $sort: { name: 1 } }
+    ],
+    priceRangeFacet: [
+        { $group: { _id: null, min: { $min: "$precio" }, max: { $max: "$precio" } } }
+    ]
+};

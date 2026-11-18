@@ -1,139 +1,95 @@
-import { Request, Response, RequestHandler } from 'express';
+// backend/src/modules/product-v3/product.controller.ts
+import { Request, Response, NextFunction } from 'express';
 import { ProductService } from './product.service';
+import { ApiResponse } from '../../utils/api-response';
 
-const productService = new ProductService();
-
-/**
- * GET /api/products/v2
- */
-export const getAllProducts: RequestHandler = async (req, res) => {
-    try {
-        const page = Math.max(1, parseInt(req.query.page as string) || 1);
-        const limit = Math.max(1, parseInt(req.query.limit as string) || 10);
-        const search = (req.query.search as string) || "";
-
-        const result = await productService.getAllProducts(page, limit, search);
-        res.status(200).json({ success: true, ...result });
-    } catch (error: any) {
-        console.error("Controller Error (getAllProducts):", error);
-        res.status(500).json({ success: false, message: error.message });
-    }
+const qs = (req: Request, key: string): string | undefined => {
+    const value = req.query[key];
+    return typeof value === 'string' ? value : undefined;
 };
 
-/**
- * GET /api/products/v2/pos
- */
-export const getPosProducts: RequestHandler = async (req, res) => {
-    try {
-        const { q } = req.query;
-        const products = await productService.getProductsForPos(q as string);
-        res.status(200).json(products);
-    } catch (error: any) {
-        res.status(500).json({ success: false, message: error.message });
-    }
-};
+export class ProductController {
+    constructor(private readonly productService: ProductService) { }
 
-/**
- * GET /api/products/v2/barcode/:code
- */
-export const getByBarcode: RequestHandler = async (req, res) => {
-    try {
-        const { code } = req.params;
-        const product = await productService.getProductByBarcode(code);
-        
-        if (!product) {
-            res.status(404).json({ success: false, message: 'Producto no encontrado' });
-            return;
+    searchAdmin = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            console.log('[ProductController.searchAdmin] Query params recibidos:', req.query);
+
+            const term = req.query.q as string;
+            const limit = req.query.limit as string;
+
+            console.log('[ProductController.searchAdmin] Parsing:', { term, limit });
+
+            const results = await this.productService.searchAdmin(term, limit);
+
+            console.log(`[ProductController.searchAdmin] Resultados obtenidos: ${results.length}`);
+
+            res.status(200).json({
+                success: true,
+                data: results
+            });
+        } catch (error) {
+            console.error('[ProductController.searchAdmin] Error capturado:', error);
+            next(error);
         }
-        res.status(200).json(product);
-    } catch (error: any) {
-        res.status(500).json({ success: false, message: error.message });
-    }
-};
+    };
+    getById = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const product = await this.productService.getById(req.params.id);
 
-/**
- * POST/PUT /api/products/v2/:id?
- */
-export const saveProduct: RequestHandler = async (req, res) => {
-    try {
-        const { id } = req.params;
-        const product = await productService.saveProduct(id, req.body);
-        res.status(id ? 200 : 201).json({ success: true, product });
-    } catch (error: any) {
-        res.status(400).json({ success: false, message: error.message });
-    }
-};
-
-/**
- * PATCH /api/products/v2/:id/stock
- */
-export const updateStock: RequestHandler = async (req, res) => {
-    try {
-        const { id } = req.params;
-        const { stock } = req.body;
-        
-        if (typeof stock !== 'number') {
-            res.status(400).json({ success: false, message: 'Stock debe ser un número' });
-            return;
+            res.status(200).json({
+                success: true,
+                data: product
+            });
+        } catch (error) {
+            next(error);
         }
+    };
 
-        await productService.updateStock(id, stock);
-        res.status(200).json({ success: true });
-    } catch (error: any) {
-        res.status(400).json({ success: false, message: error.message });
+    // Lecturas de catálogo: respuesta plana (sin envelope), igual que el legacy que reemplazan.
+    getNew = this.plain((req) => this.productService.getNewProducts(qs(req, 'page'), qs(req, 'limit')));
+    getDestacados = this.plain((req) => this.productService.getDestacados(qs(req, 'page'), qs(req, 'limit')));
+    getFrontPage = this.plain((req) => this.productService.getFrontPage(qs(req, 'page'), qs(req, 'limit')));
+    getByBrandSlug = this.plain((req) =>
+        this.productService.getByBrandSlug(req.params.brandSlug, qs(req, 'page'), qs(req, 'limit'))
+    );
+    getBySlug = this.plain((req) => this.productService.getBySlug(req.params.slug));
+    getAllSlugs = this.plain(() => this.productService.getAllSlugs());
+    getRelated = this.plain((req) => this.productService.getRelated(req.params.slug));
+    // Personal (POS, escáner, lote, búsqueda): respuesta con envelope v3
+    getPos = this.enveloped((req) => this.productService.getPosProducts(qs(req, 'q')));
+    getByBarcode = this.enveloped((req) => this.productService.getByBarcode(req.params.code));
+    getBatch = this.enveloped((req) => this.productService.getManyByIds(req.body?.ids));
+    searchStaff = this.enveloped((req) => this.productService.searchForStaff(qs(req, 'q')));
+    adminGetById = this.plain((req) => this.productService.getAdminById(req.params.id));
+    remove = this.plain((req) => this.productService.remove(req.params.id));
+    setStatus = this.plain((req) => this.productService.setStatus(req.params.id, String(req.body.isActive) === 'true'));
+    searchList = this.plain((req) => this.productService.searchList(qs(req, 'q')));
+    searchProducts = this.plain((req) =>
+        this.productService.searchProducts(qs(req, 'query'), qs(req, 'page'), qs(req, 'limit'))
+    );
+    searchIndex = this.plain((req) => this.productService.searchIndex(qs(req, 'query')));
+    getByFilter = this.plain((req) =>
+        this.productService.getByFilter(req.query as Record<string, string | string[] | undefined>)
+    );
+
+    private enveloped(handler: (req: Request) => Promise<unknown>) {
+        return async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+            try {
+                ApiResponse.success(res, 200, 'OK', await handler(req));
+            } catch (error) {
+                next(error);
+            }
+        };
     }
-};
 
-/**
- * PATCH /api/products/v2/:id/status
- */
-export const toggleStatus: RequestHandler = async (req, res) => {
-    try {
-        const { id } = req.params;
-        const { isActive } = req.body;
-        await productService.toggleStatus(id, isActive);
-        res.status(200).json({ success: true });
-    } catch (error: any) {
-        res.status(400).json({ success: false });
-    }
-};
-
-/**
- * DELETE /api/products/v2/:id
- */
-export const deleteProduct: RequestHandler = async (req, res) => {
-    try {
-        await productService.deleteProduct(req.params.id);
-        res.status(200).json({ success: true });
-    } catch (error: any) {
-        res.status(400).json({ success: false, message: error.message });
-    }
-};
-
-export const getBatchByIds: RequestHandler = async (req, res) => {
-    try {
-        const { ids } = req.body;
-        if (!Array.isArray(ids) || ids.some((id: any) => typeof id !== 'string')) {
-            res.status(400).json({ success: false, message: 'IDs deben ser un array de strings' });
-            return;
-        }
-
-        const products = await productService.getProductsByIds(ids);
-        res.status(200).json({ success: true, products });
-    } catch (error: any) {
-        res.status(400).json({ success: false, message: error.message });
-    }
-};
-
-export const searchProducts: RequestHandler = async (req, res) => {
-    try {
-        const { q } = req.query;
-        const products = await productService.searchProducts(q as string);
-        console.log("Controller Search Query:", q, "Results:", products);
-        res.status(200).json({ success: true, products });
-    } catch (error: any) {
-        res.status(400).json({ success: false, message: error.message });
+    private plain(handler: (req: Request) => Promise<unknown>) {
+        return async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+            try {
+                res.status(200).json(await handler(req));
+            } catch (error) {
+                next(error);
+            }
+        };
     }
 }
-   
-            
