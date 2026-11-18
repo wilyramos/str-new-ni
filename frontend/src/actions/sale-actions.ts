@@ -14,7 +14,7 @@ import {
     createSaleSchema,
     CreateSalePayload,
     Sale
-} from "@/src/schemas/sale.schema";
+} from "@/schemas/sale.schema";
 
 /**
  * Estado para los formularios de acciones (Type-Safe)
