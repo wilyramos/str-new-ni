@@ -1,8 +1,8 @@
 // File: backend/src/modules/purchase/purchase.service.test.ts
 import { beforeEach, describe, expect, it } from 'vitest';
 import { Types } from 'mongoose';
-import { AppError } from '../../utils/AppError';
-import { IPurchase } from './purchase.model';
+import { AppError } from '../../utils/app-error';
+import { IPurchase } from '../../models/purchase.model';
 import { PurchaseService } from './purchase.service';
 import {
     CreatePurchaseResult,

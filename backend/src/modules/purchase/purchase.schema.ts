@@ -1,6 +1,6 @@
 // File: backend/src/modules/purchase/purchase.schema.ts
 import { z } from 'zod';
-import { idParam, objectId } from '../../utils/zod.helpers';
+import { idParam, objectId } from '../../utils/zod-helpers';
 
 const PurchaseItemSchema = z.object({
     productId: objectId('ID de producto inválido'),

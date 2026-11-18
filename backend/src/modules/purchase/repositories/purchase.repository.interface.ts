@@ -1,5 +1,5 @@
 // File: backend/src/modules/purchase/repositories/purchase.repository.interface.ts
-import { IPurchase, PurchaseWithProducts } from '../purchase.model';
+import { IPurchase, PurchaseWithProducts } from '../../../models/purchase.model';
 
 export interface NewPurchaseItem {
     productId: string;

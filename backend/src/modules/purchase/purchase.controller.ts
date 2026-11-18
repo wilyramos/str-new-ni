@@ -1,7 +1,7 @@
 // File: backend/src/modules/purchase/purchase.controller.ts
 import { Request, Response } from 'express';
-import { ApiResponse } from '../../utils/ApiResponse';
-import { catchAsync } from '../../utils/catchAsync';
+import { ApiResponse } from '../../utils/api-response';
+import { catchAsync } from '../../utils/catch-async';
 import { GetPurchasesQuery } from './purchase.schema';
 import { PurchaseService } from './purchase.service';
 

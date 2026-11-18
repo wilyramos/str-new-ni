@@ -1,7 +1,7 @@
 // File: backend/src/modules/purchase/purchase.service.ts
 // Compras a proveedores: registran el ingreso de mercadería y actualizan stock y costo.
 
-import { AppError } from '../../utils/AppError';
+import { AppError } from '../../utils/app-error';
 import { CreatePurchaseDto, GetPurchasesQuery } from './purchase.schema';
 import { IPurchaseRepository, PurchaseFilters } from './repositories/purchase.repository.interface';
 

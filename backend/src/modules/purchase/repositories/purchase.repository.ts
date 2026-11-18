@@ -1,8 +1,8 @@
 // File: backend/src/modules/purchase/repositories/purchase.repository.ts
 import mongoose from 'mongoose';
-import Product from '../../../models/Product';
+import Product from '../../../models/product.model';
 import { escapeRegex } from '../../../utils/regex';
-import { IPurchase, Purchase, PurchaseWithProducts } from '../purchase.model';
+import { IPurchase, Purchase, PurchaseWithProducts } from '../../../models/purchase.model';
 import {
     CreatePurchaseResult,
     IPurchaseRepository,
