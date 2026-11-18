@@ -1,5 +1,5 @@
 // File: backend/src/modules/advertisement/repositories/advertisement.repository.ts
-import { Advertisement, IAdvertisement } from '../advertisement.model';
+import { Advertisement, IAdvertisement } from '../../../models/advertisement.model';
 import { AdData, IAdvertisementRepository } from './advertisement.repository.interface';
 
 export class AdvertisementRepository implements IAdvertisementRepository {

@@ -1,8 +1,8 @@
 // File: backend/src/modules/advertisement/advertisement.service.test.ts
 import { beforeEach, describe, expect, it } from 'vitest';
 import { Types } from 'mongoose';
-import { AppError } from '../../utils/AppError';
-import { IAdvertisement } from './advertisement.model';
+import { AppError } from '../../utils/app-error';
+import { IAdvertisement } from '../../models/advertisement.model';
 import { CreateAdSchema, UpdateAdSchema } from './advertisement.schema';
 import { AdvertisementService } from './advertisement.service';
 import { AdData, IAdvertisementRepository } from './repositories/advertisement.repository.interface';

@@ -1,5 +1,5 @@
 // File: backend/src/modules/advertisement/repositories/advertisement.repository.interface.ts
-import { AdLayoutType, IAdvertisement } from '../advertisement.model';
+import { AdLayoutType, IAdvertisement } from '../../../models/advertisement.model';
 
 export interface AdData {
     title: string;

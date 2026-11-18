@@ -1,7 +1,7 @@
 // File: backend/src/modules/advertisement/advertisement.schema.ts
 import { z } from 'zod';
-import { idParam } from '../../utils/zod.helpers';
-import { AD_LAYOUTS } from './advertisement.model';
+import { idParam } from '../../utils/zod-helpers';
+import { AD_LAYOUTS } from '../../models/advertisement.model';
 
 // Fecha opcional: cadena vacía o null significan "sin límite".
 // z.null() va primero porque z.coerce.date() convertiría null en 1970-01-01.

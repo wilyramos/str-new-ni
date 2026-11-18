@@ -1,7 +1,7 @@
 // File: backend/src/modules/advertisement/advertisement.controller.ts
 import { Request, Response } from 'express';
-import { ApiResponse } from '../../utils/ApiResponse';
-import { catchAsync } from '../../utils/catchAsync';
+import { ApiResponse } from '../../utils/api-response';
+import { catchAsync } from '../../utils/catch-async';
 import { GetAdsQuery } from './advertisement.schema';
 import { AdvertisementService } from './advertisement.service';
 

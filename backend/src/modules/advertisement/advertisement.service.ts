@@ -1,8 +1,8 @@
 // File: backend/src/modules/advertisement/advertisement.service.ts
 // Avisos de la tienda (barra superior y popup) con programación por fechas.
 
-import { AppError } from '../../utils/AppError';
-import { AdLayoutType } from './advertisement.model';
+import { AppError } from '../../utils/app-error';
+import { AdLayoutType } from '../../models/advertisement.model';
 import { CreateAdDto, GetAdsQuery, UpdateAdDto } from './advertisement.schema';
 import { IAdvertisementRepository } from './repositories/advertisement.repository.interface';
 
