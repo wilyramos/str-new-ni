@@ -1,8 +1,8 @@
 // File: backend/src/modules/webhook/deductStock.ts
 
 import mongoose from 'mongoose';
-import Product from '../../models/Product';
-import { IOrderItem } from '../../models/Order';
+import Product from '../../models/product.model';
+import { IOrderItem } from '../../models/order.model';
 
 export interface DeductStockResult {
     success: boolean;

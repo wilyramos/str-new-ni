@@ -2,11 +2,11 @@
 
 import { Request, Response } from 'express';
 import mongoose from 'mongoose';
-import Order, { PaymentStatus, OrderStatus } from '../../models/Order';
-import { OrderEmail } from '../../emails/OrderEmailResend';
+import Order, { PaymentStatus, OrderStatus } from '../../models/order.model';
+import { OrderEmail } from '../../emails/order-email';
 import { deductStock } from './deductStock';
-import { validateCulqiCharge, validateCulqiOrder } from './culqi.verify';
-import { orderService } from '../order/order.service';
+import { validateCulqiCharge, validateCulqiOrder } from '../../providers/payment/culqi-verify';
+import { orderAdminService } from '../order/order-admin.service';
 
 interface CulqiWebhookEvent {
     type: string;
@@ -113,7 +113,7 @@ async function handleRefundEvent(charge: CulqiChargeObject, res: Response): Prom
 
     const order = await Order.findOne({ orderNumber: verified.orderNumber });
     if (order) {
-        await orderService.refundOrder(String(order._id), 'webhook_culqi', 'Reembolso procesado desde panel Culqi');
+        await orderAdminService.refundOrder(String(order._id), 'webhook_culqi', 'Reembolso procesado desde panel Culqi');
         console.log(`✅ [Culqi Webhook: Reembolso] Orden ${verified.orderNumber} revertida en Base de Datos.`);
     }
 
