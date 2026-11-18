@@ -1,9 +1,9 @@
 // File: backend/src/modules/discount/strategies/discount.strategy.ts
 
-import { IDiscount, DiscountTarget, DiscountType } from '../discount.model';
+import { IDiscount, DiscountTarget, DiscountType } from '../../../models/discount.model';
 import { ICartItemValidation } from '../discount.service';
-import Product from '../../../models/Product';
-import { AppError } from '../../../utils/AppError';
+import Product from '../../../models/product.model';
+import { AppError } from '../../../utils/app-error';
 
 export interface IDiscountStrategy {
     calculate(

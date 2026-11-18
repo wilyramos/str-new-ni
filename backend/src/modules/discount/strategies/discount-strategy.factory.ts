@@ -1,6 +1,6 @@
 // File: backend/src/modules/discount/strategies/discount-strategy.factory.ts
 
-import { DiscountTarget, DiscountType } from '../discount.model';
+import { DiscountTarget, DiscountType } from '../../../models/discount.model';
 import {
     IDiscountStrategy,
     AllProductsStrategy,
@@ -8,7 +8,7 @@ import {
     SpecificMetadataStrategy,
     BuyXGetYStrategy,
 } from './discount.strategy';
-import { AppError } from '../../../utils/AppError';
+import { AppError } from '../../../utils/app-error';
 
 export const getDiscountStrategy = (discountType: DiscountType, target: DiscountTarget): IDiscountStrategy => {
     if (discountType === DiscountType.BUY_X_GET_Y) {

@@ -2,8 +2,8 @@
 
 import { Request, Response } from 'express';
 import { discountService } from './discount.service';
-import { ApiResponse } from '../../utils/ApiResponse';
-import { catchAsync } from '../../utils/catchAsync';
+import { ApiResponse } from '../../utils/api-response';
+import { catchAsync } from '../../utils/catch-async';
 
 export const discountController = {
     // ── EVALUACIÓN AUTOMÁTICA EN CARRITO ──────────────────

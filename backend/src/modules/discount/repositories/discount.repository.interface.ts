@@ -1,7 +1,7 @@
 // backend/src/modules/discount/repositories/discount.repository.interface.ts
 
 import { ClientSession, FilterQuery } from 'mongoose';
-import { IDiscount } from '../discount.model';
+import { IDiscount } from '../../../models/discount.model';
 
 export interface IDiscountRepository {
     findByCode(code: string, session?: ClientSession): Promise<IDiscount | null>;

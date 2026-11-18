@@ -1,11 +1,11 @@
 import { ClientSession, FilterQuery } from 'mongoose';
-import { DiscountType, DiscountAppliesVia, DiscountTarget, IDiscount } from './discount.model';
-import Order from '../../models/Order';
-import { AppError } from '../../utils/AppError';
+import { DiscountType, DiscountAppliesVia, DiscountTarget, IDiscount } from '../../models/discount.model';
+import Order from '../../models/order.model';
+import { AppError } from '../../utils/app-error';
 import { getDiscountStrategy } from './strategies/discount-strategy.factory';
 import { IDiscountRepository } from './repositories/discount.repository.interface';
 import { DiscountRepository } from './repositories/discount.repository';
-import { productService, ProductService } from '../product/product.service';
+import { productServiceV3 as productService, ProductService } from '../product/product.service';
 
 export interface ICartItemValidation {
     productId: string;
@@ -298,12 +298,12 @@ export class DiscountService {
 
         if (discount.target === 'SPECIFIC_PRODUCTS' && discount.applicableProducts?.length > 0) {
             const productIds = discount.applicableProducts.map((pId: any) => pId.toString());
-            discount.applicableProductsDetails = await this.productService.getLightProductsByIds(productIds);
+            discount.applicableProductsDetails = await this.productService.getLightByIds(productIds);
         }
 
         if (discount.type === 'BUY_X_GET_Y' && discount.bxgyConfig?.getProducts?.length > 0) {
             const giftIds = discount.bxgyConfig.getProducts.map((pId: any) => pId.toString());
-            discount.giftProductsDetails = await this.productService.getLightProductsByIds(giftIds);
+            discount.giftProductsDetails = await this.productService.getLightByIds(giftIds);
         }
 
         return discount;
@@ -363,7 +363,7 @@ export class DiscountService {
     }
 
     async getAutomaticDiscountsForProduct(productId: string) {
-        const product = await this.productService.getProductMetadataForDiscount(productId);
+        const product = await this.productService.getDiscountMetadata(productId);
         if (!product) return [];
 
         const autoDiscounts = await this.discountRepository.findActiveAutomaticDiscounts();
@@ -392,7 +392,7 @@ export class DiscountService {
             matchingDiscounts.map(async (disc) => {
                 const discObj = disc.toObject ? disc.toObject() : disc;
                 if (discObj.bxgyConfig?.getProducts && discObj.bxgyConfig.getProducts.length > 0) {
-                    const giftProducts = await this.productService.getLightProductsByIds(
+                    const giftProducts = await this.productService.getLightByIds(
                         discObj.bxgyConfig.getProducts.map((p: any) => p.toString())
                     );
                     return {

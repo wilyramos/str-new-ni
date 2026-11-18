@@ -1,7 +1,7 @@
 // backend/src/modules/discount/repositories/discount.repository.ts
 
 import { ClientSession, FilterQuery, Types } from 'mongoose';
-import Discount, { IDiscount } from '../discount.model';
+import Discount, { IDiscount } from '../../../models/discount.model';
 import { IDiscountRepository } from './discount.repository.interface';
 
 export class DiscountRepository implements IDiscountRepository {
