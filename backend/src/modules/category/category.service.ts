@@ -107,35 +107,13 @@ export class CategoryService {
         };
     }
 
-    async deleteCategory(id: string) {
-        const children = await this.categoryRepository.findByParentId(id);
+    /** Bloquea el borrado si hay subcategorías activas o productos asociados. Compartido por delete y bulkDelete. */
+    private async assertNoDependencies(ids: string[]) {
+        const children = await this.categoryRepository.findActiveChildrenForCategories(ids);
         if (children.length > 0) {
-            const childrenNames = children.map((c) => `"${c.nombre}"`).join(', ');
+            const names = children.map((c) => `"${c.nombre}"`).join(", ");
             throw new AppError(
-                `No se puede eliminar la categoría porque tiene ${children.length} subcategoría(s) activa(s) (${childrenNames}). Reasigne o elimine primero las subcategorías.`,
-                400
-            );
-        }
-
-        const productsCount = await this.categoryRepository.countProductsByCategoryIds([id]);
-        if (productsCount > 0) {
-            throw new AppError(
-                `No se puede eliminar la categoría porque contiene ${productsCount} producto(s) asociado(s). Reasigne los productos a otra categoría antes de continuar.`,
-                400
-            );
-        }
-
-        const deleted = await this.categoryRepository.softDelete(id);
-        if (!deleted) throw new AppError('Categoría no encontrada.', 404);
-        return deleted;
-    }
-
-    async bulkDelete(ids: string[]) {
-        const dependentChildren = await this.categoryRepository.findActiveChildrenForCategories(ids);
-        if (dependentChildren.length > 0) {
-            const names = dependentChildren.map((c) => c.nombre).join(', ');
-            throw new AppError(
-                `No se pueden eliminar las categorías seleccionadas porque tienen subcategorías activas vinculadas (${names}).`,
+                `No se puede eliminar porque tiene subcategoría(s) activa(s): ${names}. Reasigne o elimine primero las subcategorías.`,
                 400
             );
         }
@@ -143,11 +121,21 @@ export class CategoryService {
         const productsCount = await this.categoryRepository.countProductsByCategoryIds(ids);
         if (productsCount > 0) {
             throw new AppError(
-                `No se pueden eliminar las categorías seleccionadas porque existen ${productsCount} producto(s) asignado(s) a ellas.`,
+                `No se puede eliminar porque tiene ${productsCount} producto(s) asociado(s). Reasigne los productos a otra categoría antes de continuar.`,
                 400
             );
         }
+    }
 
+    async deleteCategory(id: string) {
+        await this.assertNoDependencies([id]);
+        const deleted = await this.categoryRepository.softDelete(id);
+        if (!deleted) throw new AppError('Categoría no encontrada.', 404);
+        return deleted;
+    }
+
+    async bulkDelete(ids: string[]) {
+        await this.assertNoDependencies(ids);
         const count = await this.categoryRepository.bulkSoftDelete(ids);
         return { deletedCount: count };
     }
