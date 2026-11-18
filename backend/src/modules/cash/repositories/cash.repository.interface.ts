@@ -1,5 +1,5 @@
 // File: backend/src/modules/cash/repositories/cash.repository.interface.ts
-import { CashMovementType, CashShiftWithOperator, ICashMovement, ICashShift } from '../cash.model';
+import { CashMovementType, CashShiftWithOperator, ICashMovement, ICashShift } from '../../../models/cash.model';
 
 export interface ShiftSaleTotal {
     totalPrice: number;

@@ -1,6 +1,6 @@
 // File: backend/src/modules/cash/repositories/cash.repository.ts
 import mongoose from 'mongoose';
-import { Sale, SaleStatus } from '../../sale/sale.model';
+import { Sale, SaleStatus } from '../../../models/sale.model';
 import {
     CashMovement,
     CashMovementType,
@@ -9,7 +9,7 @@ import {
     CashShiftWithOperator,
     ICashMovement,
     ICashShift,
-} from '../cash.model';
+} from '../../../models/cash.model';
 import { CloseShiftData, ICashRepository, ShiftSaleTotal } from './cash.repository.interface';
 
 export class CashRepository implements ICashRepository {

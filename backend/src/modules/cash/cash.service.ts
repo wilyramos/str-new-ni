@@ -1,7 +1,7 @@
 // File: backend/src/modules/cash/cash.service.ts
 // Reglas de negocio de los turnos de caja: apertura, movimientos, arqueo y cierre.
 
-import { AppError } from '../../utils/AppError';
+import { AppError } from '../../utils/app-error';
 import { ICashRepository } from './repositories/cash.repository.interface';
 import { AddMovementDto, CloseShiftDto } from './cash.schema';
 

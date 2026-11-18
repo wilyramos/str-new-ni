@@ -1,6 +1,6 @@
 // File: backend/src/modules/cash/cash.schema.ts
 import { z } from 'zod';
-import { idParam, objectId } from '../../utils/zod.helpers';
+import { idParam, objectId } from '../../utils/zod-helpers';
 
 export const OpenShiftSchema = z.object({
     body: z.object({

@@ -1,7 +1,7 @@
 // File: backend/src/modules/cash/cash.controller.ts
 import { Request, Response } from 'express';
-import { ApiResponse } from '../../utils/ApiResponse';
-import { catchAsync } from '../../utils/catchAsync';
+import { ApiResponse } from '../../utils/api-response';
+import { catchAsync } from '../../utils/catch-async';
 import { CashService } from './cash.service';
 
 export class CashController {
