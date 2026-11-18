@@ -25,8 +25,10 @@ import Image from "next/image";
 import { FormMediaField } from "@/components/form/FormMediaField";
 
 interface CategoryAttr {
-    name: string;
-    values: string[];
+    name: string;            // clave estable del atributo
+    label?: string;          // texto para mostrar
+    values: string[];        // claves de valor
+    valueLabels?: Record<string, string>;
     isVariant?: boolean;
 }
 
@@ -264,7 +266,7 @@ export default function ProductVariantsForm({
                                     {variantAttributes.map((attr) => (
                                         <div key={attr.name} className="space-y-1">
                                             <Label className={`text-[10px] font-bold uppercase tracking-wider ${!variant.atributos[attr.name] ? 'text-status-error' : 'text-text-tertiary'}`}>
-                                                {attr.name}
+                                                {attr.label ?? attr.name}
                                             </Label>
                                             <Select
                                                 value={variant.atributos[attr.name] || ""}
@@ -276,7 +278,7 @@ export default function ProductVariantsForm({
                                                 <SelectContent className="bg-surface-primary border border-border-primary rounded-sm text-text-primary">
                                                     <SelectItem value="__none__" className="text-xs italic text-text-tertiary/60">— Ninguno —</SelectItem>
                                                     {attr.values.map((val) => (
-                                                        <SelectItem key={val} value={val} className="text-xs">{val}</SelectItem>
+                                                        <SelectItem key={val} value={val} className="text-xs">{attr.valueLabels?.[val] ?? val}</SelectItem>
                                                     ))}
                                                 </SelectContent>
                                             </Select>

@@ -43,10 +43,10 @@ export default function ProductDetails({ producto, automaticDiscounts = [] }: Pr
 
   const categoryAttributesMap = useMemo(() => {
     const map = new Map<string, string>();
-    if (producto.categoria && typeof producto.categoria === 'object' && producto.categoria.attributes) {
-      (producto.categoria.attributes as Array<{ name: string; icon?: string | null }>).forEach((attr) => {
+    if (producto.categoria && typeof producto.categoria === 'object' && producto.categoria.attributeIds) {
+      producto.categoria.attributeIds.forEach((attr) => {
         if (attr.icon && attr.icon.trim() !== '') {
-          map.set(attr.name.toLowerCase().trim(), attr.icon.trim());
+          map.set(attr.key.toLowerCase().trim(), attr.icon.trim());
         }
       });
     }

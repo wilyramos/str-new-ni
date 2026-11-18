@@ -98,7 +98,14 @@ export default function ProductForm({
         () => categorias.find((c) => c._id === selectedCategoryId),
         [selectedCategoryId, categorias]
     );
-    const dynamicCategoryAttributes = currentCategory?.attributes || [];
+    const dynamicCategoryAttributes = (currentCategory?.attributeIds || []).map((attr) => ({
+        name: attr.key,
+        label: attr.label,
+        values: attr.values.map((v) => v.key),
+        valueLabels: Object.fromEntries(attr.values.map((v) => [v.key, v.label])),
+        icon: attr.icon || null,
+        isVariant: attr.isVariant,
+    }));
 
     // Find applicable pricing rule based on cost
     const applicablePricingRule = useMemo(() => {

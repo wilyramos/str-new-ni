@@ -27,9 +27,13 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { LabelWithTooltip } from "@/components/shared/LabelWithTooltip";
 
+// name = clave estable del atributo (lo que guarda el producto); values = claves de valor.
+// label/valueLabels solo sirven para mostrar.
 interface LocalAttributeDefinition {
     name: string;
+    label: string;
     values: string[];
+    valueLabels: Record<string, string>;
     icon?: string | null;
 }
 
@@ -68,9 +72,11 @@ export default function ClientCategoryAttributes({
             return;
         }
         
-        const validDefinitions: LocalAttributeDefinition[] = (selected.attributes || []).map(attr => ({
-            name: attr.name,
-            values: attr.values,
+        const validDefinitions: LocalAttributeDefinition[] = (selected.attributeIds || []).map(attr => ({
+            name: attr.key,
+            label: attr.label,
+            values: attr.values.map(v => v.key),
+            valueLabels: Object.fromEntries(attr.values.map(v => [v.key, v.label])),
             icon: attr.icon || null
         }));
         
@@ -112,6 +118,9 @@ export default function ClientCategoryAttributes({
     );
 
     const validAtributosJSON = JSON.stringify(Object.fromEntries(activeEntries));
+
+    const definitionOf = (attrKey: string) => categoryDefinitions.find((d) => d.name === attrKey);
+    const valueLabelOf = (attrKey: string, valueKey: string) => definitionOf(attrKey)?.valueLabels[valueKey] ?? valueKey;
 
     return (
         <div className="space-y-4 p-0 bg-surface-primary text-text-primary">
@@ -190,7 +199,7 @@ export default function ClientCategoryAttributes({
                                                             />
                                                         )}
                                                         <label className="text-[10px] font-bold uppercase tracking-wider text-text-tertiary block">
-                                                            {attr.name}
+                                                            {attr.label}
                                                         </label>
                                                     </div>
                                                     
@@ -206,7 +215,7 @@ export default function ClientCategoryAttributes({
                                                                 Sin especificar
                                                             </SelectItem>
                                                             {attr.values.map((val) => (
-                                                                <SelectItem key={val} value={val} className="text-xs">{val}</SelectItem>
+                                                                <SelectItem key={val} value={val} className="text-xs">{attr.valueLabels[val] ?? val}</SelectItem>
                                                             ))}
                                                         </SelectContent>
                                                     </Select>
@@ -253,8 +262,8 @@ export default function ClientCategoryAttributes({
                                     className="flex items-center gap-1.5 px-3 py-1.5 rounded-sm bg-surface-secondary border border-border-primary/40 text-text-primary text-xs font-medium animate-in fade-in duration-200"
                                 >
                                     <Tag className="w-3 h-3 text-text-tertiary/60" />
-                                    <span className="text-text-tertiary font-semibold">{key}:</span>
-                                    <span className="font-bold text-action-cta">{value}</span>
+                                    <span className="text-text-tertiary font-semibold">{definitionOf(key)?.label ?? key}:</span>
+                                    <span className="font-bold text-action-cta">{valueLabelOf(key, value)}</span>
                                     {currentAtributosDetalle[key]?.isFeatured && (
                                         <Badge className="ml-1 text-[9px] px-1.5 py-0 bg-action-cta/10 text-action-cta border-none uppercase tracking-wide font-black">
                                             Destacado
