@@ -1,8 +1,8 @@
 // File: backend/src/modules/section/section.service.test.ts
 import { beforeEach, describe, expect, it } from 'vitest';
 import { Types } from 'mongoose';
-import { AppError } from '../../utils/AppError';
-import { ISection } from './section.model';
+import { AppError } from '../../utils/app-error';
+import { ISection } from '../../models/section.model';
 import { CreateSectionSchema, UpdateSectionSchema } from './section.schema';
 import { SectionService } from './section.service';
 import { ISectionRepository, NewSection, SectionChanges, SectionWithProducts } from './repositories/section.repository.interface';

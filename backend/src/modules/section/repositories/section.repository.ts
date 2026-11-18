@@ -1,5 +1,5 @@
 // File: backend/src/modules/section/repositories/section.repository.ts
-import { ISection, Section } from '../section.model';
+import { ISection, Section } from '../../../models/section.model';
 import { ISectionRepository, NewSection, SectionChanges, SectionWithProducts } from './section.repository.interface';
 
 const PRODUCT_POPULATE = { path: 'blocks.productId', select: 'nombre precio imagenes slug stock' };

@@ -1,7 +1,7 @@
 // File: backend/src/modules/section/section.controller.ts
 import { Request, Response } from 'express';
-import { ApiResponse } from '../../utils/ApiResponse';
-import { catchAsync } from '../../utils/catchAsync';
+import { ApiResponse } from '../../utils/api-response';
+import { catchAsync } from '../../utils/catch-async';
 import { GetSectionsQuery } from './section.schema';
 import { SectionService } from './section.service';
 

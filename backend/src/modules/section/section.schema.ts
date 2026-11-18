@@ -1,7 +1,7 @@
 // File: backend/src/modules/section/section.schema.ts
 import { z } from 'zod';
-import { idParam, objectId } from '../../utils/zod.helpers';
-import { MAX_SECTION_BLOCKS, SECTION_TYPES, VIDEO_ASPECT_RATIOS } from './section.model';
+import { idParam, objectId } from '../../utils/zod-helpers';
+import { MAX_SECTION_BLOCKS, SECTION_TYPES, VIDEO_ASPECT_RATIOS } from '../../models/section.model';
 
 const emptyToUndefined = (value: unknown) => (value === '' || value === null ? undefined : value);
 const text = (max: number) => z.preprocess(emptyToUndefined, z.string().trim().max(max).optional());

@@ -5,8 +5,8 @@
 //   - featured_collections: bloques con imagen o video.
 
 import slugify from 'slugify';
-import { AppError } from '../../utils/AppError';
-import { SectionType } from './section.model';
+import { AppError } from '../../utils/app-error';
+import { SectionType } from '../../models/section.model';
 import {
     CreateSectionDto,
     GetSectionsQuery,

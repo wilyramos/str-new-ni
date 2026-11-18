@@ -1,6 +1,6 @@
 // File: backend/src/modules/section/repositories/section.repository.interface.ts
 import { Types } from 'mongoose';
-import { ISection, ISectionBlock, ISectionSettings, SectionType } from '../section.model';
+import { ISection, ISectionBlock, ISectionSettings, SectionType } from '../../../models/section.model';
 
 export interface SectionProductSummary {
     _id: Types.ObjectId;
