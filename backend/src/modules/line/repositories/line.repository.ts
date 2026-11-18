@@ -1,5 +1,5 @@
 // File: backend/src/modules/line/repositories/line.repository.ts
-import Category from '../../category/category.model';
+import { categoryExists } from '../../category/category.queries';
 import Product from '../../../models/product.model';
 import Brand from '../../../models/brand.model';
 import ProductLine, { IProductLine, ProductLineWithRefs } from '../../../models/line.model';
@@ -59,7 +59,7 @@ export class LineRepository implements ILineRepository {
     }
 
     async categoryExists(categoryId: string): Promise<boolean> {
-        return !!(await Category.exists({ _id: categoryId, deletedAt: null }));
+        return categoryExists(categoryId);
     }
 
     async isInUse(id: string): Promise<boolean> {

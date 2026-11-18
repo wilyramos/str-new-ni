@@ -1,15 +1,37 @@
 // File: backend/src/modules/category/category-family.ts
 import Category from "./category.model";
 
-export const getCategoryFamilyIds = async (rootCategoryId: string) => {
-    // 1. Buscamos todas las categorías cuyo 'parent' sea el ID que recibimos
-    const subcategories = await Category.find({ parent: rootCategoryId })
-        .select('_id')
-        .lean();
+/**
+ * Dado un mapa id → padre, devuelve la categoría raíz y todos sus descendientes
+ * (hijos, nietos, etc.). Tolera ciclos existentes en los datos: cada nodo se visita una sola vez.
+ */
+export const collectFamilyIds = (rootId: string, parentOf: Map<string, string | null>): string[] => {
+    const childrenOf = new Map<string, string[]>();
+    for (const [id, parent] of parentOf) {
+        if (!parent) continue;
+        const siblings = childrenOf.get(parent) ?? [];
+        siblings.push(id);
+        childrenOf.set(parent, siblings);
+    }
 
-    // 2. Extraemos los IDs de los hijos
-    const subcategoryIds = subcategories.map(cat => cat._id);
+    const family: string[] = [rootId];
+    const seen = new Set<string>([rootId]);
+    const queue = [rootId];
+    while (queue.length > 0) {
+        const current = queue.shift()!;
+        for (const child of childrenOf.get(current) ?? []) {
+            if (seen.has(child)) continue;
+            seen.add(child);
+            family.push(child);
+            queue.push(child);
+        }
+    }
+    return family;
+};
 
-    // 3. Retornamos el ID Padre + IDs Hijos
-    return [rootCategoryId, ...subcategoryIds];
+/** Raíz + todos sus descendientes activos. Una sola consulta. */
+export const getCategoryFamilyIds = async (rootCategoryId: string): Promise<string[]> => {
+    const docs = await Category.find({ deletedAt: null }).select('_id parent').lean();
+    const parentOf = new Map(docs.map((d) => [d._id.toString(), d.parent ? d.parent.toString() : null]));
+    return collectFamilyIds(rootCategoryId, parentOf);
 };

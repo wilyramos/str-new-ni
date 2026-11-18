@@ -1,7 +1,7 @@
 import { FilterQuery, Types } from 'mongoose';
 import ProductModel, { IProduct } from '../../../models/product.model';
 import BrandModel from '../../../models/brand.model';
-import CategoryModel from '../../category/category.model';
+import { categoryExists, findCategoriesBySlugs, findCategoryIdBySlug } from '../../category/category.queries';
 import LineModel from '../../../models/line.model';
 import CollectionModel from '../../../models/collection.model';
 import { CatalogContext, CollectionDoc, ContextDoc, IProductRepository, PaginatedProducts, RelatedBase } from './product.repository.interface';
@@ -117,7 +117,7 @@ export class ProductRepository implements IProductRepository {
 
     async categoryIsActive(id: string | undefined): Promise<boolean> {
         if (!id || !Types.ObjectId.isValid(id)) return false;
-        return !!(await CategoryModel.exists({ _id: id, deletedAt: null }));
+        return categoryExists(id);
     }
 
     async findSystemCollectionIds(): Promise<string[]> {
@@ -294,7 +294,7 @@ export class ProductRepository implements IProductRepository {
         if (slugs.length === 0) return { category: null, brand: null, line: null };
 
         const [cats, brands, lines] = (await Promise.all([
-            CategoryModel.find({ slug: { $in: slugs } }).select('_id slug nombre').lean(),
+            findCategoriesBySlugs(slugs),
             BrandModel.find({ slug: { $in: slugs } }).select('_id slug nombre').lean(),
             LineModel.find({ slug: { $in: slugs } }).select('_id slug nombre').lean(),
         ])) as unknown as [ContextDoc[], ContextDoc[], ContextDoc[]];
@@ -316,7 +316,7 @@ export class ProductRepository implements IProductRepository {
     }
 
     async findCategoryIdBySlug(slug: string): Promise<string | null> {
-        const category = await CategoryModel.findOne({ slug }).select('_id').lean();
+        const category = await findCategoryIdBySlug(slug);
         return category ? String(category._id) : null;
     }
 
