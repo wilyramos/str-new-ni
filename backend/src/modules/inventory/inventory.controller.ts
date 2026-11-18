@@ -1,8 +1,8 @@
 // File: backend/src/modules/inventory/inventory.controller.ts
 
 import { Request, Response } from 'express';
-import { ApiResponse } from '../../utils/ApiResponse';
-import { catchAsync } from '../../utils/catchAsync';
+import { ApiResponse } from '../../utils/api-response';
+import { catchAsync } from '../../utils/catch-async';
 import { GetInventoryLogsQuery, GetInventoryQuery } from './inventory.schema';
 import { InventoryService } from './inventory.service';
 

@@ -1,8 +1,8 @@
 // File: backend/src/modules/inventory/repositories/inventory.repository.ts
 import { Types } from 'mongoose';
-import Product from '../../../models/Product';
+import Product from '../../../models/product.model';
 import { escapeRegex } from '../../../utils/regex';
-import { IInventoryLog, InventoryLog, InventoryLogWithProduct } from '../inventory.model';
+import { IInventoryLog, InventoryLog, InventoryLogWithProduct } from '../../../models/inventory.model';
 import {
     CreateInventoryLogData,
     IInventoryRepository,

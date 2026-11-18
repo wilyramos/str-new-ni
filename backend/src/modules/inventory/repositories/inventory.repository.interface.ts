@@ -1,6 +1,6 @@
 // File: backend/src/modules/inventory/repositories/inventory.repository.interface.ts
 import { Types } from 'mongoose';
-import { IInventoryLog, InventoryLogType, InventoryLogWithProduct } from '../inventory.model';
+import { IInventoryLog, InventoryLogType, InventoryLogWithProduct } from '../../../models/inventory.model';
 
 export interface InventoryVariant {
     _id: Types.ObjectId;

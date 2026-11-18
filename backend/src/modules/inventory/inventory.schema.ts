@@ -1,6 +1,6 @@
 // File: backend/src/modules/inventory/inventory.schema.ts
 import { z } from 'zod';
-import { objectId } from '../../utils/zod.helpers';
+import { objectId } from '../../utils/zod-helpers';
 
 export const INVENTORY_FILTERS = ['all', 'low', 'out'] as const;
 export type InventoryFilter = (typeof INVENTORY_FILTERS)[number];

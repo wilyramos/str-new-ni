@@ -1,8 +1,8 @@
 // File: backend/src/modules/inventory/inventory.service.test.ts
 import { beforeEach, describe, expect, it } from 'vitest';
 import { Types } from 'mongoose';
-import { AppError } from '../../utils/AppError';
-import { IInventoryLog } from './inventory.model';
+import { AppError } from '../../utils/app-error';
+import { IInventoryLog } from '../../models/inventory.model';
 import { InventoryService, LOW_STOCK_THRESHOLD } from './inventory.service';
 import {
     CreateInventoryLogData,

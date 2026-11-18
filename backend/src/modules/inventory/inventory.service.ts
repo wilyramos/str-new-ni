@@ -1,7 +1,7 @@
 // File: backend/src/modules/inventory/inventory.service.ts
 // Listado de inventario (una fila por producto simple o por variante) y ajustes manuales de stock.
 
-import { AppError } from '../../utils/AppError';
+import { AppError } from '../../utils/app-error';
 import { AdjustStockDto, GetInventoryQuery, InventoryFilter } from './inventory.schema';
 import {
     IInventoryRepository,
