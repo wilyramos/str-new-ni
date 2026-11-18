@@ -34,7 +34,6 @@ const envSchema = z.object({
     GOOGLE_CLIENT_ID: optionalString,
     CULQI_API_KEY: optionalString,
     CULQI_SECRET_KEY: optionalString,
-    MERCADOPAGO_ACCESS_TOKEN: optionalString,
     NUBEFACT_RUTA: optionalString,
     NUBEFACT_TOKEN: optionalString,
     NUBEFACT_SERIE_BOLETA: optionalString,

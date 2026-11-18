@@ -1,7 +1,7 @@
 // File: backend/src/utils/nubefact.ts
 
-import { IOrder } from '../models/Order';
-import { env } from '../config/env';
+import { IOrder } from '../../models/order.model';
+import { env } from '../../config/env';
 
 const NUBEFACT_RUTA = env.NUBEFACT_RUTA || '';
 const NUBEFACT_TOKEN = env.NUBEFACT_TOKEN || '';

@@ -1,8 +1,8 @@
 // File: backend/src/models/Order.ts
 
 import mongoose, { Schema, Document, Types } from 'mongoose';
-import { IUser } from './User';
-import { IProduct } from './Product';
+import { IUser } from './user.model';
+import { IProduct } from './product.model';
 
 export enum OrderStatus {
     AWAITING_PAYMENT = 'awaiting_payment',

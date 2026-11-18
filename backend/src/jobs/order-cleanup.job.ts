@@ -1,5 +1,5 @@
 import cron from 'node-cron';
-import { orderService } from '../modules/order/order.service';
+import { orderAdminService } from '../modules/order/order-admin.service';
 
 /**
  * Tarea programada: Se ejecuta 1 vez al día en la madrugada (03:00 AM).
@@ -10,7 +10,7 @@ export function initOrderCleanupJob(): void {
     cron.schedule('0 3 * * *', async () => {
         try {
             console.log('⏰ Ejecutando revisión diaria de órdenes expiradas...');
-            await orderService.cancelExpiredOrders(24);
+            await orderAdminService.cancelExpiredOrders(24);
         } catch (error) {
             console.error('❌ Error ejecutando el cron de órdenes expiradas:', error);
         }

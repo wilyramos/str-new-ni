@@ -3,7 +3,7 @@
 import PDFDocument from 'pdfkit';
 import QRCode from 'qrcode';
 import { Response } from 'express';
-import { IOrder } from '../models/Order';
+import { IOrder } from '../models/order.model';
 
 export type DocumentType = 'packing_slip' | 'sale_note' | 'shipping_label';
 export type PageFormat = 'A4' | 'thermal_80mm';

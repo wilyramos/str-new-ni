@@ -3,7 +3,7 @@
 
 import multer from 'multer';
 import os from 'os';
-import { AppError } from '../utils/AppError';
+import { AppError } from '../utils/app-error';
 
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/svg+xml', 'image/avif'];
 

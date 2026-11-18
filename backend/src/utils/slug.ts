@@ -1,7 +1,7 @@
 //File: slug.ts
 
 import slugify from "slugify";
-import Product from "../models/Product";
+import Product from "../models/product.model";
 
 export async function generateUniqueSlug(nombre: string): Promise<string> {
     const baseSlug = slugify(nombre, { lower: true, strict: true });

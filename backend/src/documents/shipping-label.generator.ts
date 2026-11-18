@@ -3,7 +3,7 @@
 import PDFDocument from 'pdfkit';
 import QRCode from 'qrcode';
 import { Response } from 'express';
-import { IOrder } from '../models/Order';
+import { IOrder } from '../models/order.model';
 
 function sanitizeOrder(rawOrder: any): IOrder {
     if (rawOrder && typeof rawOrder.toObject === 'function') {

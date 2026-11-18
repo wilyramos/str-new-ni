@@ -4,7 +4,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { validationResult } from 'express-validator';
 import { ZodType, ZodError } from 'zod';
-import { AppError } from '../utils/AppError';
+import { AppError } from '../utils/app-error';
 
 /**
  * Valida body, query y params contra un schema de Zod (estándar para módulos nuevos).

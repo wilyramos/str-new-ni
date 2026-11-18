@@ -1,7 +1,7 @@
 // backend/src/middleware/error.middleware.ts
 import { Request, Response, NextFunction } from 'express';
-import { AppError } from '../utils/AppError';
-import { ApiResponse } from '../utils/ApiResponse';
+import { AppError } from '../utils/app-error';
+import { ApiResponse } from '../utils/api-response';
 import { env } from '../config/env';
 
 export const globalErrorHandler = (

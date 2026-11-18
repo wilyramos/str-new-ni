@@ -551,7 +551,7 @@
  *                 type: number
  *               paymentMethod:
  *                 type: string
- *                 enum: [credit_card, debit_card, paypal, bank_transfer]
+ *                 enum: [credit_card, debit_card, bank_transfer]
  *               cardDetails:
  *                 type: object
  *     responses:

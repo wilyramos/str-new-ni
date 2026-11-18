@@ -1,9 +1,9 @@
 // File: backend/src/models/Product.ts
 
 import mongoose, { Schema, Document, PopulatedDoc, Types } from 'mongoose';
-import { ICategory } from './Category';
-import { IBrand } from '../modules/brand/brand.model';
-import { IProductLine } from '../modules/line/line.model';
+import { ICategory } from './category.model';
+import { IBrand } from './brand.model';
+import { IProductLine } from './line.model';
 
 // ── Interfaces ────────────────────────────────────────────────────────────────
 

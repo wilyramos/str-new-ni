@@ -1,7 +1,7 @@
 
 
 import { resend } from "../config/resend";
-import { baseEmailTemplate } from "./templates/baseEmailTemplate";
+import { baseEmailTemplate } from "./templates/base-email.template";
 import { env } from '../config/env';
 
 interface SenEmailProps {

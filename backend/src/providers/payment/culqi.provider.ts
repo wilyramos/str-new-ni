@@ -1,12 +1,12 @@
 // File: backend/src/providers/payment/culqi.provider.ts
 // ✅ VERSIÓN MEJORADA - DETECCIÓN DE 3DS MÁS ROBUSTA
 
-import { AppError } from '../../utils/AppError';
+import { AppError } from '../../utils/app-error';
 import {
     IPaymentProvider,
     ICreateOrderPayload,
     ICreateChargePayload
-} from './payment.provider.interface';
+} from './payment-provider.interface';
 import { env } from '../../config/env';
 
 interface CulqiResponse {

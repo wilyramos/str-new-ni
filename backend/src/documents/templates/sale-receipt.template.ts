@@ -1,8 +1,8 @@
 // File: backend/src/templates/orderReceipt.template.ts
 
 import PDFKit from "pdfkit";
-import { IOrder } from "../models/Order";
-import { IUser } from "../models/User";
+import { IOrder } from "../../models/order.model";
+import { IUser } from "../../models/user.model";
 
 const COMPANY = {
     nombre: "GOPHONE",

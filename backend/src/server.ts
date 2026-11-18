@@ -1,65 +1,55 @@
 // File: backend/src/server.ts
+// Configura la aplicación Express: middlewares globales, rutas por dominio y manejo de errores.
+// El arranque (listen) está en index.ts.
 
 import express from 'express'
 import morgan from 'morgan'
-import connectDB from './config/db'
 import cors from 'cors'
 
-// Middleware y utilidades
+import connectDB from './config/db'
+import setupSwagger from './config/swagger.config'
+import { env } from './config/env'
+import { seedSystemCollections } from './seeds/system-collections'
+import { initOrderCleanupJob } from './jobs/order-cleanup.job'
 import { globalErrorHandler } from './middleware/error.middleware'
-import { AppError } from './utils/AppError'
+import { AppError } from './utils/app-error'
 
-// Rutas v1
-import authRouter from './routes/authRouter'
-import orderRouter from './routes/orderRouter'
-import userRouter from './routes/userRouter'
-import purchaseRouter from './modules/purchase/purchase.router'
+// ── Routers por dominio ──────────────────────────────────────────────────────
+import webhookRouter from './modules/webhook/webhook.router'
+import authRouter from './modules/auth/auth.router'
+import userRouter from './modules/user/user.router'
+import productRouter from './modules/product/product.router'
+import categoryRouter from './modules/category/category.router'
 import brandRouter from './modules/brand/brand.router'
 import lineRouter from './modules/line/line.router'
-
-// Rutas v2
-import productRouterV2 from './modules/product/product.routes'
-import cashRouter from './modules/cash/cash.router'
-import reportRouter from './modules/reports/report.router'
-import userRouterV2 from './modules/users/users.router'
-import orderRouterV2 from './modules/order/order.router'
-import webhookRouterV2 from './modules/webhook/webhook.router'
-import sectionRouter from './modules/section/section.router'
-import advertisementRouter from './modules/advertisement/advertisement.router'
-import pageRouter from './modules/page/page.router'
-import iconRouter from './modules/icon/icon.router'
-import sliderBannerRouter from './modules/sliderbanner/sliderbanner.router'
 import collectionRouter from './modules/collection/collection.router'
 import comparisonRouter from './modules/comparison/comparison.router'
+import favoriteRouter from './modules/favorite/favorite.router'
+import sectionRouter from './modules/section/section.router'
+import pageRouter from './modules/page/page.router'
+import iconRouter from './modules/icon/icon.router'
+import advertisementRouter from './modules/advertisement/advertisement.router'
+import sliderBannerRouter from './modules/slider-banner/slider-banner.router'
 import mediaRouter from './modules/media/media.router'
-import claimRouter from './modules/claim/claim.router'
-import inventoryRouter from './modules/inventory/inventory.router'
+import orderRouter from './modules/order/order.router'
+import saleRouter from './modules/sale/sale.router'
+import purchaseRouter from './modules/purchase/purchase.router'
 import discountRouter from './modules/discount/discount.router'
-
-// Rutas version 3: ultima 08/2026
-import productRouterV3 from './modules/product-v3/product.router'
-import saleRouterV3 from './modules/sale/sale.router'
-import checkoutRouterV3 from './modules/checkout/checkout.router'
-import categoryRouterV3 from './modules/category/category.router'
-import favoriteRouterV3 from './modules/favorite-v3/favorite.router'
-import orderRouterV3 from './modules/orders-v3/order.router'
-import userRouterV3 from './modules/user-v3/user.router'
-import authRouterV3 from './modules/auth-v3/auth.router';
-
-
-import setupSwagger from './config/swagger.config'
-import { seedSystemCollections } from './seeds/systemCollections'
-import { initOrderCleanupJob } from './jobs/orderCleanup.job'
-import { env } from './config/env';
-
+import cashRouter from './modules/cash/cash.router'
+import inventoryRouter from './modules/inventory/inventory.router'
+import reportRouter from './modules/reports/report.router'
+import claimRouter from './modules/claim/claim.router'
 
 const app = express()
 
-// Necesario detrás de un proxy para que req.ip (rate limiting) sea la IP real del cliente.
+// ── Proxy ────────────────────────────────────────────────────────────────────
+// Detrás de un proxy, req.ip (usado por el rate limiting) debe ser la IP real del cliente.
 if (env.TRUST_PROXY !== undefined) {
     app.set('trust proxy', env.TRUST_PROXY)
 }
 
+// ── Arranque asíncrono ───────────────────────────────────────────────────────
+// No bloquea la app: si falla la base de datos o un seed, solo se registra el error.
 connectDB()
     .then(async () => {
         try {
@@ -74,10 +64,13 @@ connectDB()
         console.error('Error crítico en la cadena de conexión:', dbError);
     });
 
+// ── Middlewares globales ─────────────────────────────────────────────────────
 app.use(morgan('dev'))
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }))
 
+// CORS: solo el frontend configurado (y localhost:3000 en desarrollo).
+// Las peticiones sin cabecera Origin (herramientas, servidor a servidor) se permiten.
 const allowedOrigins = [
     env.FRONTEND_URL,
     'http://localhost:3000'
@@ -97,56 +90,60 @@ app.use(cors({
     credentials: true
 }))
 
-// Webhooks
-app.use('/api/webhooks/v2', webhookRouterV2)
-
+// ── Utilidades ───────────────────────────────────────────────────────────────
 app.get('/', (req, res) => {
     res.send('API is running...')
 })
 
 setupSwagger(app)
 
-// Rutas V3
-app.use('/api/products/v3', productRouterV3);
-app.use('/api/sales/v3', saleRouterV3);
-app.use('/api/checkout/v3', checkoutRouterV3);
-app.use('/api/categories/v3', categoryRouterV3);
-app.use('/api/favorites/v3', favoriteRouterV3);
-app.use('/api/orders/v3', orderRouterV3);
-app.use('/api/users/v3', userRouterV3);
-app.use('/api/auth/v3', authRouterV3);
-// Rutas V2
-app.use('/api/products/v2', productRouterV2)
-app.use('/api/cash/v2', cashRouter)
-app.use('/api/reports/v2', reportRouter)
-app.use('/api/users/v2', userRouterV2)
-app.use('/api/orders/v2', orderRouterV2)
-app.use('/api/inventory', inventoryRouter)
-app.use('/api/discounts', discountRouter)
-app.use('/api/slider-banners', sliderBannerRouter)
-app.use('/api/sections', sectionRouter)
-app.use('/api/collections', collectionRouter)
-app.use('/api/comparisons', comparisonRouter)
-app.use('/api/media', mediaRouter)
-app.use('/api/claims', claimRouter)
-app.use('/api/advertisements', advertisementRouter)
-app.use('/api/pages', pageRouter)
-app.use('/api/icons', iconRouter)
+// ── Rutas API ────────────────────────────────────────────────────────────────
+// Todas las rutas llevan versión en la URL. La excepción es el webhook de Culqi,
+// cuya URL está configurada en el panel de Culqi y se mantiene en v2 hasta cambiarla allí.
 
-// Rutas V1
-app.use('/api/auth', authRouter)
-app.use('/api/users', userRouter)
-app.use('/api/brands', brandRouter)
-app.use('/api/orders', orderRouter)
-app.use('/api/lines', lineRouter)
-app.use('/api/purchases', purchaseRouter)
+// Webhooks de pago
+app.use('/api/webhooks/v2', webhookRouter)
 
-// Captura de rutas no encontradas (404)
+// Autenticación y cuentas de usuario
+app.use('/api/auth/v3', authRouter)
+app.use('/api/users/v3', userRouter)
+app.use('/api/favorites/v3', favoriteRouter)
+
+// Catálogo de productos
+app.use('/api/products/v3', productRouter)
+app.use('/api/categories/v3', categoryRouter)
+app.use('/api/brands/v3', brandRouter)
+app.use('/api/lines/v3', lineRouter)
+app.use('/api/collections/v3', collectionRouter)
+app.use('/api/comparisons/v3', comparisonRouter)
+
+// Contenido de la tienda (portada, páginas y publicidad)
+app.use('/api/sections/v3', sectionRouter)
+app.use('/api/pages/v3', pageRouter)
+app.use('/api/icons/v3', iconRouter)
+app.use('/api/advertisements/v3', advertisementRouter)
+app.use('/api/slider-banners/v3', sliderBannerRouter)
+app.use('/api/media/v3', mediaRouter)
+
+// Ventas, pedidos y promociones
+app.use('/api/orders/v3', orderRouter)
+app.use('/api/sales/v3', saleRouter)
+app.use('/api/purchases/v3', purchaseRouter)
+app.use('/api/discounts/v3', discountRouter)
+app.use('/api/claims/v3', claimRouter)
+
+// Operación interna: caja, inventario y reportes
+app.use('/api/cash/v3', cashRouter)
+app.use('/api/inventory/v3', inventoryRouter)
+app.use('/api/reports/v3', reportRouter)
+
+// ── Errores ──────────────────────────────────────────────────────────────────
+// Rutas que no coinciden con ningún router: 404 controlado.
 app.use((req, res, next) => {
     next(new AppError(`No se encontró la ruta ${req.originalUrl} en este servidor.`, 404));
 });
 
-// Middleware global de errores
+// Manejador global: convierte cualquier error en una respuesta JSON uniforme.
 app.use(globalErrorHandler);
 
 export default app;

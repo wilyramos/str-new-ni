@@ -3,7 +3,7 @@
 
 import { Request } from 'express';
 import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
-import { AppError } from '../utils/AppError';
+import { AppError } from '../utils/app-error';
 
 const MINUTE = 60 * 1000;
 

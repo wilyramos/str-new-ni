@@ -3,8 +3,8 @@
 
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
-import User, { IUser } from '../models/User';
-import { AppError } from '../utils/AppError';
+import User, { IUser } from '../models/user.model';
+import { AppError } from '../utils/app-error';
 import { env } from '../config/env';
 
 declare global {

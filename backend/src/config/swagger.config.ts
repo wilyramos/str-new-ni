@@ -9,8 +9,6 @@ const getApiPaths = () => {
 
     // Rutas específicas para tu estructura
     const apiPaths = [
-        path.join(basePath, 'src/routes/**/*.ts'),
-        path.join(basePath, 'src/routes/**/*.js'),
         path.join(basePath, 'src/modules/**/routes.ts'),
         path.join(basePath, 'src/modules/**/routes.js'),
         path.join(basePath, 'src/swagger.docs.ts'), 

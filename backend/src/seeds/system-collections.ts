@@ -1,4 +1,4 @@
-import Collection from '../modules/collection/collection.model';
+import Collection from '../models/collection.model';
 
 export const SYSTEM_COLLECTIONS_SEED = [
     {

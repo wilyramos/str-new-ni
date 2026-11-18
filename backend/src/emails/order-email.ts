@@ -1,9 +1,9 @@
 // File: backend/src/emails/OrderEmailResend.ts
 
 import { resend } from "../config/resend";
-import { baseEmailTemplate } from "./templates/baseEmailTemplate";
-import type { IOrderItem, OrderStatus } from "../models/Order";
-import User from "../models/User";
+import { baseEmailTemplate } from "./templates/base-email.template";
+import type { IOrderItem, OrderStatus } from "../models/order.model";
+import User from "../models/user.model";
 import { env } from '../config/env';
 
 export class OrderEmail {
