@@ -5,7 +5,7 @@ import { Plus } from "lucide-react";
 
 import { categoryService } from "@/features/category/services/category-v3.service";
 import type { CategoryTreeItem, CategoryResponse } from "@/features/category/schemas/category.schema";
-import CategoryListClient from "@/components/admin/categories-v3/CategoryListClient";
+import CategoryListClient from "@/features/category/components/admin/categories-v3/CategoryListClient";
 import { AdminCompactHeader } from "@/components/admin/ui/layout/AdminCompactHeader";
 import { Button } from "@/components/ui/button";
 

@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 
 import { categoryService } from "@/features/category/services/category-v3.service";
-import EditCategoryClient from "@/components/admin/categories-v3/EditCategoryClient";
+import EditCategoryClient from "@/features/category/components/admin/categories-v3/EditCategoryClient";
 import { AdminCompactHeader } from "@/components/admin/ui/layout/AdminCompactHeader";
 import { Button } from "@/components/ui/button";
 
