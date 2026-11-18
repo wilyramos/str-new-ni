@@ -1,5 +1,5 @@
 // File: backend/src/modules/icon/repositories/icon.repository.interface.ts
-import { IIcon } from '../icon.model';
+import { IIcon } from '../../../models/icon.model';
 
 export interface IconData {
     key: string;

@@ -1,6 +1,6 @@
 // File: backend/src/modules/icon/repositories/icon.repository.ts
-import { Media } from '../../media/media.model';
-import Icon, { IIcon } from '../icon.model';
+import { Media } from '../../../models/media.model';
+import Icon, { IIcon } from '../../../models/icon.model';
 import { IconData, IIconRepository } from './icon.repository.interface';
 
 const notDeleted = { deletedAt: null };

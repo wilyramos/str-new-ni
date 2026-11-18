@@ -1,8 +1,8 @@
 // File: backend/src/modules/icon/icon.service.test.ts
 import { beforeEach, describe, expect, it } from 'vitest';
 import { Types } from 'mongoose';
-import { AppError } from '../../utils/AppError';
-import { IIcon } from './icon.model';
+import { AppError } from '../../utils/app-error';
+import { IIcon } from '../../models/icon.model';
 import { CreateIconSchema } from './icon.schema';
 import { IconService } from './icon.service';
 import { IconData, IIconRepository } from './repositories/icon.repository.interface';

@@ -1,6 +1,6 @@
 // File: backend/src/modules/icon/icon.schema.ts
 import { z } from 'zod';
-import { idParam, objectId } from '../../utils/zod.helpers';
+import { idParam, objectId } from '../../utils/zod-helpers';
 
 const iconFields = z.object({
     key: z

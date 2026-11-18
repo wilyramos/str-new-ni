@@ -1,5 +1,5 @@
 // File: backend/src/modules/icon/icon.service.ts
-import { AppError } from '../../utils/AppError';
+import { AppError } from '../../utils/app-error';
 import { CreateIconDto, UpdateIconDto } from './icon.schema';
 import { IconData, IIconRepository } from './repositories/icon.repository.interface';
 
