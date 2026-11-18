@@ -5,9 +5,9 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 
-import { useCartStore } from '@/src/store/cartStore';
-import { useCheckoutStoreV2 } from '@/src/store/checkoutStoreV2';
-import { CheckoutService } from '@/src/services/checkout-v3.service';
+import { useCartStore } from '@/store/cartStore';
+import { useCheckoutStoreV2 } from '@/store/checkoutStoreV2';
+import { CheckoutService } from '@/services/checkout-v3.service';
 import { useCulqiCheckoutWith3DS } from '@/hooks/useCulqiCheckoutWith3DS';
 
 import {
@@ -15,9 +15,9 @@ import {
     ShippingAddressSchema,
     CreateOrderDTOSchema,
     type CreateOrderDTO
-} from '@/src/schemas/order.schema';
+} from '@/schemas/order.schema';
 
-import type { LocalOrder, Culqi3DSParameters, HttpErrorResponse } from '@/src/types/checkout.types';
+import type { LocalOrder, Culqi3DSParameters, HttpErrorResponse } from '@/types/checkout.types';
 
 const loadScript = (scriptId: string, src: string, timeout = 10000): Promise<void> => {
     return new Promise((resolve, reject) => {

@@ -1,6 +1,6 @@
 //File: frontend/lib/api-client.ts
 
-import getToken from "@/src/auth/token";
+import getToken from "@/auth/token";
 
 const BASE_URL = process.env.API_URL;
 

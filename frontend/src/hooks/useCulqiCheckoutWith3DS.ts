@@ -2,7 +2,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef } from "react";
-import type { CulqiCheckoutConfig } from "@/src/types/culqi";
+import type { CulqiCheckoutConfig } from "@/types/culqi";
 
 interface UseCulqiCheckoutOptions {
   onToken: (tokenId: string) => Promise<void>;
