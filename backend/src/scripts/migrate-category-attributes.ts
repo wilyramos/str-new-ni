@@ -20,6 +20,16 @@ const apply = args.includes('--apply');
 const backupIdx = args.indexOf('--backup');
 const backupPath = backupIdx >= 0 ? args[backupIdx + 1] : undefined;
 
+// Normaliza claves y valores de un mapa de atributos de producto al formato estable (slugs).
+const transformAttrMap = (src: any): any => {
+    if (!src || typeof src !== 'object') return src;
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(src)) {
+        out[slugify(k) || k] = typeof v === 'string' ? (slugify(v) || v) : v;
+    }
+    return out;
+};
+
 async function main() {
     if (apply && !backupPath) {
         throw new Error('Con --apply es obligatorio indicar --backup <ruta.json>');
@@ -94,6 +104,25 @@ async function main() {
         if (d.conflicts.length) console.log(`    ⚠ conflictos (se usó la unión): ${[...new Set(d.conflicts)].join('; ')}`);
     }
 
+    // 2b) Productos: sus atributos guardan nombres/valores antiguos y deben reescribirse
+    const productsCol = db.collection('products');
+    const productDocs = await productsCol.find({ categoria: { $in: legacy.map((c) => c._id) } }).toArray();
+    const productUpdates = productDocs
+        .map((p: any) => {
+            const set: Record<string, unknown> = {};
+            const atributos = transformAttrMap(p.atributos);
+            if (JSON.stringify(atributos) !== JSON.stringify(p.atributos)) set.atributos = atributos;
+            const detalle = transformAttrMap(p.atributosDetalle);
+            if (JSON.stringify(detalle) !== JSON.stringify(p.atributosDetalle)) set.atributosDetalle = detalle;
+            if (Array.isArray(p.variants)) {
+                const variants = p.variants.map((v: any) => ({ ...v, atributos: transformAttrMap(v.atributos) }));
+                if (JSON.stringify(variants) !== JSON.stringify(p.variants)) set.variants = variants;
+            }
+            return { _id: p._id, set };
+        })
+        .filter((u) => Object.keys(u.set).length > 0);
+    console.log(`Productos a reescribir: ${productUpdates.length} de ${productDocs.length}`);
+
     if (!apply) {
         console.log('\nSimulación: no se escribió nada. Use --apply --backup <ruta.json> para ejecutar.');
         await mongoose.disconnect();
@@ -137,6 +166,11 @@ async function main() {
             { $set: { attributeIds: ids }, $unset: { attributes: '' } }
         );
         updated++;
+    }
+
+    // 5b) Reescribir productos
+    for (const u of productUpdates) {
+        await productsCol.updateOne({ _id: u._id }, { $set: u.set });
     }
 
     // 6) Índices: el índice antiguo sobre attributes.name ya no aplica

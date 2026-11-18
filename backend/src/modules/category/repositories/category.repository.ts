@@ -13,7 +13,9 @@ const withAttributes = <T extends { populate: (...args: any[]) => T }>(query: T)
 
 export class CategoryRepository implements ICategoryRepository {
     async create(data: Partial<ICategory>): Promise<ICategory> {
-        return await CategoryModel.create(data);
+        const doc = await CategoryModel.create(data);
+        // Se devuelve poblada, igual que las lecturas, para que el contrato sea el mismo
+        return (await this.findById(doc._id.toString())) as ICategory;
     }
 
     async findById(id: string): Promise<ICategory | null> {
