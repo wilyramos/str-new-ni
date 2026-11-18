@@ -1,6 +1,6 @@
 // File: backend/src/modules/category/repositories/category.repository.ts
-import CategoryModel, { ICategory } from '../../../models/Category';
-import ProductModel from '../../../models/Product';
+import CategoryModel, { ICategory } from '../../../models/category.model';
+import ProductModel from '../../../models/product.model';
 import { ICategoryRepository } from './category.repository.interface';
 import mongoose from 'mongoose';
 

@@ -1,7 +1,7 @@
 // File: backend/src/modules/category/category.service.ts
-import { AppError } from '../../utils/AppError';
+import { AppError } from '../../utils/app-error';
 import { ICategoryRepository } from './repositories/category.repository.interface';
-import { ICategory } from '../../models/Category';
+import { ICategory } from '../../models/category.model';
 
 export class CategoryService {
     constructor(private readonly categoryRepository: ICategoryRepository) { }

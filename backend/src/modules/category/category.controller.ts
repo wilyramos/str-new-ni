@@ -2,8 +2,8 @@
 import { Request, Response } from 'express';
 import { CategoryService } from './category.service';
 import { CategoryRepository } from './repositories/category.repository';
-import { ApiResponse } from '../../utils/ApiResponse';
-import { catchAsync } from '../../utils/catchAsync';
+import { ApiResponse } from '../../utils/api-response';
+import { catchAsync } from '../../utils/catch-async';
 
 const categoryRepository = new CategoryRepository();
 const categoryService = new CategoryService(categoryRepository);
