@@ -1,7 +1,7 @@
 // File: backend/src/modules/page/page.controller.ts
 import { Request, Response } from 'express';
-import { ApiResponse } from '../../utils/ApiResponse';
-import { catchAsync } from '../../utils/catchAsync';
+import { ApiResponse } from '../../utils/api-response';
+import { catchAsync } from '../../utils/catch-async';
 import { GetPagesQuery } from './page.schema';
 import { PageService } from './page.service';
 

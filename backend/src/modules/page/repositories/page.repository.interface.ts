@@ -1,5 +1,5 @@
 // File: backend/src/modules/page/repositories/page.repository.interface.ts
-import { IPage, IPageSeo } from '../page.model';
+import { IPage, IPageSeo } from '../../../models/page.model';
 
 export interface PageData {
     title: string;

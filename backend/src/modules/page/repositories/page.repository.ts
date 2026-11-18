@@ -1,5 +1,5 @@
 // File: backend/src/modules/page/repositories/page.repository.ts
-import { IPage, Page } from '../page.model';
+import { IPage, Page } from '../../../models/page.model';
 import { IPageRepository, PageData } from './page.repository.interface';
 
 export class PageRepository implements IPageRepository {

@@ -1,7 +1,7 @@
 // File: backend/src/modules/page/page.schema.ts
 // Mismas reglas que el formulario del panel (frontend/src/modules/page/page.schema.ts).
 import { z } from 'zod';
-import { idParam } from '../../utils/zod.helpers';
+import { idParam } from '../../utils/zod-helpers';
 
 const seo = z.object({
     metaTitle: z.string().trim().max(60, 'El título SEO no debe superar los 60 caracteres.').optional(),

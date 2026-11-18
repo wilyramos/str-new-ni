@@ -1,8 +1,8 @@
 // File: backend/src/modules/page/page.service.test.ts
 import { beforeEach, describe, expect, it } from 'vitest';
 import { Types } from 'mongoose';
-import { AppError } from '../../utils/AppError';
-import { IPage } from './page.model';
+import { AppError } from '../../utils/app-error';
+import { IPage } from '../../models/page.model';
 import { PageService, toPageSlug } from './page.service';
 import { IPageRepository, PageData } from './repositories/page.repository.interface';
 

@@ -2,7 +2,7 @@
 // Páginas institucionales: protege rutas reservadas de la tienda y las páginas legales obligatorias.
 
 import slugify from 'slugify';
-import { AppError } from '../../utils/AppError';
+import { AppError } from '../../utils/app-error';
 import { CreatePageDto, GetPagesQuery, UpdatePageDto } from './page.schema';
 import { IPageRepository } from './repositories/page.repository.interface';
 
