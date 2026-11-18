@@ -2,14 +2,14 @@ import "server-only";
 
 
 import getToken from "../auth/token";
-import { purchasesResponseSchema, purchaseSchemaPopulated } from "@/src/schemas";
+import { purchasesResponseSchema, purchaseSchemaPopulated } from "@/schemas/purchase.schema";
 
 
 
 export const getPurchase = async (id: string) => {
     try {
         const token = await getToken();
-        const url = `${process.env.API_URL}/purchases/${id}`;
+        const url = `${process.env.API_URL}/purchases/v3/${id}`;
 
         const response = await fetch(url, {
             method: "GET",
@@ -60,7 +60,7 @@ export const getPurchases = async ({ page = 1, limit = 10, ...filters }: getPurc
 
         params.set('page', page.toString());
         params.set('limit', limit.toString());
-        const url = `${process.env.API_URL}/purchases?${params.toString()}`;
+        const url = `${process.env.API_URL}/purchases/v3?${params.toString()}`;
 
         const response = await fetch(url, {
             method: "GET",

@@ -4,7 +4,7 @@
 import { useActionState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { createPageAction } from "@/src/modules/page/page.actions";
+import { createPageAction } from "@/modules/page/page.actions";
 import PageForm from "./PageForm";
 
 export default function CreatePageForm() {
@@ -33,11 +33,11 @@ export default function CreatePageForm() {
                 actionState={state}
             />
             
-            <div className="flex justify-end py-4 bg-gray-50 border-t sticky bottom-0 z-10">
+            <div className="flex justify-end py-4 bg-brand-secondary-light border-t sticky bottom-0 z-10">
                 <button
                     type="submit"
                     disabled={isPending}
-                    className="bg-blue-600 text-white px-8 py-2.5 rounded-md hover:bg-blue-700 disabled:bg-gray-400 font-semibold transition-all shadow-sm"
+                    className="bg-status-info text-white px-8 py-2.5 rounded-md hover:bg-status-info disabled:bg-border-disabled font-semibold transition-all shadow-sm"
                 >
                     {isPending ? "Guardando..." : "Crear Página"}
                 </button>

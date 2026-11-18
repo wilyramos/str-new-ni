@@ -80,27 +80,27 @@ export function AdminEntitySearchModal<T>({
 
     return (
         <Dialog open={isOpen} onOpenChange={(open) => !open && handleClose()}>
-            <DialogContent className="sm:max-w-2xl p-0 gap-0 overflow-hidden bg-white rounded-xl shadow-xl border-zinc-200">
+            <DialogContent className="sm:max-w-2xl p-0 gap-0 overflow-hidden bg-white rounded-xl shadow-xl border-border-primary">
                 
                 {/* Cabecera y Buscador */}
-                <DialogHeader className="p-4 border-b border-zinc-100 bg-white">
-                    <DialogTitle className="text-base font-semibold text-zinc-900">
+                <DialogHeader className="p-4 border-b border-border-secondary bg-white">
+                    <DialogTitle className="text-base font-semibold text-text-primary">
                         {title}
                     </DialogTitle>
                     <div className="relative mt-3">
-                        <Search className="absolute left-3 top-2.5 h-4 w-4 text-zinc-400" />
+                        <Search className="absolute left-3 top-2.5 h-4 w-4 text-text-tertiary" />
                         <input
                             // Evitamos autoFocus para prevenir bugs de Radix UI
                             value={inputValue}
                             onChange={(e) => setInputValue(e.target.value)}
                             placeholder={placeholder}
-                            className="w-full pl-9 pr-9 py-2 bg-zinc-50/50 border border-zinc-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:bg-white transition-all"
+                            className="w-full pl-9 pr-9 py-2 bg-brand-secondary-light/50 border border-border-primary rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-primary focus:bg-white transition-all"
                         />
                         {inputValue && (
                             <button
                                 type="button"
                                 onClick={() => setInputValue("")}
-                                className="absolute right-3 top-2.5 text-zinc-400 hover:text-zinc-700"
+                                className="absolute right-3 top-2.5 text-text-tertiary hover:text-text-secondary"
                             >
                                 <X className="h-4 w-4" />
                             </button>
@@ -109,30 +109,30 @@ export function AdminEntitySearchModal<T>({
                 </DialogHeader>
 
                 {/* Área de Resultados */}
-                <div className="max-h-[400px] min-h-[300px] overflow-y-auto p-2 bg-zinc-50/30">
+                <div className="max-h-[400px] min-h-[300px] overflow-y-auto p-2 bg-brand-secondary-light/30">
                     {isLoading && (
-                        <div className="flex flex-col items-center justify-center py-16 text-zinc-500">
+                        <div className="flex flex-col items-center justify-center py-16 text-text-tertiary">
                             <Loader2 className="h-6 w-6 animate-spin mb-3" />
                             <span className="text-sm font-medium">Buscando resultados...</span>
                         </div>
                     )}
 
                     {!isLoading && error && (
-                        <div className="p-8 text-center text-sm text-red-500 font-medium">
+                        <div className="p-8 text-center text-sm text-status-error font-medium">
                             {error}
                         </div>
                     )}
 
                     {!isLoading && !error && inputValue && results.length === 0 && (
-                        <div className="flex flex-col items-center justify-center py-16 text-zinc-500">
-                            <Search className="h-8 w-8 mb-3 text-zinc-300" />
+                        <div className="flex flex-col items-center justify-center py-16 text-text-tertiary">
+                            <Search className="h-8 w-8 mb-3 text-text-disabled" />
                             <p className="text-sm">No encontramos coincidencias para</p>
-                            <p className="text-sm font-semibold text-zinc-900 mt-1">{inputValue}</p>
+                            <p className="text-sm font-semibold text-text-primary mt-1">{inputValue}</p>
                         </div>
                     )}
 
                     {!isLoading && !error && !inputValue && results.length === 0 && (
-                        <div className="flex flex-col items-center justify-center py-16 text-zinc-400">
+                        <div className="flex flex-col items-center justify-center py-16 text-text-tertiary">
                             <p className="text-sm">Empieza a escribir para buscar.</p>
                         </div>
                     )}
@@ -158,8 +158,8 @@ export function AdminEntitySearchModal<T>({
                                         className={cn(
                                             "flex items-center gap-3 p-3 rounded-lg border transition-all cursor-pointer select-none",
                                             isSelected
-                                                ? "bg-zinc-100 border-zinc-300"
-                                                : "bg-white border-transparent hover:bg-zinc-50"
+                                                ? "bg-surface-secondary border-border-primary"
+                                                : "bg-white border-transparent hover:bg-brand-secondary-light"
                                         )}
                                     >
                                         {/* Solo mostramos el Checkbox visualmente en modo múltiple */}
@@ -183,8 +183,8 @@ export function AdminEntitySearchModal<T>({
 
                 {/* Footer (Solo requerido si es Múltiple, ya que el único se guarda al clickear) */}
                 {multiple && (
-                    <DialogFooter className="p-3 border-t border-zinc-100 bg-white flex items-center justify-between sm:justify-between">
-                        <span className="text-sm text-zinc-500 font-medium">
+                    <DialogFooter className="p-3 border-t border-border-secondary bg-white flex items-center justify-between sm:justify-between">
+                        <span className="text-sm text-text-tertiary font-medium">
                             {selectedMap.size} seleccionado(s)
                         </span>
                         <div className="flex items-center gap-2">

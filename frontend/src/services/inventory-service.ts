@@ -10,7 +10,7 @@ import {
 } from "../schemas/inventory.schema";
 
 const API_URL = process.env.API_URL || "http://localhost:4000/api";
-const BASE = `${API_URL}/inventory`;
+const BASE = `${API_URL}/inventory/v3`;
 
 async function authHeaders(includeContentType = true): Promise<HeadersInit> {
     const token = await getTokenOptional();

@@ -140,11 +140,11 @@ export function MediaUploader({
         <div className="pointer-events-none flex flex-col items-center gap-3 px-6 py-2 text-center">
           {/* Ícono */}
           <div
-            className="bg-muted flex h-12 w-12 items-center justify-center rounded-full"
+            className="bg-surface-secondary flex h-12 w-12 items-center justify-center rounded-full"
             aria-hidden="true"
           >
             <UploadIcon
-              className={`h-6 w-6 text-muted-foreground ${
+              className={`h-6 w-6 text-text-tertiary ${
                 isUploading ? 'animate-spin' : ''
               }`}
             />
@@ -152,20 +152,20 @@ export function MediaUploader({
 
           {/* Texto principal */}
           <div className="space-y-1">
-            <p className="text-sm font-medium text-foreground">
+            <p className="text-sm font-medium text-text-primary">
               {isUploading
                 ? 'Subiendo archivos...'
                 : `Arrastra ${acceptLabel} aquí`}
             </p>
 
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-text-tertiary">
               o haz clic para seleccionar
             </p>
           </div>
 
           {/* Metadata */}
           {!isUploading && (
-            <div className="flex flex-wrap justify-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+            <div className="flex flex-wrap justify-center gap-x-3 gap-y-1 text-xs text-text-tertiary">
               <span>Carpeta: {FOLDER_LABELS[folder]}</span>
 
               {multiple && <span>Máx. {maxFiles} archivos</span>}
@@ -207,7 +207,7 @@ export function MediaUploader({
           <button
             type="button"
             onClick={reset}
-            className="text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="text-xs text-text-tertiary underline-offset-2 hover:text-text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent"
           >
             Limpiar
           </button>

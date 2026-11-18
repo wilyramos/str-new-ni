@@ -29,7 +29,7 @@ export const PageService = {
      */
     async getAllPages(page: number = 1, limit: number = 10) {
         const headers = await getHeaders();
-        const response = await fetch(`${API_URL}/pages/admin?page=${page}&limit=${limit}`, {
+        const response = await fetch(`${API_URL}/pages/v3/admin?page=${page}&limit=${limit}`, {
             method: "GET",
             headers,
             next: { tags: ["pages-list"] },
@@ -48,7 +48,7 @@ export const PageService = {
      */
     async getPageById(id: string) {
         const headers = await getHeaders();
-        const response = await fetch(`${API_URL}/pages/${id}`, {
+        const response = await fetch(`${API_URL}/pages/v3/${id}`, {
             method: "GET",
             headers,
             next: { tags: [`page-${id}`] },
@@ -67,7 +67,7 @@ export const PageService = {
      */
     async createPage(data: CreatePageInput) {
         const headers = await getHeaders(true);
-        const response = await fetch(`${API_URL}/pages`, {
+        const response = await fetch(`${API_URL}/pages/v3`, {
             method: "POST",
             headers,
             body: JSON.stringify(data),
@@ -86,7 +86,7 @@ export const PageService = {
      */
     async updatePage(id: string, data: Omit<UpdatePageInput, "id">) {
         const headers = await getHeaders(true);
-        const response = await fetch(`${API_URL}/pages/${id}`, {
+        const response = await fetch(`${API_URL}/pages/v3/${id}`, {
             method: "PUT",
             headers,
             body: JSON.stringify(data),
@@ -105,7 +105,7 @@ export const PageService = {
      */
     async deletePage(id: string) {
         const headers = await getHeaders();
-        const response = await fetch(`${API_URL}/pages/${id}`, {
+        const response = await fetch(`${API_URL}/pages/v3/${id}`, {
             method: "DELETE",
             headers,
         });

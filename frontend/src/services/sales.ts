@@ -2,7 +2,7 @@ import "server-only";
 
 
 import getToken from "../auth/token";
-import { SaleResponsePopulate, SalesAPIResponse } from "@/src/schemas";
+import { saleSchema, SalesPageSchema } from "@/schemas/sale.schema";
 import { format } from 'date-fns';
 
 
@@ -32,7 +32,7 @@ export const getSale = async (id: string) => {
         }
 
         const json = await req.json();
-        const saleData = SaleResponsePopulate.parse(json.data);
+        const saleData = saleSchema.parse(json.data);
         return saleData;
 
     } catch (error) {
@@ -77,7 +77,7 @@ export const getSales = async (params: GetSalesParams) => {
 
         const json = await req.json();
         console.log("JSON response:", json);
-        const salesData = SalesAPIResponse.parse({
+        const salesData = SalesPageSchema.parse({
             sales: json.data,
             totalSales: json.meta.total,
             totalAmount: json.meta.totalAmount,

@@ -5,7 +5,7 @@ import getToken from "../auth/token";
 import {
     SliderBanner,
     SliderBannerResponseSchema,
-} from "@/src/schemas/slider.schema";
+} from "@/schemas/slider.schema";
 
 export interface AdminFilters {
     page?: number;
@@ -22,7 +22,7 @@ export interface PaginatedResult {
     pages: number;
 }
 
-const BASE_URL = `${process.env.API_URL}/slider-banners`;
+const BASE_URL = `${process.env.API_URL}/slider-banners/v3`;
 
 async function authHeaders(): Promise<HeadersInit> {
     const token = await getToken();

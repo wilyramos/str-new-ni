@@ -1,6 +1,6 @@
 // frontend/src/services/comparison-service.ts
 
-import { HttpClient, apiHttpClient } from "@/src/lib/http-client";
+import { HttpClient, apiHttpClient } from "@/lib/http-client";
 import {
     ComparisonSchema,
     ApiResponseSchema,
@@ -39,7 +39,7 @@ export class ComparisonService {
 
     async getBySlug(slug: string): Promise<ComparisonResponse> {
         const SingleSchema = ApiResponseSchema(ComparisonSchema);
-        const response = await this.http.get<unknown>(`/comparisons/slug/${slug}`, {
+        const response = await this.http.get<unknown>(`/comparisons/v3/slug/${slug}`, {
             cache: "no-store",
         });
         const parsed = SingleSchema.parse(response);
@@ -48,7 +48,7 @@ export class ComparisonService {
 
     async getByProduct(productId: string): Promise<ComparisonResponse[]> {
         const ArraySchema = ApiResponseSchema(z.array(ComparisonSchema));
-        const response = await this.http.get<unknown>(`/comparisons/product/${productId}`, {
+        const response = await this.http.get<unknown>(`/comparisons/v3/product/${productId}`, {
             cache: "no-store",
         });
         const parsed = ArraySchema.parse(response);
@@ -69,7 +69,7 @@ export class ComparisonService {
         const query = params.toString() ? `?${params.toString()}` : "";
         const PaginatedSchema = ApiResponseSchema(z.array(ComparisonSchema));
 
-        const response = await this.http.get<unknown>(`/comparisons/admin${query}`, {
+        const response = await this.http.get<unknown>(`/comparisons/v3/admin${query}`, {
             token,
             cache: "no-store",
         });
@@ -83,7 +83,7 @@ export class ComparisonService {
 
     async getById(id: string, token?: string): Promise<ComparisonResponse> {
         const SingleSchema = ApiResponseSchema(ComparisonSchema);
-        const response = await this.http.get<unknown>(`/comparisons/admin/${id}`, {
+        const response = await this.http.get<unknown>(`/comparisons/v3/admin/${id}`, {
             token,
             cache: "no-store",
         });
@@ -93,21 +93,21 @@ export class ComparisonService {
 
     async createComparison(dto: CreateComparisonDTO, token?: string): Promise<ComparisonResponse> {
         const SingleSchema = ApiResponseSchema(ComparisonSchema);
-        const response = await this.http.post<unknown>("/comparisons/admin", dto, { token });
+        const response = await this.http.post<unknown>("/comparisons/v3/admin", dto, { token });
         const parsed = SingleSchema.parse(response);
         return parsed.data;
     }
 
     async updateComparison(id: string, dto: UpdateComparisonDTO, token?: string): Promise<ComparisonResponse> {
         const SingleSchema = ApiResponseSchema(ComparisonSchema);
-        const response = await this.http.put<unknown>(`/comparisons/admin/${id}`, dto, { token });
+        const response = await this.http.put<unknown>(`/comparisons/v3/admin/${id}`, dto, { token });
         const parsed = SingleSchema.parse(response);
         return parsed.data;
     }
 
     async toggleStatus(id: string, token?: string): Promise<ComparisonResponse> {
         const SingleSchema = ApiResponseSchema(ComparisonSchema);
-        const response = await this.http.patch<unknown>(`/comparisons/admin/${id}/toggle-status`, undefined, {
+        const response = await this.http.patch<unknown>(`/comparisons/v3/admin/${id}/toggle-status`, undefined, {
             token,
         });
         const parsed = SingleSchema.parse(response);
@@ -116,7 +116,7 @@ export class ComparisonService {
 
     async toggleFeatured(id: string, token?: string): Promise<ComparisonResponse> {
         const SingleSchema = ApiResponseSchema(ComparisonSchema);
-        const response = await this.http.patch<unknown>(`/comparisons/admin/${id}/toggle-featured`, undefined, {
+        const response = await this.http.patch<unknown>(`/comparisons/v3/admin/${id}/toggle-featured`, undefined, {
             token,
         });
         const parsed = SingleSchema.parse(response);
@@ -124,7 +124,7 @@ export class ComparisonService {
     }
 
     async deleteComparison(id: string, token?: string): Promise<void> {
-        await this.http.delete(`/comparisons/admin/${id}`, { token });
+        await this.http.delete(`/comparisons/v3/admin/${id}`, { token });
     }
 }
 

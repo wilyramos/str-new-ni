@@ -1,7 +1,7 @@
 // frontend/src/schemas/comparison.schema.ts
 
 import { z } from "zod";
-import { ProductSearchResultSchema } from "./product-v3.schema";
+import { ProductSearchResultSchema } from "./product.schema";
 
 export const ComparisonSpecSchema = z.object({
     key: z.string().min(1, "La característica es requerida"),

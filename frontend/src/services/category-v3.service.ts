@@ -1,15 +1,20 @@
 // File: frontend/src/services/category-v3.service.ts
-import { HttpClient, apiHttpClient } from "@/src/lib/http-client";
+import "server-only";
+import { HttpClient, apiHttpClient } from "@/lib/http-client";
 import { z } from "zod";
+import { cache } from "react";
+import { notFound } from "next/navigation";
 import {
     CategoryBaseSchema,
     CategoryTreeSchema,
-    ApiResponseSchema,
     type CreateCategoryDTO,
     type UpdateCategoryDTO,
     type CategoryResponse,
     type CategoryTreeItem,
-} from "../schemas/category-v3.schema";
+    CategoryListSchema,
+    type CategoryListResponse,
+} from "@/schemas/category.schema";
+import { ApiResponseSchema } from "@/schemas/common";
 
 export const CATEGORIES_CACHE_TAG = "categories-tree";
 export const getCategoryItemTag = (id: string) => `category-${id}`;
@@ -108,3 +113,50 @@ export class CategoryService {
 }
 
 export const categoryService = new CategoryService(apiHttpClient);
+// ── Lecturas públicas (server) ─────────────────────────────────────────────
+// Usadas por páginas, navegación y sitemap. Cualquier fallo de lectura resuelve en 404,
+// igual que las lecturas que reemplazan.
+
+const readOrNotFound = async <T>(load: () => Promise<unknown>, parse: (raw: unknown) => T): Promise<T> => {
+    try {
+        return parse(await load());
+    } catch {
+        notFound();
+    }
+};
+
+export const getCategory = cache(async (id: string): Promise<CategoryResponse> =>
+    readOrNotFound(
+        () => apiHttpClient.get<unknown>(`/categories/v3/${id}`, { next: { tags: ["categories", `category-${id}`] } }),
+        (raw) => ApiResponseSchema(CategoryBaseSchema).parse(raw).data
+    ));
+
+export const getCategoryBySlug = cache(async (slug: string): Promise<CategoryResponse> =>
+    readOrNotFound(
+        () => apiHttpClient.get<unknown>(`/categories/v3/slug/${slug}`, { next: { tags: ["categories", `category-slug-${slug}`] } }),
+        (raw) => ApiResponseSchema(CategoryBaseSchema).parse(raw).data
+    ));
+
+export const getCategories = cache(async (): Promise<CategoryListResponse> =>
+    readOrNotFound(
+        () => apiHttpClient.get<unknown>("/categories/v3", { next: { tags: ["categories"] } }),
+        (raw) => ApiResponseSchema(CategoryListSchema).parse(raw).data
+    ));
+
+export const getRootCategories = cache(async (): Promise<CategoryListResponse> =>
+    readOrNotFound(
+        () => apiHttpClient.get<unknown>("/categories/v3/roots", { next: { tags: ["categories", "root-categories"] } }),
+        (raw) => ApiResponseSchema(CategoryListSchema).parse(raw).data
+    ));
+
+export const getAllSubcategories = cache(async (): Promise<CategoryListResponse> =>
+    readOrNotFound(
+        () => apiHttpClient.get<unknown>("/categories/v3/subcategories", { next: { tags: ["categories", "subcategories"] } }),
+        (raw) => ApiResponseSchema(CategoryListSchema).parse(raw).data
+    ));
+
+export const getSubcategoriesById = cache(async (id: string): Promise<CategoryListResponse> =>
+    readOrNotFound(
+        () => apiHttpClient.get<unknown>(`/categories/v3/${id}/subcategories`, { next: { tags: ["categories", `subcategories-${id}`] } }),
+        (raw) => ApiResponseSchema(CategoryListSchema).parse(raw).data
+    ));

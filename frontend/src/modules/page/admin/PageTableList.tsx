@@ -53,9 +53,9 @@ export default function PageTableList({ initialPages }: TableListProps) {
     };
 
     return (
-        <div className="bg-card rounded-xl border border-border shadow-sm overflow-hidden">
+        <div className="bg-surface-primary rounded-xl border border-border-primary shadow-sm overflow-hidden">
             <Table>
-                <TableHeader className="bg-muted/40">
+                <TableHeader className="bg-surface-secondary/40">
                     <TableRow>
                         <TableHead>Título de la Página</TableHead>
                         <TableHead>Ruta Relativa (Slug)</TableHead>
@@ -67,7 +67,7 @@ export default function PageTableList({ initialPages }: TableListProps) {
                 <TableBody>
                     {pages.length === 0 ? (
                         <TableRow>
-                            <TableCell colSpan={5} className="h-32 text-center text-muted-foreground font-medium">
+                            <TableCell colSpan={5} className="h-32 text-center text-text-tertiary font-medium">
                                 No se encontraron páginas institucionales configuradas.
                             </TableCell>
                         </TableRow>
@@ -75,22 +75,22 @@ export default function PageTableList({ initialPages }: TableListProps) {
                         pages.map((page) => (
                             <TableRow 
                                 key={page._id} 
-                                className="border-b border-border hover:bg-muted/30 transition-colors"
+                                className="border-b border-border-primary hover:bg-surface-secondary/30 transition-colors"
                             >
-                                <TableCell className="font-medium text-foreground align-middle">
+                                <TableCell className="font-medium text-text-primary align-middle">
                                     <div className="flex items-center gap-2">
-                                        <FileText className="w-4 h-4 text-muted-foreground" />
+                                        <FileText className="w-4 h-4 text-text-tertiary" />
                                         {page.title}
                                     </div>
                                 </TableCell>
 
-                                <TableCell className="align-middle font-mono text-xs text-muted-foreground">
-                                    <span className="bg-background px-2 py-1 rounded border border-border">
+                                <TableCell className="align-middle font-mono text-xs text-text-tertiary">
+                                    <span className="bg-surface-primary px-2 py-1 rounded border border-border-primary">
                                         /{page.slug}
                                     </span>
                                 </TableCell>
 
-                                <TableCell className="align-middle text-sm text-muted-foreground">
+                                <TableCell className="align-middle text-sm text-text-tertiary">
                                     {new Date(page.createdAt).toLocaleDateString("es-ES", {
                                         year: "numeric",
                                         month: "short",
@@ -100,11 +100,11 @@ export default function PageTableList({ initialPages }: TableListProps) {
 
                                 <TableCell className="text-center align-middle">
                                     {page.isActive ? (
-                                        <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-600 bg-emerald-50 dark:bg-emerald-950/30 dark:text-emerald-400 px-2 py-0.5 rounded-md border border-emerald-200 dark:border-emerald-900/50">
+                                        <span className="inline-flex items-center gap-1 text-xs font-medium text-status-success-text bg-status-success-light dark:bg-status-success/30 dark:text-status-success-text px-2 py-0.5 rounded-md border border-status-success dark:border-status-success/50">
                                             <Eye className="w-3 h-3" /> Visible
                                         </span>
                                     ) : (
-                                        <span className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground bg-muted px-2 py-0.5 rounded-md border border-border">
+                                        <span className="inline-flex items-center gap-1 text-xs font-medium text-text-tertiary bg-surface-secondary px-2 py-0.5 rounded-md border border-border-primary">
                                             <EyeOff className="w-3 h-3" /> Oculta
                                         </span>
                                     )}
@@ -113,7 +113,7 @@ export default function PageTableList({ initialPages }: TableListProps) {
                                 <TableCell className="text-right align-middle">
                                     <div className="flex items-center justify-end">
                                         <DropdownMenu>
-                                            <DropdownMenuTrigger className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg transition-colors outline-none">
+                                            <DropdownMenuTrigger className="p-1.5 text-text-tertiary hover:text-text-primary hover:bg-surface-secondary rounded-lg transition-colors outline-none">
                                                 <MoreVertical className="w-4 h-4" />
                                             </DropdownMenuTrigger>
                                             <DropdownMenuContent align="end" className="w-40">
@@ -128,7 +128,7 @@ export default function PageTableList({ initialPages }: TableListProps) {
                                                 <DropdownMenuSeparator />
                                                 <DropdownMenuItem 
                                                     onClick={() => handleDelete(page._id)} 
-                                                    className="flex items-center gap-2 text-destructive focus:text-destructive focus:bg-destructive/10 cursor-pointer"
+                                                    className="flex items-center gap-2 text-status-error focus:text-status-error focus:bg-status-error/10 cursor-pointer"
                                                 >
                                                     <Trash2 className="w-3.5 h-3.5" />
                                                     <span>Eliminar</span>

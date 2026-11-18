@@ -53,7 +53,7 @@ export function MediaDeleteButton({
         className="flex items-center gap-2 select-none"
         onClick={(e) => e.stopPropagation()} // Bloquea clicks accidentales en el contenedor del minimodal
       >
-        <span id={`${componentId}-confirm-label`} className="text-xs text-muted-foreground font-medium">
+        <span id={`${componentId}-confirm-label`} className="text-xs text-text-tertiary font-medium">
           ¿Eliminar?
         </span>
         <button
@@ -62,9 +62,9 @@ export function MediaDeleteButton({
           disabled={isDeleting}
           className={[
             'rounded px-2 py-1 text-xs font-semibold outline-none transition-colors',
-            'bg-destructive text-destructive-foreground',
-            'hover:bg-destructive/90 disabled:opacity-50',
-            'focus-visible:ring-2 focus-visible:ring-destructive focus-visible:ring-offset-1',
+            'bg-status-error text-destructive-foreground',
+            'hover:bg-status-error/90 disabled:opacity-50',
+            'focus-visible:ring-2 focus-visible:ring-status-error focus-visible:ring-offset-1',
           ].join(' ')}
         >
           {isDeleting ? '...' : 'Sí'}
@@ -73,7 +73,7 @@ export function MediaDeleteButton({
           type="button"
           onClick={handleCancelConfirm}
           disabled={isDeleting}
-          className="rounded px-2 py-1 text-xs font-medium text-muted-foreground hover:text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="rounded px-2 py-1 text-xs font-medium text-text-tertiary hover:text-text-primary outline-none focus-visible:ring-2 focus-visible:ring-brand-accent"
         >
           No
         </button>
@@ -95,7 +95,7 @@ export function MediaDeleteButton({
         onClick={handleToggleConfirm}
         disabled={disabled || isDeleting}
         aria-label={`Eliminar recurso multimedial ${media.publicId}`}
-        className={`${baseClass} flex items-center justify-center w-7 h-7 rounded-full bg-black/60 text-white text-xs hover:bg-destructive hover:text-white focus-visible:ring-2 focus-visible:ring-destructive`}
+        className={`${baseClass} flex items-center justify-center w-7 h-7 rounded-full bg-black/60 text-white text-xs hover:bg-status-error hover:text-white focus-visible:ring-2 focus-visible:ring-status-error`}
       >
         ✕
       </button>
@@ -108,7 +108,7 @@ export function MediaDeleteButton({
         type="button"
         onClick={handleToggleConfirm}
         disabled={disabled || isDeleting}
-        className={`${baseClass} text-sm text-destructive underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-destructive rounded px-1`}
+        className={`${baseClass} text-sm text-status-error underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-status-error rounded px-1`}
       >
         Eliminar
       </button>
@@ -121,7 +121,7 @@ export function MediaDeleteButton({
       type="button"
       onClick={handleToggleConfirm}
       disabled={disabled || isDeleting}
-      className={`${baseClass} flex items-center gap-2 rounded-md border border-destructive/40 px-3 py-1.5 text-sm text-destructive hover:bg-destructive/10 focus-visible:ring-2 focus-visible:ring-destructive`}
+      className={`${baseClass} flex items-center gap-2 rounded-md border border-status-error/40 px-3 py-1.5 text-sm text-status-error hover:bg-status-error/10 focus-visible:ring-2 focus-visible:ring-status-error`}
     >
       <svg 
         width="14" 

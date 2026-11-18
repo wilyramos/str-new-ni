@@ -1,123 +1,357 @@
-// File: frontend/src/schemas/product.schema.ts
-
+// src/schemas/product.schema.ts
+// Contrato único de productos. Refleja el backend v3 (/products/v3).
 import { z } from "zod";
+import { ApiBrandSchema } from "./brands";
+import { CategoryParentSchema } from "./category.schema";
 
-/**
- * Helper para campos poblados (ID o Objeto)
- * Se asegura de que acepte tanto el string del ID como el objeto con data básica.
- */
-const populatedField = z.union([
-    z.string().regex(/^[0-9a-fA-F]{24}$/, "ID inválido"),
-    z.object({
-        _id: z.string(),
-        nombre: z.string(),
-        slug: z.string().optional(),
-        precio: z.number().optional(),
-        imagenes: z.array(z.string()).optional(),
-    }).passthrough()
-]);
+// ── 1. Sub-esquemas ───────────────────────────────────────────────────────────
 
-export const specificationSchema = z.object({
-    key: z.string().trim().min(1, "La clave de la especificación es requerida"),
-    value: z.string().trim().min(1, "El valor de la especificación es requerido"),
+export const SpecificationSchema = z.object({
+    key: z.string().min(1, "La clave es obligatoria"),
+    value: z.string().min(1, "El valor es obligatorio"),
+    icon: z.string().nullable().optional(),
+    isFeatured: z.boolean().optional().default(false),
 });
 
-export const variantSchema = z.object({
-    _id: z.string().optional(),
+export type Specification = z.infer<typeof SpecificationSchema>;
+
+export const ProductAttributeDetailSchema = z.object({
+    value: z.string().min(1, "El valor es obligatorio"),
+    icon: z.string().nullable().optional(),
+    isFeatured: z.boolean().optional().default(false),
+});
+
+export type ProductAttributeDetail = z.infer<typeof ProductAttributeDetailSchema>;
+
+// Variante en respuestas (siempre con _id)
+export const VariantSchema = z.object({
+    _id: z.string(),
+    variantId: z.string().optional(),
     nombre: z.string().optional(),
-    precio: z.number().min(0).optional(),
+    precio: z.number().min(0, "El precio no puede ser negativo").optional(),
     precioComparativo: z.number().min(0).optional(),
     costo: z.number().min(0).optional(),
-    stock: z.number().min(0, "El stock no puede ser negativo").default(0),
-    sku: z.string().trim().optional(),
-    barcode: z.string().trim().optional(),
+    stock: z.number().min(0).default(0),
+    sku: z.string().optional(),
+    barcode: z.string().optional(),
     imagenes: z.array(z.string()).default([]),
-    // Sincronizado con el Map de Mongoose de la base de datos
-    atributos: z.record(z.string(), z.string()).default({}),
+    atributos: z.record(z.string()).default({}),
 });
 
-export const productSchema = z.object({
-    _id: z.string().optional(),
-    nombre: z.string().trim().min(1, "El nombre del producto es requerido"),
-    slug: z.string().trim().min(1, "El slug es requerido"),
+// Variante en formularios y DTOs (sin identificadores)
+export const VariantInputSchema = VariantSchema.omit({ _id: true, variantId: true });
+
+export type Variant = z.infer<typeof VariantSchema>;
+export type VariantInput = z.infer<typeof VariantInputSchema>;
+
+export const DimensionsSchema = z.object({
+    length: z.number().min(0).default(0),
+    width: z.number().min(0).default(0),
+    height: z.number().min(0).default(0),
+});
+
+export type Dimensions = z.infer<typeof DimensionsSchema>;
+
+// Las lecturas devuelven categoría, marca y línea pobladas (objetos) o null.
+const LineRefSchema = z.object({ _id: z.string().optional(), nombre: z.string(), slug: z.string().optional() });
+
+export const ComplementaryProductSchema = z.object({
+    _id: z.string(),
+    nombre: z.string(),
+    precio: z.number(),
+    slug: z.string(),
+    imagenes: z.array(z.string()).optional(),
+});
+
+export type ComplementaryProduct = z.infer<typeof ComplementaryProductSchema>;
+
+// ── 2. Producto (respuesta completa) ──────────────────────────────────────────
+
+export const ProductSchema = z.object({
+    _id: z.string(),
+    productId: z.string().optional(),
+    nombre: z.string().min(1, "El nombre del producto es obligatorio"),
+    slug: z.string().min(1, "El slug es obligatorio"),
     descripcion: z.string().optional(),
+
     precio: z.number().min(0).default(0),
-    precioComparativo: z.number().min(0).optional(),
-    costo: z.number().min(0).default(0),
+    precioComparativo: z.number().min(0).optional().nullable(),
+    costo: z.number().min(0).optional(),
+
     imagenes: z.array(z.string()).default([]),
 
-    categoria: populatedField,
-    brand: populatedField.optional().nullable(),
-    line: populatedField.optional().nullable(),
+    categoria: CategoryParentSchema.nullable().optional(),
+    brand: ApiBrandSchema.nullable().optional(),
+    line: LineRefSchema.nullable().optional(),
 
-    stock: z.number().min(0, "El stock no puede ser negativo").default(0),
-    sku: z.string().trim().optional().nullable(),
-    barcode: z.string().trim().optional().nullable(),
+    stock: z.number().min(0).default(0),
+    sku: z.string().optional(),
+    barcode: z.string().optional(),
+
     isActive: z.boolean().default(true),
+    esDestacado: z.boolean().optional().default(false),
+    esNuevo: z.boolean().optional().default(false),
+    isFrontPage: z.boolean().optional().default(false),
 
-    // Sincronizado con el Map de Mongoose de la base de datos
-    atributos: z.record(z.string(), z.string()).default({}),
-    especificaciones: z.array(specificationSchema).default([]),
-    variants: z.array(variantSchema).default([]),
+    atributos: z.record(z.string()).default({}),
+    atributosDetalle: z.record(ProductAttributeDetailSchema).default({}),
+    especificaciones: z.array(SpecificationSchema).default([]),
 
-    // Lista de productos relacionados poblados o ID strings
-    complementarios: z.array(populatedField).default([]),
+    diasEnvio: z.number().min(0).default(1),
+    fechaDisponibilidad: z.coerce.date().optional(),
 
-    // Mejoras técnicas añadidas del modelo de backend
+    variants: z.array(VariantSchema).default([]),
+    complementarios: z.union([z.array(z.string()), z.array(ComplementaryProductSchema)]).default([]),
     tags: z.array(z.string()).default([]),
-    weight: z.number().min(0).optional().nullable(),
-    dimensions: z.object({
-        length: z.number().min(0).default(0),
-        width: z.number().min(0).default(0),
-        height: z.number().min(0).default(0),
-    }).optional(),
 
-    diasEnvio: z.number().int().min(0).default(1),
-    fechaDisponibilidad: z.coerce.date().optional().nullable(),
+    weight: z.number().min(0).optional(),
+    dimensions: DimensionsSchema.optional(),
 
-    // SEO Metadatos
-    metaTitle: z.string().trim().max(60).optional().nullable(),
-    metaDescription: z.string().trim().max(160).optional().nullable(),
+    metaTitle: z.string().max(60, "Máximo 60 caracteres").optional(),
+    metaDescription: z.string().max(160, "Máximo 160 caracteres").optional(),
 
-    // Feedback Social
     rating: z.number().min(0).max(5).default(0),
-    numReviews: z.number().int().min(0).default(0),
+    numReviews: z.number().min(0).default(0),
 
-    // Control de Soft Delete y Agrupaciones en producción
-    deletedAt: z.coerce.date().optional().nullable(),
+    deletedAt: z.coerce.date().nullable().optional(),
     collections: z.array(z.string()).default([]),
 
     createdAt: z.coerce.date().optional(),
     updatedAt: z.coerce.date().optional(),
 });
 
-// ============================================================================
-// ── TIPOS INFERIDOS E INTERFACES COMPLEMENTARIAS
-// ============================================================================
+export type Product = z.infer<typeof ProductSchema>;
+// Un producto con la categoría poblada es el mismo contrato: categoria admite el objeto
+export type ProductWithCategory = Product;
 
-export type Product = z.infer<typeof productSchema>;
-export type ProductVariant = z.infer<typeof variantSchema>;
-export type Specification = z.infer<typeof specificationSchema>;
+export const ProductsSchema = z.array(ProductSchema);
 
-export const productListSchema = z.array(productSchema);
+// ── 3. Listados ───────────────────────────────────────────────────────────────
 
-/**
- * Estructura de validación para respuestas paginadas de catálogos y colecciones
- */
-export const paginatedProductsSchema = z.object({
+export const ProductListItemSchema = ProductSchema.pick({
+    _id: true,
+    nombre: true,
+    precio: true,
+    slug: true,
+    imagenes: true,
+    precioComparativo: true,
+    brand: true,
+    categoria: true,
+});
+
+export type ProductListItem = z.infer<typeof ProductListItemSchema>;
+
+export const ProductListSchema = z.array(ProductListItemSchema);
+
+export const ProductSlugSchema = ProductSchema.pick({ slug: true, updatedAt: true });
+export type ProductSlug = z.infer<typeof ProductSlugSchema>;
+export const ProductSlugListSchema = z.array(ProductSlugSchema);
+
+// ── 4. Filtros de catálogo ────────────────────────────────────────────────────
+
+export const BrandFilterSchema = z.object({ id: z.string(), nombre: z.string(), slug: z.string() });
+export const CategoryFilterSchema = z.object({ id: z.string(), nombre: z.string(), slug: z.string() });
+export const AttributeFilterSchema = z.object({ name: z.string(), values: z.array(z.string()) });
+export const PriceFilterSchema = z.object({
+    min: z.number().nullable().optional(),
+    max: z.number().nullable().optional(),
+});
+
+export const FiltersSchema = z.object({
+    brands: z.array(BrandFilterSchema).optional().default([]),
+    categories: z.array(CategoryFilterSchema).optional().default([]),
+    atributos: z.array(AttributeFilterSchema).optional().default([]),
+    price: z.array(PriceFilterSchema).optional().default([]),
+});
+
+export type ProductFilters = z.infer<typeof FiltersSchema>;
+
+// ── 5. Páginas de productos ───────────────────────────────────────────────────
+
+export const ProductsPageSchema = z.object({
+    products: z.array(ProductSchema),
+    totalPages: z.number(),
+    currentPage: z.number(),
+    totalProducts: z.number(),
+});
+
+export type ProductsPage = z.infer<typeof ProductsPageSchema>;
+
+export const ProductsPageWithFiltersSchema = ProductsPageSchema.extend({
+    filters: FiltersSchema.optional(),
+});
+
+export type ProductsPageWithFilters = z.infer<typeof ProductsPageWithFiltersSchema>;
+
+// ── 6. Búsqueda de personal (admin/POS) ───────────────────────────────────────
+
+export const ProductVariantSearchSchema = z.object({
+    _id: z.string().optional(),
+    variantId: z.string().optional(),
+    nombre: z.string().optional(),
+    sku: z.string().optional(),
+    barcode: z.string().optional(),
+});
+
+export const ProductSearchResultSchema = z.object({
+    _id: z.string(),
+    productId: z.string().optional(),
+    nombre: z.string(),
+    slug: z.string(),
+    sku: z.string().optional(),
+    precio: z.number().optional(),
+    stock: z.number().optional(),
+    isActive: z.boolean(),
+    imagenes: z.array(z.string()).optional(),
+    variants: z.array(ProductVariantSearchSchema).optional(),
+});
+
+export type ProductSearchResult = z.infer<typeof ProductSearchResultSchema>;
+export type ProductVariantSearch = z.infer<typeof ProductVariantSearchSchema>;
+
+export const AdminProductSearchResponseSchema = z.object({
     success: z.boolean(),
-    products: productListSchema,
-    total: z.number().int(),
-    totalPages: z.number().int(),
-    currentPage: z.number().int(),
+    data: z.array(ProductSearchResultSchema),
 });
-export type PaginatedProducts = z.infer<typeof paginatedProductsSchema>;
 
-/**
- * Estructura para peticiones con envoltorio de API ({ ok: true, data: Product })
- */
-export const productApiResponseSchema = z.object({
-    ok: z.literal(true),
-    data: productSchema
+// ── 7. Formularios (admin) ────────────────────────────────────────────────────
+
+export const ProductDTOBaseSchema = z.object({
+    nombre: z.string().min(1, "El nombre es obligatorio"),
+    slug: z.string().optional(),
+    descripcion: z.string().optional(),
+    precio: z.number().min(0, "El precio no puede ser negativo").default(0),
+    precioComparativo: z.number().min(0, "El precio comparativo no puede ser negativo").optional(),
+    costo: z.number().min(0, "El costo no puede ser negativo").optional(),
+    imagenes: z.array(z.string().url("Debe ser una URL válida")).optional(),
+    categoria: z.string().min(1, "La categoría es obligatoria"),
+    stock: z.number().min(0, "El stock no puede ser negativo").optional(),
+    diasEnvio: z.number().min(1, "Los días de envío deben ser un número positivo").optional(),
+    sku: z.string().optional(),
+    barcode: z.string().optional(),
+    isActive: z.boolean().optional().default(true),
+    esDestacado: z.boolean().optional().default(false),
+    esNuevo: z.boolean().optional().default(false),
+    atributos: z.record(z.string()).optional(),
+    atributosDetalle: z.record(ProductAttributeDetailSchema).optional(),
+    especificaciones: z
+        .array(SpecificationSchema)
+        .optional()
+        .refine((specs) => {
+            if (!specs) return true;
+            const keys = specs.map((s) => s.key.toLowerCase());
+            return new Set(keys).size === keys.length;
+        }, { message: "No se permiten claves duplicadas en las especificaciones" }),
+    brand: z.string().optional(),
+    variants: z.array(VariantInputSchema).optional(),
+    isFrontPage: z.boolean().optional().default(false),
+    line: z.string().optional(),
+    complementarios: z.array(z.string()).optional().default([]),
+    tags: z.array(z.string()).optional().default([]),
+    weight: z.number().min(0, "El peso no puede ser negativo").optional(),
+    dimensions: DimensionsSchema.optional(),
+    metaTitle: z.string().max(60, "El metaTitle no puede superar los 60 caracteres").optional(),
+    metaDescription: z.string().max(160, "La metaDescription no puede superar los 160 caracteres").optional(),
+    collections: z.array(z.string()).optional().default([]),
 });
-export type ProductApiResponse = z.infer<typeof productApiResponseSchema>;
+
+export const CreateProductDTOSchema = ProductDTOBaseSchema;
+export const UpdateProductDTOSchema = ProductDTOBaseSchema.partial();
+
+export type CreateProductDTO = z.infer<typeof CreateProductDTOSchema>;
+export type UpdateProductDTO = z.infer<typeof UpdateProductDTOSchema>;
+
+// ── 8. Catálogo (filtros y respuesta de /catalog y /collections) ────────────
+
+// File: src/schemas/catalog.ts
+// import type { Product } from "./index";
+
+// ==========================================
+// 1. SCHEMAS AUXILIARES (Reutilizables)
+// ==========================================
+
+// Estructura común para filtros (Marca, Categoría, Línea) que vienen del backend
+const FilterItemSchema = z.object({
+    id: z.string(),
+    nombre: z.string(),
+    slug: z.string(),
+    count: z.number().optional(),
+});
+
+// ==========================================
+// 3. FILTROS (SIDEBAR)
+// ==========================================
+
+export const CatalogFiltersSchema = z.object({
+    brands: z.array(FilterItemSchema).default([]),
+    lines: z.array(FilterItemSchema).default([]),
+    categories: z.array(FilterItemSchema).default([]),
+    atributos: z.array(
+        z.object({
+            name: z.string(),
+            values: z.array(
+                z.union([
+                    z.object({ value: z.string(), count: z.number() }),
+                    z.string() 
+                ])
+            )
+        })
+    ).default([]),
+    price: z.array(
+        z.object({
+            min: z.number().nullable().optional(),
+            max: z.number().nullable().optional(),
+        })
+    ).default([]),
+});
+
+
+// ==========================================
+// 4. RESPUESTA COMPLETA DE LA API
+// ==========================================
+
+export const CatalogResponseSchema = z.object({
+    products: z.array(ProductSchema),
+
+    pagination: z.object({
+        currentPage: z.number(),
+        totalPages: z.number(),
+        totalItems: z.number(),
+    }),
+
+    filters: CatalogFiltersSchema,
+
+    context: z.object({
+        categoryName: z.string().nullable(),
+        brandName: z.string().nullable(),
+        lineName: z.string().nullable(),
+        searchQuery: z.string().nullable(),
+
+        // campos de colección
+        collectionName: z.string().optional().nullable(),
+        collectionDesc: z.string().optional().nullable(),
+        collectionImage: z.string().optional().nullable(),
+        collectionColor: z.string().optional().nullable(),
+        collectionIcon: z.string().optional().nullable(),
+
+        // nuevos campos
+        collectionType: z.string().optional().nullable(),
+        collectionBannerImage: z.string().optional().nullable(),
+        collectionBadgeLabel: z.string().optional().nullable(),
+        collectionBadgeColor: z.string().optional().nullable(),
+        collectionStartsAt: z.coerce.date().optional().nullable(),
+        collectionEndsAt: z.coerce.date().optional().nullable(),
+        collectionSeoTitle: z.string().optional().nullable(),
+        collectionSeoDesc: z.string().optional().nullable(),
+    }),
+
+    isFallback: z.boolean(),
+});
+
+// ==========================================
+// 5. TIPOS INFERIDOS (Exports)
+// ==========================================
+
+export type CatalogFilters = z.infer<typeof CatalogFiltersSchema>;
+export type CatalogResponse = z.infer<typeof CatalogResponseSchema>;
+export type FilterItem = z.infer<typeof FilterItemSchema>;

@@ -6,15 +6,15 @@ import {
     SectionSingleResponseSchema,
     SectionResponse,
     SectionPaginatedApiResponse
-} from "@/src/schemas/section.schema";
-import { getTokenOptional } from "@/src/auth/dal";
+} from "@/schemas/section.schema";
+import { getTokenOptional } from "@/auth/dal";
 
 const API_URL = process.env.API_URL;
 /**
  * Obtiene las secciones activas ordenadas para el Storefront público.
  */
 export async function getActiveSections(): Promise<SectionResponse[]> {
-    const res = await fetch(`${API_URL}/sections`, {
+    const res = await fetch(`${API_URL}/sections/v3`, {
         method: 'GET',
         headers: { 'Content-Type': 'application/json' },
         next: { tags: ['sections-storefront'] }
@@ -40,7 +40,7 @@ export async function getActiveSections(): Promise<SectionResponse[]> {
 export async function getAdminSections(page: number = 1, limit: number = 10): Promise<SectionPaginatedApiResponse> {
     const token = await getTokenOptional();
 
-    const res = await fetch(`${API_URL}/sections/admin?page=${page}&limit=${limit}`, {
+    const res = await fetch(`${API_URL}/sections/v3/admin?page=${page}&limit=${limit}`, {
         method: 'GET',
         headers: {
             'Content-Type': 'application/json',
@@ -68,7 +68,7 @@ export async function getAdminSections(page: number = 1, limit: number = 10): Pr
 export async function getSectionById(id: string): Promise<SectionResponse> {
     const token = await getTokenOptional();
 
-    const res = await fetch(`${API_URL}/sections/${id}`, {
+    const res = await fetch(`${API_URL}/sections/v3/${id}`, {
         method: 'GET',
         headers: {
             'Content-Type': 'application/json',

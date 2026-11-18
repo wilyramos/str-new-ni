@@ -13,7 +13,7 @@ import {
     type CashShift,
     type CashSummary,
     type CashMovement
-} from "@/src/schemas/cash.schema";
+} from "@/schemas/cash.schema";
 
 const API_URL = process.env.API_URL;
 
@@ -26,7 +26,7 @@ export const CashService = {
         const token = await getToken();
 
         try {
-            const res = await fetch(`${API_URL}/cash/v2/status`, {
+            const res = await fetch(`${API_URL}/cash/v3/status`, {
                 headers: { 'Authorization': `Bearer ${token}` },
                 next: {
                     tags: ['cash-status'],
@@ -59,7 +59,7 @@ export const CashService = {
         const token = await getToken();
 
         try {
-            const res = await fetch(`${API_URL}/cash/v2/summary/${shiftId}`, {
+            const res = await fetch(`${API_URL}/cash/v3/summary/${shiftId}`, {
                 headers: { 'Authorization': `Bearer ${token}` },
                 cache: 'no-store'
             });
@@ -88,7 +88,7 @@ export const CashService = {
     getMovements: async (shiftId: string): Promise<CashMovement[]> => {
         const token = await getToken();
         try {
-            const res = await fetch(`${API_URL}/cash/v2/movements/${shiftId}`, {
+            const res = await fetch(`${API_URL}/cash/v3/movements/${shiftId}`, {
                 headers: { 'Authorization': `Bearer ${token}` },
                 next: {
                     tags: [`movements-${shiftId}`],

@@ -1,25 +1,16 @@
 //src/auth/currentUser.ts
 import "server-only";
-import { UserSchema } from "../schemas";
 import getToken from "./token";
+import { userService } from "@/services/user-v3.service";
 
+// Usuario autenticado (perfil v3). Devuelve null si no hay sesión o el token no es válido.
 export async function getCurrentUser() {
     const token = await getToken();
-    // console.log("Token:", token);
     if (!token) return null;
 
-    const url = `${process.env.API_URL}/auth/user`;
-    const req = await fetch(url, {
-        headers: {
-            'Authorization': `Bearer ${token}`
-        }
-    })
-    const Response = await req.json()
-    // console.log("Response:", Response);
-    const ResponseValidation = UserSchema.safeParse(Response);
-    // console.log("ResponseValidation:", ResponseValidation);
-    if (!ResponseValidation.success) {
-        return null
+    try {
+        return await userService.getProfile(token);
+    } catch {
+        return null;
     }
-    return ResponseValidation.data;
 }

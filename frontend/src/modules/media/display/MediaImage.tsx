@@ -73,7 +73,7 @@ export function MediaImage({
 
     return (
       <div
-        className={`flex flex-col items-center justify-center gap-2 bg-muted text-muted-foreground border border-border/40 rounded-lg ${className}`}
+        className={`flex flex-col items-center justify-center gap-2 bg-surface-secondary text-text-tertiary border border-border-primary/40 rounded-lg ${className}`}
         role="img"
         aria-label={alt}
         style={!fill && width && height ? { width, height } : undefined}
@@ -97,10 +97,10 @@ export function MediaImage({
     <div className={containerClasses} style={!fill ? { width, height } : undefined}>
       {!isLoaded && (
         <div
-          className="absolute inset-0 z-10 flex items-center justify-center bg-muted animate-pulse"
+          className="absolute inset-0 z-10 flex items-center justify-center bg-surface-secondary animate-pulse"
           aria-hidden="true"
         >
-          <ImageIcon className="h-5 w-5 text-muted-foreground/40 animate-bounce" />
+          <ImageIcon className="h-5 w-5 text-text-tertiary/40 animate-bounce" />
         </div>
       )}
       <Image

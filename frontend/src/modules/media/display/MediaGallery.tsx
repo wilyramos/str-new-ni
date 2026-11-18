@@ -89,9 +89,9 @@ export function MediaGallery({
               aria-label={`Ver ${item.resourceType === 'video' ? 'video' : 'imagen'} ${index + 1}`}
               className={[
                 `relative w-full overflow-hidden rounded-md ${aspectClass}`,
-                'block bg-muted',
+                'block bg-surface-secondary',
                 lightbox
-                  ? 'cursor-pointer hover:opacity-90 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+                  ? 'cursor-pointer hover:opacity-90 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent'
                   : 'cursor-default',
               ].join(' ')}
             >
@@ -124,7 +124,7 @@ export function MediaGallery({
               type="button"
               onClick={() => openLightbox(maxVisible!)}
               aria-label={`Ver ${hiddenCount} archivos más`}
-              className={`relative w-full overflow-hidden rounded-md ${aspectClass} bg-muted flex items-center justify-center hover:bg-muted/80 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring`}
+              className={`relative w-full overflow-hidden rounded-md ${aspectClass} bg-surface-secondary flex items-center justify-center hover:bg-surface-secondary/80 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent`}
             >
               {media[maxVisible!] && (
                 <MediaImage
@@ -135,7 +135,7 @@ export function MediaGallery({
                   className="absolute inset-0 opacity-40"
                 />
               )}
-              <span className="relative z-10 text-xl font-semibold text-foreground">
+              <span className="relative z-10 text-xl font-semibold text-text-primary">
                 +{hiddenCount}
               </span>
             </button>

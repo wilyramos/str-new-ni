@@ -1,5 +1,7 @@
 // File: frontend/src/services/order-v3.service.ts
-import { HttpClient, apiHttpClient } from "@/src/lib/http-client";
+import { z } from "zod";
+import { HttpClient, apiHttpClient } from "@/lib/http-client";
+import { OrderResponseSchema as AdminOrderSchema } from "@/schemas/order.schema";
 import { 
     OrderResponseSchema, 
     OrderResponse, 
@@ -42,6 +44,39 @@ export class OrderService {
             data: parsed.data,
             total: parsed.total
         };
+    }
+
+    // ── Administración (solo lectura y estado; el resto de operaciones se gestiona en /orders/v3) ──
+
+    async listAdmin(
+        filters: { status?: string; email?: string; page?: number; limit?: number; from?: string; to?: string },
+        token: string
+    ) {
+        const params = new URLSearchParams();
+        for (const [key, value] of Object.entries(filters)) {
+            if (value !== undefined && value !== null && value !== "") params.set(key, String(value));
+        }
+        const response = await this.http.get<unknown>(`/orders/v3?${params.toString()}`, {
+            token,
+            cache: "no-store",
+        });
+        const parsed = z
+            .object({
+                data: z.array(AdminOrderSchema),
+                meta: z.object({ total: z.number(), page: z.number(), pages: z.number(), limit: z.number().optional() }),
+            })
+            .parse(response);
+        return { orders: parsed.data, meta: parsed.meta };
+    }
+
+    async getById(id: string, token: string) {
+        const response = await this.http.get<unknown>(`/orders/v3/${id}`, { token, cache: "no-store" });
+        return ApiResponseSchema(AdminOrderSchema).parse(response).data;
+    }
+
+    async updateStatus(id: string, status: string, reason: string | undefined, token: string) {
+        const response = await this.http.patch<unknown>(`/orders/v3/${id}/status`, { status, reason }, { token });
+        return ApiResponseSchema(AdminOrderSchema).parse(response).data;
     }
 }
 

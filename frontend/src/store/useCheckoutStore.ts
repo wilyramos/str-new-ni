@@ -3,7 +3,7 @@
 */
 import { create } from 'zustand';
 import { createSaleAction, createQuoteAction } from '../actions/sale-actions';
-import { CreateSalePayload, Sale } from '@/src/schemas/sale.schema';
+import { CreateSalePayload, Sale } from '@/schemas/sale.schema';
 import { CartItem } from './usePosStore';
 
 interface CheckoutState {

@@ -51,7 +51,7 @@ export const collectionService = {
     },
 
     async getById(id: string): Promise<Collection> {
-        const res = await fetch(`${API_URL}/collections/${id}`, {
+        const res = await fetch(`${API_URL}/collections/v3/${id}`, {
             headers: await authHeaders(false),
             cache: "no-store",
         });
@@ -60,7 +60,7 @@ export const collectionService = {
     },
 
     async create(payload: CreateCollectionPayload): Promise<Collection> {
-        const res = await fetch(`${API_URL}/collections`, {
+        const res = await fetch(`${API_URL}/collections/v3`, {
             method: "POST",
             headers: await authHeaders(),
             body: JSON.stringify(payload),
@@ -73,7 +73,7 @@ export const collectionService = {
     },
 
     async update(id: string, payload: UpdateCollectionPayload): Promise<Collection> {
-        const res = await fetch(`${API_URL}/collections/${id}`, {
+        const res = await fetch(`${API_URL}/collections/v3/${id}`, {
             method: "PUT",
             headers: await authHeaders(),
             body: JSON.stringify(payload),
@@ -86,7 +86,7 @@ export const collectionService = {
     },
 
     async delete(id: string): Promise<Collection> {
-        const res = await fetch(`${API_URL}/collections/${id}`, {
+        const res = await fetch(`${API_URL}/collections/v3/${id}`, {
             method: "DELETE",
             headers: await authHeaders(false),
         });
@@ -100,7 +100,7 @@ export const collectionService = {
     // ─── PRODUCTOS ────────────────────────────────────────────────────────────
 
     async addProducts(id: string, productIds: string[]): Promise<void> {
-        const res = await fetch(`${API_URL}/collections/${id}/products`, {
+        const res = await fetch(`${API_URL}/collections/v3/${id}/products`, {
             method: "POST",
             headers: await authHeaders(),
             body: JSON.stringify({ productIds }),
@@ -109,7 +109,7 @@ export const collectionService = {
     },
 
     async removeProduct(id: string, productId: string): Promise<void> {
-        const res = await fetch(`${API_URL}/collections/${id}/products/${productId}`, {
+        const res = await fetch(`${API_URL}/collections/v3/${id}/products/${productId}`, {
             method: "DELETE",
             headers: await authHeaders(false),
         });
@@ -125,7 +125,7 @@ export const collectionService = {
         pagination: { total: number; page: number; limit: number; pages: number };
     }> {
         const res = await fetch(
-            `${API_URL}/collections/${id}/products/list?page=${page}&limit=${limit}`,
+            `${API_URL}/collections/v3/${id}/products/list?page=${page}&limit=${limit}`,
             { headers: await authHeaders(false), cache: "no-store" }
         );
         if (!res.ok) throw new Error("Error al obtener los productos de la colección");
@@ -139,7 +139,7 @@ export const collectionService = {
 
     async getBySlug(slug: string, page = 1, limit = 20): Promise<CollectionDetailResponse> {
         const res = await fetch(
-            `${API_URL}/collections/public/${slug}?page=${page}&limit=${limit}`,
+            `${API_URL}/collections/v3/public/${slug}?page=${page}&limit=${limit}`,
             { next: { tags: [`collection-${slug}`] } }
         );
         if (!res.ok) throw new Error("Colección no encontrada");
@@ -148,7 +148,7 @@ export const collectionService = {
 
     async getActivePromotions(): Promise<Collection[]> {
         const res = await fetch(
-            `${API_URL}/collections/public/promotions`,
+            `${API_URL}/collections/v3/public/promotions`,
             { next: { tags: ["promotions-active"] } }
         );
         if (!res.ok) throw new Error("Error al obtener las promociones activas");
@@ -157,7 +157,7 @@ export const collectionService = {
 
     async getHomepageSections(): Promise<HomepageSection[]> {
         const res = await fetch(
-            `${API_URL}/collections/public/homepage`,
+            `${API_URL}/collections/v3/public/homepage`,
             { next: { tags: ["homepage-sections"] } }
         );
         if (!res.ok) throw new Error("Error al obtener las secciones del homepage");
@@ -165,7 +165,7 @@ export const collectionService = {
     },
 
     async updateGeneralOrder(orderedIds: string[]): Promise<void> {
-        const res = await fetch(`${API_URL}/collections/reorder/general`, {
+        const res = await fetch(`${API_URL}/collections/v3/reorder/general`, {
             method: "PUT",
             headers: await authHeaders(),
             body: JSON.stringify({ orderedIds }),
@@ -177,7 +177,7 @@ export const collectionService = {
     },
 
     async updateHomepageOrder(orderedIds: string[]): Promise<void> {
-        const res = await fetch(`${API_URL}/collections/reorder/homepage`, {
+        const res = await fetch(`${API_URL}/collections/v3/reorder/homepage`, {
             method: "PUT",
             headers: await authHeaders(),
             body: JSON.stringify({ orderedIds }),
@@ -194,7 +194,7 @@ export const collectionService = {
 export async function getActiveCollections(): Promise<Collection[]> {
     try {
         const res = await fetch(
-            `${API_URL}/collections/public/active`,
+            `${API_URL}/collections/v3/public/active`,
             { 
                 next: { 
                     tags: ["collections-list"] 

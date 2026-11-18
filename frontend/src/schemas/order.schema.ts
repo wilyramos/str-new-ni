@@ -1,7 +1,7 @@
 // File: frontend/src/schemas/order.schema.ts
 
 import { z } from "zod";
-import { productSchema } from "./product.schema";
+import { ProductSchema } from "./product.schema";
 
 // ============================================================================
 // ── ENUMS DE CONTROL (Espejo del Backend)
@@ -79,7 +79,7 @@ export const CartItemInputSchema = z.object({
 export type CartItemInput = z.infer<typeof CartItemInputSchema>;
 
 export const OrderItemResponseSchema = z.object({
-    productId:         z.union([z.string().regex(/^[0-9a-fA-F]{24}$/), productSchema]),
+    productId:         z.union([z.string().regex(/^[0-9a-fA-F]{24}$/), ProductSchema]),
     variantId:         z.string().optional(),
     variantAttributes: z.record(z.string(), z.string()).optional(),
     quantity:          z.number().int().positive(),

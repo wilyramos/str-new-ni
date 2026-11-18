@@ -5,7 +5,7 @@
 */
 
 import { create } from 'zustand';
-import { Product, ProductVariant } from "@/src/schemas/product.schema";
+import { Product, Variant } from "@/schemas/product.schema";
 
 export interface CartItem {
     productId: string;
@@ -30,7 +30,7 @@ interface PosState {
     paymentMethod: string;
 
     // --- ACCIONES DEL CARRITO ---
-    addToCart: (product: Product, variant?: ProductVariant) => void;
+    addToCart: (product: Product, variant?: Variant) => void;
     removeFromCart: (productId: string, variantId?: string) => void;
     updateQuantity: (productId: string, quantity: number, variantId?: string) => void;
     clearCart: () => void;

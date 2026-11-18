@@ -6,7 +6,7 @@
 
 import "server-only";
 import getToken from "../auth/token";
-import { saleSchema, Sale } from "@/src/schemas/sale.schema";
+import { saleSchema, Sale } from "@/schemas/sale.schema";
 import { z } from "zod";
 
 /**

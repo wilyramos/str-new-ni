@@ -10,7 +10,7 @@ export class ClaimService {
      */
     static async createPublicClaim(data: ClaimFormValues): Promise<{ success: boolean; data?: Claim; error?: string }> {
         try {
-            const res = await fetch(`${API_URL}/claims`, {
+            const res = await fetch(`${API_URL}/claims/v3`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(data),
@@ -36,7 +36,7 @@ export class ClaimService {
                 numeroDocumento: credentials.numeroDocumento
             });
 
-            const res = await fetch(`${API_URL}/claims/track?${params.toString()}`, {
+            const res = await fetch(`${API_URL}/claims/v3/track?${params.toString()}`, {
                 method: "GET",
                 headers: { "Content-Type": "application/json" },
                 next: { revalidate: 0 } // No almacenar en caché consultas de tracking dinámicas
@@ -64,7 +64,7 @@ export class ClaimService {
         if (filters.page) params.append("page", String(filters.page));
         if (filters.limit) params.append("limit", String(filters.limit));
 
-        const res = await fetch(`${API_URL}/claims?${params.toString()}`, {
+        const res = await fetch(`${API_URL}/claims/v3?${params.toString()}`, {
             headers: { "Authorization": `Bearer ${session.token}` },
             next: { tags: ["admin-claims"] } // Tag para revalidación bajo demanda
         });
@@ -82,7 +82,7 @@ export class ClaimService {
     static async getClaimById(id: string): Promise<Claim> {
         const session = await verifySession();
         
-        const res = await fetch(`${API_URL}/claims/${id}`, {
+        const res = await fetch(`${API_URL}/claims/v3/${id}`, {
             headers: { "Authorization": `Bearer ${session.token}` },
             next: { tags: [`claim-${id}`] }
         });
@@ -100,7 +100,7 @@ export class ClaimService {
         if (!token) return { success: false, error: "Sesión administrativa inválida o expirada" };
 
         try {
-            const res = await fetch(`${API_URL}/claims/${id}`, {
+            const res = await fetch(`${API_URL}/claims/v3/${id}`, {
                 method: "PATCH",
                 headers: {
                     "Content-Type": "application/json",

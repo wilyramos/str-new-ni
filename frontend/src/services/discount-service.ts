@@ -1,6 +1,6 @@
 // File: frontend/src/services/discount-service.ts
 
-import { HttpClient, apiHttpClient } from "@/src/lib/http-client";
+import { HttpClient, apiHttpClient } from "@/lib/http-client";
 import {
     DiscountSchema,
     ValidateCouponResponseSchema,
@@ -46,7 +46,7 @@ export class DiscountService {
     // Método para obtener una promoción por su ID
     async getDiscountById(id: string, token?: string): Promise<DiscountResponse> {
         const SingleSchema = ApiResponseSchema(DiscountSchema);
-        const response = await this.http.get<unknown>(`/discounts/${id}`, {
+        const response = await this.http.get<unknown>(`/discounts/v3/${id}`, {
             token,
             cache: "no-store",
         });
@@ -56,14 +56,14 @@ export class DiscountService {
 
     async createDiscount(dto: CreateDiscountDTO, token?: string): Promise<DiscountResponse> {
         const SingleSchema = ApiResponseSchema(DiscountSchema);
-        const response = await this.http.post<unknown>("/discounts", dto, { token });
+        const response = await this.http.post<unknown>("/discounts/v3", dto, { token });
         const parsed = SingleSchema.parse(response);
         return parsed.data;
     }
 
     async toggleStatus(id: string, token?: string): Promise<DiscountResponse> {
         const SingleSchema = ApiResponseSchema(DiscountSchema);
-        const response = await this.http.patch<unknown>(`/discounts/${id}/toggle`, undefined, {
+        const response = await this.http.patch<unknown>(`/discounts/v3/${id}/toggle`, undefined, {
             token,
         });
         const parsed = SingleSchema.parse(response);
@@ -71,7 +71,7 @@ export class DiscountService {
     }
 
     async deleteDiscount(id: string, token?: string): Promise<void> {
-        await this.http.delete(`/discounts/${id}`, { token });
+        await this.http.delete(`/discounts/v3/${id}`, { token });
     }
 
     // Evaluación automática al actualizar el carrito
@@ -80,7 +80,7 @@ export class DiscountService {
         cartItems: ValidateCouponItem[]
     ): Promise<EvaluateAutomaticResponse> {
         const SingleSchema = ApiResponseSchema(EvaluateAutomaticResponseSchema);
-        const response = await this.http.post<unknown>("/discounts/evaluate-automatic", {
+        const response = await this.http.post<unknown>("/discounts/v3/evaluate-automatic", {
             subtotal,
             cartItems,
         });
@@ -96,7 +96,7 @@ export class DiscountService {
         userId?: string
     ): Promise<ValidateCouponResponse> {
         const SingleSchema = ApiResponseSchema(ValidateCouponResponseSchema);
-        const response = await this.http.post<unknown>("/discounts/validate", {
+        const response = await this.http.post<unknown>("/discounts/v3/validate", {
             code,
             subtotal,
             cartItems,
@@ -109,7 +109,7 @@ export class DiscountService {
     async getDiscountAnalytics(code: string, token?: string): Promise<DiscountAnalyticsResponse> {
         const SingleSchema = ApiResponseSchema(DiscountAnalyticsResponseSchema);
         const response = await this.http.get<unknown>(
-            `/discounts/${encodeURIComponent(code)}/analytics`,
+            `/discounts/v3/${encodeURIComponent(code)}/analytics`,
             { token, cache: "no-store" }
         );
         const parsed = SingleSchema.parse(response);
@@ -119,7 +119,7 @@ export class DiscountService {
     async getAutomaticDiscountsForProduct(productId: string, token?: string): Promise<DiscountResponse[]> {
         try {
             const SingleSchema = ApiResponseSchema(z.array(DiscountSchema));
-            const response = await this.http.get<unknown>(`/discounts/product/${productId}/automatic`, {
+            const response = await this.http.get<unknown>(`/discounts/v3/product/${productId}/automatic`, {
                 token,
                 cache: "no-store",
             });

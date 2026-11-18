@@ -62,8 +62,20 @@ export const customerSnapshotSchema = z.object({
     direccion: z.string().optional(),
 });
 
+// Producto dentro de una venta: ID o producto poblado (no una persona)
+const populatedProductField = z.union([
+    z.string(),
+    z.object({
+        _id: z.string(),
+        nombre: z.string().optional(),
+        sku: z.string().optional(),
+        barcode: z.string().optional(),
+        imagenes: z.array(z.string()).optional(),
+    }).passthrough(),
+]);
+
 export const saleItemSchema = z.object({
-    product: populatedField,
+    product: populatedProductField,
     variantId: z.string().optional(),
     quantity: z.number().min(1, "Quantity must be at least 1"),
     price: z.number().min(0, "Price cannot be negative"),
@@ -156,3 +168,17 @@ export type Sale = z.infer<typeof saleSchema>;
 export type SaleItem = z.infer<typeof saleItemSchema>;
 export type CreateSalePayload = z.infer<typeof createSaleSchema>;
 export type CustomerSnapshot = z.infer<typeof customerSnapshotSchema>;
+// ── Recibo y listado de ventas (POS) ─────────────────────────────────────────
+
+export const receiptTypeSchema = z.enum(["TICKET", "BOLETA", "FACTURA"]).optional();
+export type TReceiptType = z.infer<typeof receiptTypeSchema>;
+
+export const SalesPageSchema = z.object({
+    sales: z.array(saleSchema),
+    totalSales: z.number(),
+    totalAmount: z.number(),
+    totalPages: z.number(),
+    currentPage: z.number(),
+});
+
+export type SalesPage = z.infer<typeof SalesPageSchema>;

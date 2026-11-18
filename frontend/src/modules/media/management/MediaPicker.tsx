@@ -105,17 +105,17 @@ export function MediaPicker({
                 className={[
                     'fixed z-50 inset-x-4 top-[5%] bottom-[5%]',
                     'mx-auto max-w-4xl w-full',
-                    'flex flex-col rounded-xl border border-border bg-background shadow-2xl outline-none',
+                    'flex flex-col rounded-xl border border-border-primary bg-surface-primary shadow-2xl outline-none',
                 ].join(' ')}
             >
                 {/* ── Header ──────────────────────────────────────────────────── */}
-                <div className="flex items-center justify-between px-5 py-4 border-b border-border shrink-0">
+                <div className="flex items-center justify-between px-5 py-4 border-b border-border-primary shrink-0">
                     <div>
-                        <h2 id={`${componentId}-title`} className="text-base font-semibold text-foreground">
+                        <h2 id={`${componentId}-title`} className="text-base font-semibold text-text-primary">
                             Seleccionar archivos
                         </h2>
-                        <p className="text-xs text-muted-foreground mt-0.5 font-medium">
-                            Carpeta: <span className="text-foreground font-semibold">{folderLabel}</span>
+                        <p className="text-xs text-text-tertiary mt-0.5 font-medium">
+                            Carpeta: <span className="text-text-primary font-semibold">{folderLabel}</span>
                             {multiple && ` · Máx. ${maxSelectable} archivos`}
                         </p>
                     </div>
@@ -124,7 +124,7 @@ export function MediaPicker({
                         type="button"
                         onClick={onClose}
                         aria-label="Cerrar selector de medios"
-                        className="flex items-center justify-center w-8 h-8 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        className="flex items-center justify-center w-8 h-8 rounded-md text-text-tertiary hover:text-text-primary hover:bg-surface-secondary transition-colors outline-none focus-visible:ring-2 focus-visible:ring-brand-accent"
                     >
                         ✕
                     </button>
@@ -132,7 +132,7 @@ export function MediaPicker({
 
                 {/* ── Toolbar de Selección Múltiple ── */}
                 {multiple && list.media.length > 0 && (
-                    <div className="flex items-center justify-between px-5 py-2.5 border-b border-border/60 bg-muted/40 text-muted-foreground shrink-0 select-none">
+                    <div className="flex items-center justify-between px-5 py-2.5 border-b border-border-primary/60 bg-surface-secondary/40 text-text-tertiary shrink-0 select-none">
                         <span className="text-xs font-medium">
                             {picker.selectionCount > 0
                                 ? `${picker.selectionCount} seleccionado${picker.selectionCount > 1 ? 's' : ''}`
@@ -146,7 +146,7 @@ export function MediaPicker({
                                     onClick={picker.clearSelection}
                                     // Corregido: Reemplazado el atributo inválido por la directiva disabled nativa de HTML
                                     disabled={list.media.length === 0}
-                                    className="text-xs font-semibold text-muted-foreground hover:text-foreground outline-none focus-visible:underline disabled:opacity-40"
+                                    className="text-xs font-semibold text-text-tertiary hover:text-text-primary outline-none focus-visible:underline disabled:opacity-40"
                                 >
                                     Limpiar
                                 </button>
@@ -155,7 +155,7 @@ export function MediaPicker({
                                 type="button"
                                 onClick={() => picker.selectAll(list.media)}
                                 disabled={list.media.length === 0}
-                                className="text-xs font-semibold text-primary hover:text-primary/80 transition-colors outline-none focus-visible:underline disabled:opacity-40"
+                                className="text-xs font-semibold text-brand-primary hover:text-brand-primary/80 transition-colors outline-none focus-visible:underline disabled:opacity-40"
                             >
                                 Seleccionar todo
                             </button>
@@ -164,7 +164,7 @@ export function MediaPicker({
                 )}
 
                 {/* ── Grid Scrollable Corregido ── */}
-                <div className="flex-1 overflow-y-auto px-5 py-4 bg-muted/10">
+                <div className="flex-1 overflow-y-auto px-5 py-4 bg-surface-secondary/10">
                     <MediaGrid
                         media={list.media}
                         isLoading={list.isLoading}
@@ -182,8 +182,8 @@ export function MediaPicker({
                 </div>
 
                 {/* ── Footer ───────────────────────────────────────────────────── */}
-                <div className="flex items-center justify-between px-5 py-4 border-t border-border bg-background shrink-0 select-none">
-                    <p className="text-xs text-muted-foreground font-medium tabular-nums">
+                <div className="flex items-center justify-between px-5 py-4 border-t border-border-primary bg-surface-primary shrink-0 select-none">
+                    <p className="text-xs text-text-tertiary font-medium tabular-nums">
                         {list.total} archivo{list.total !== 1 ? 's' : ''} en total
                     </p>
 
@@ -191,7 +191,7 @@ export function MediaPicker({
                         <button
                             type="button"
                             onClick={onClose}
-                            className="rounded-md px-4 py-2 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            className="rounded-md px-4 py-2 text-sm font-medium text-text-tertiary hover:text-text-primary hover:bg-surface-secondary transition-colors outline-none focus-visible:ring-2 focus-visible:ring-brand-accent"
                         >
                             Cancelar
                         </button>
@@ -202,8 +202,8 @@ export function MediaPicker({
                             disabled={picker.selectionCount === 0}
                             className={[
                                 'rounded-md px-4 py-2 text-sm font-semibold outline-none',
-                                'bg-primary text-primary-foreground',
-                                'hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed',
+                                'bg-brand-primary text-text-inverse',
+                                'hover:bg-brand-primary/90 disabled:opacity-50 disabled:cursor-not-allowed',
                                 'transition-colors focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2',
                             ].join(' ')}
                         >

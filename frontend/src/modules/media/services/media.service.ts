@@ -133,7 +133,7 @@ export const MediaService = {
       xhr.addEventListener('error', () => reject(new Error('Error de red al subir los archivos')));
       xhr.addEventListener('abort', () => reject(new Error('Subida cancelada por el usuario')));
 
-      xhr.open('POST', getRequestUrl('/media/upload'));
+      xhr.open('POST', getRequestUrl('/media/v3/upload'));
       xhr.send(formData);
     });
   },
@@ -147,7 +147,7 @@ export const MediaService = {
   ): Promise<MediaListResponse> {
     const { folder, page = 1, limit = 20 } = params;
 
-    const pathUrl = getRequestUrl('/media');
+    const pathUrl = getRequestUrl('/media/v3');
     const baseOrigin = pathUrl.startsWith('/') && !IS_SERVER
       ? window.location.origin
       : undefined;
@@ -220,7 +220,7 @@ export const MediaService = {
    * Obtiene la metadata de un medio específico por su ID único de MongoDB.
    */
   async getById(id: string, customHeaders?: HeadersInit): Promise<Media> {
-    const res = await fetch(getRequestUrl(`/media?id=${id}`), {
+    const res = await fetch(getRequestUrl(`/media/v3?id=${id}`), {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
@@ -235,7 +235,7 @@ export const MediaService = {
    * Elimina un medio permanentemente (Cloudinary + Base de Datos).
    */
   async deleteById(id: string, customHeaders?: HeadersInit): Promise<DeleteMediaResponse> {
-    const res = await fetch(getRequestUrl(`/media?id=${id}`), {
+    const res = await fetch(getRequestUrl(`/media/v3?id=${id}`), {
       method: 'DELETE',
       headers: {
         'Content-Type': 'application/json',

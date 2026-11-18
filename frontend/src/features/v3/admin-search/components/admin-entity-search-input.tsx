@@ -62,7 +62,7 @@ export function AdminEntitySearchInput<T>({
         <div className={cn("space-y-3", className)}>
             {/* Cabecera / Botón de Acción */}
             <div className="flex items-center justify-between">
-                <span className="text-sm font-medium text-zinc-900">
+                <span className="text-sm font-medium text-text-primary">
                     Seleccionados ({selectedItems.length})
                 </span>
                 <Button 
@@ -78,7 +78,7 @@ export function AdminEntitySearchInput<T>({
 
             {/* Lista de Seleccionados */}
             {selectedItems.length === 0 ? (
-                <div className="text-sm text-zinc-400 text-center py-6 bg-zinc-50 border border-dashed border-zinc-200 rounded-lg">
+                <div className="text-sm text-text-tertiary text-center py-6 bg-brand-secondary-light border border-dashed border-border-primary rounded-lg">
                     {emptyMessage}
                 </div>
             ) : (
@@ -88,10 +88,10 @@ export function AdminEntitySearchInput<T>({
                         return (
                             <div 
                                 key={keyExtractor(item)} 
-                                className="flex items-center gap-3 bg-white border border-zinc-200 p-2 rounded-lg pr-3 group"
+                                className="flex items-center gap-3 bg-white border border-border-primary p-2 rounded-lg pr-3 group"
                             >
                                 {/* Imagen Miniatura */}
-                                <div className="h-10 w-10 flex-shrink-0 bg-zinc-100 rounded border border-zinc-200 overflow-hidden flex items-center justify-center">
+                                <div className="h-10 w-10 flex-shrink-0 bg-surface-secondary rounded border border-border-primary overflow-hidden flex items-center justify-center">
                                     {cardData.imageUrl ? (
                                         <Image 
                                             src={cardData.imageUrl} 
@@ -102,17 +102,17 @@ export function AdminEntitySearchInput<T>({
                                             unoptimized
                                         />
                                     ) : (
-                                        <ImageIcon className="w-4 h-4 text-zinc-300" />
+                                        <ImageIcon className="w-4 h-4 text-text-disabled" />
                                     )}
                                 </div>
                                 
                                 {/* Info */}
                                 <div className="flex-1 min-w-0 flex flex-col justify-center">
-                                    <span className="truncate text-sm font-medium text-zinc-900 leading-tight">
+                                    <span className="truncate text-sm font-medium text-text-primary leading-tight">
                                         {cardData.title}
                                     </span>
                                     {cardData.subtitle && (
-                                        <span className="truncate text-xs text-zinc-500 mt-0.5">
+                                        <span className="truncate text-xs text-text-tertiary mt-0.5">
                                             {cardData.subtitle}
                                         </span>
                                     )}
@@ -122,7 +122,7 @@ export function AdminEntitySearchInput<T>({
                                 <button 
                                     type="button" 
                                     onClick={() => handleRemove(item)} 
-                                    className="text-zinc-400 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity p-1"
+                                    className="text-text-tertiary hover:text-status-error opacity-0 group-hover:opacity-100 transition-opacity p-1"
                                 >
                                     <X className="w-4 h-4" />
                                 </button>

@@ -1,13 +1,11 @@
 import "server-only";
-
-
+import { cache } from "react";
 import getToken from "../auth/token";
-import { apiProductListSchema, productsResponseAllSchema, ApiProductsSchema } from "@/src/schemas";
+import { ProductSchema, ProductsSchema, ProductsPageSchema, ProductsPageWithFiltersSchema, ProductSlugListSchema, CatalogResponseSchema, type CatalogResponse } from "@/schemas/product.schema";
 
+// Lecturas públicas de catálogo, tienda y colecciones (consumen /products/v3 y /catalog/v3).
 // new
 
-import { ApiProductWithCategorySchema, productsAPIResponse, productsWithCategoryAPIResponse, productsApiResponseWithFilters } from "@/src/schemas";
-import { cache } from "react";
 
 
 export const getProduct = async (id: string) => {
@@ -26,7 +24,7 @@ export const getProduct = async (id: string) => {
         return null;
     }
 
-    const product = ApiProductWithCategorySchema.parse(json);
+    const product = ProductSchema.parse(json);
     return product;
 };
 
@@ -42,7 +40,7 @@ export const GetProductsBySlug = async (slug: string) => {
 
     const json = await req.json();
     // console.log("Producto obtenido por slug:", json);
-    const product = ApiProductWithCategorySchema.parse(json);
+    const product = ProductSchema.parse(json);
     return product;
 };
 
@@ -96,7 +94,7 @@ export const getProductsByFilter = async ({
     }
 
     const json = await req.json();
-    const products = productsAPIResponse.parse(json);
+    const products = ProductsPageSchema.parse(json);
     return products;
 };
 
@@ -116,7 +114,7 @@ export const searchProducts = async ({ query, page, limit }: {
     }
 
     const json = await req.json();
-    const products = productsWithCategoryAPIResponse.parse(json);
+    const products = ProductsPageSchema.parse(json);
     return products;
 }
 
@@ -170,7 +168,7 @@ export const getProductsMainPage = async ({
 
     const json = await req.json();
 
-    const products = productsApiResponseWithFilters.parse(json);
+    const products = ProductsPageWithFiltersSchema.parse(json);
     return products;
 };
 
@@ -207,7 +205,7 @@ export const getOffers = cache(async ({ page = 1, limit = 12 }: GetOffersParams 
         // Validamos con Zod. 
         // Aunque el endpoint de ofertas quizás no devuelva "filtros" complejos, 
         // la estructura paginada (products, totalPages, etc.) es compatible con este esquema.
-        const result = productsApiResponseWithFilters.parse(json);
+        const result = ProductsPageWithFiltersSchema.parse(json);
         return result;
 
     } catch (error) {
@@ -235,7 +233,7 @@ export const getAllProductsSlug = async ({ q }: GetProductListParams) => {
 
         const json = await req.json();
         console.log("Respuesta cruda de la API para lista de productos:", json);
-        const products = apiProductListSchema.parse(json);
+        const products = ProductsSchema.parse(json);
         console.log("Productos obtenidos para lista:", products.length);
         return products;
     } catch (error) {
@@ -258,7 +256,7 @@ export const getNewProducts = async () => {
 
     const json = await req.json();
 
-    const products = productsAPIResponse.parse(json);
+    const products = ProductsPageSchema.parse(json);
 
     return products;
 };
@@ -276,7 +274,7 @@ export const getDestacadosProducts = async () => {
     }
 
     const json = await req.json();
-    const products = productsAPIResponse.parse(json);
+    const products = ProductsPageSchema.parse(json);
     return products;
 };
 
@@ -292,7 +290,7 @@ export const getFrontPageProducts = async () => {
     }
 
     const json = await req.json();
-    const products = productsAPIResponse.parse(json);
+    const products = ProductsPageSchema.parse(json);
     return products;
 };
 
@@ -309,7 +307,7 @@ export const getProductsRelated = async (slug: string) => {
 
     const json = await req.json();
     // console.log("Productos relacionados obtenidos:", json);
-    const products = ApiProductsSchema.parse(json);
+    const products = ProductsSchema.parse(json);
     return products;
 
 }
@@ -350,7 +348,7 @@ export const getProductsByAdmin = async (filters: GetProductsByAdminParams = {})
 
     if (!req.ok) return null;
     const json = await req.json();
-    return productsAPIResponse.parse(json);
+    return ProductsPageSchema.parse(json);
 };
 
 
@@ -364,7 +362,7 @@ export const GetAllProductsSlug = async () => {
     }
 
     const json = await req.json();
-    const parsed = productsResponseAllSchema.safeParse(json);
+    const parsed = ProductSlugListSchema.safeParse(json);
     if (!parsed.success) {
         console.error("Error validando productos:", parsed.error);
         return [];
@@ -382,7 +380,7 @@ export const getProductsByBrandSlug = async (brandSlug: string) => {
     }
 
     const json = await req.json();
-    const products = productsApiResponseWithFilters.parse(json);
+    const products = ProductsPageWithFiltersSchema.parse(json);
     return products;
 }
 
@@ -434,7 +432,7 @@ export const getProductsForCatalog = async (
         const json = await req.json();
 
         // 4. Validación con Zod (Tu esquema actualizado con filters como objeto)
-        const data = productsApiResponseWithFilters.parse(json);
+        const data = ProductsPageWithFiltersSchema.parse(json);
 
         // 5. Construcción de Contexto para SEO (Títulos Dinámicos)
         // Intentamos encontrar el "Nombre Bonito" (ej: "Apple") basándonos en los slugs de la URL
@@ -466,6 +464,170 @@ export const getProductsForCatalog = async (
 
     } catch (error) {
         console.error("Error en getProductsForCatalog:", error);
+        return null;
+    }
+};
+
+
+
+export const getCatalogData = async (
+    slugs: string[],
+    searchParams: { [key: string]: string | string[] | undefined }
+): Promise<CatalogResponse | null> => {
+
+    try {
+        // 1. Construir URLSearchParams
+        const params = new URLSearchParams();
+
+        // Pasar los slugs como string separado por comas
+        if (slugs.length > 0) {
+            params.append("slugs", slugs.join(","));
+        }
+
+        // Pasar el resto de filtros (color, precio, sort, page)
+        Object.entries(searchParams).forEach(([key, value]) => {
+            if (value === undefined || value === null) return;
+            if (Array.isArray(value)) {
+                value.forEach(v => params.append(key, v));
+            } else {
+                params.append(key, value);
+            }
+        });
+
+        // 2. Llamada al Backend
+        const url = `${process.env.API_URL}/products/v3/catalog/resolve?${params.toString()}`;
+
+        const res = await fetch(url, {
+            method: "GET",
+            // next: { revalidate: 60 * 60 }, // Cachear 1 hora
+        });
+
+        if (!res.ok) {
+            console.error(`Catalog API Error: ${res.status}`);
+            return null;
+        }
+
+        const json = await res.json();
+        const result = CatalogResponseSchema.parse(json);
+        return result;
+
+    } catch (error) {
+        console.error("Error fetching catalog data:", error);
+        return null;
+    }
+};
+
+/**
+ * Obtiene específicamente el catálogo de OFERTAS.
+ * Apunta a un endpoint dedicado para mejor performance y lógica de negocio.
+ */
+export const getCatalogDataOffers = async (
+    searchParams: { [key: string]: string | string[] | undefined }
+): Promise<CatalogResponse | null> => {
+
+    try {
+        const params = new URLSearchParams();
+
+        // Mapeamos los searchParams a query string
+        Object.entries(searchParams).forEach(([key, value]) => {
+            if (value === undefined || value === null) return;
+            if (Array.isArray(value)) {
+                value.forEach(v => params.append(key, v));
+            } else {
+                params.append(key, value);
+            }
+        });
+
+        // 🔥 Petición a endpoint DEDICADO
+        const url = `${process.env.API_URL}/products/v3/offers/all?${params.toString()}`;
+
+        const res = await fetch(url, {
+            method: "GET",
+            cache: "no-store",
+            // next: { revalidate: 60 * 30 },
+        });
+
+        if (!res.ok) {
+            console.error(`Offers API Error: ${res.status}`);
+            return null;
+        }
+
+        const json = await res.json();
+
+        // Validamos con el mismo esquema para poder reusar el CatalogLayout
+        return CatalogResponseSchema.parse(json);
+
+    } catch (error) {
+        console.error("Error fetching offers data:", error);
+        return null;
+    }
+};
+
+
+
+export const getCatalogDataNewArrivals = async (
+    searchParams: { [key: string]: string | string[] | undefined }
+): Promise<CatalogResponse | null> => {
+    try {
+        const params = new URLSearchParams();
+        Object.entries(searchParams).forEach(([key, value]) => {
+            if (value === undefined || value === null) return;
+            if (Array.isArray(value)) value.forEach(v => params.append(key, v));
+            else params.append(key, value);
+        });
+
+        // Apunta al endpoint de novedades
+        const url = `${process.env.API_URL}/products/v3/newarrivals/all?${params.toString()}`;
+
+        const res = await fetch(url, {
+            method: "GET",
+            // Novedades no cambia cada minuto, podemos cachear un poco más
+            // next: { revalidate: 3600 } // 1 hora
+        });
+
+        if (!res.ok) return null;
+        const json = await res.json();
+        return CatalogResponseSchema.parse(json);
+
+    } catch (error) {
+        console.error("Error fetching news data:", error);
+        return null;
+    }
+};
+
+// Reemplaza la función getCatalogDataByCollection existente.
+// El endpoint se alinea con la ruta del backend: /collections/:slug/catalog
+
+export const getCatalogDataByCollection = async (
+    collectionSlug: string,
+    searchParams: { [key: string]: string | string[] | undefined }
+): Promise<CatalogResponse | null> => {
+    try {
+        const params = new URLSearchParams();
+        Object.entries(searchParams).forEach(([key, value]) => {
+            if (value === undefined || value === null) return;
+            if (Array.isArray(value)) value.forEach(v => params.append(key, v));
+            else params.append(key, value);
+        });
+
+        const url = `${process.env.API_URL}/products/v3/collections/${collectionSlug}/catalog?${params.toString()}`;
+
+        const res = await fetch(url, {
+            method: "GET",
+            next: { tags: [`collection-${collectionSlug}`] },
+            // next: { revalidate: 1800 }, // opcional: 30 min
+        });
+
+        if (!res.ok) {
+            console.error(`Collection Catalog API Error [${collectionSlug}]: ${res.status}`);
+            return null;
+        }
+
+        const json = await res.json();
+        return CatalogResponseSchema.parse(json);
+
+    } catch (error) {
+        console.error("Error fetching collection catalog:", error);
         return null;
     }
 };

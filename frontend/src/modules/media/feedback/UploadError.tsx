@@ -24,15 +24,15 @@ export function UploadError({
     <div
       role="alert"
       aria-live="polite"
-      className="w-full rounded-lg border border-destructive/40 bg-destructive/5 p-4 space-y-3 transition-all duration-200"
+      className="w-full rounded-lg border border-status-error/40 bg-status-error/5 p-4 space-y-3 transition-all duration-200"
     >
       {/* Error Global */}
       {hasGlobalError && (
         <div className="flex items-start gap-2">
-          <span className="text-destructive mt-0.5 shrink-0 select-none" aria-hidden="true">
+          <span className="text-status-error mt-0.5 shrink-0 select-none" aria-hidden="true">
             ⚠
           </span>
-          <p className="text-sm text-destructive font-medium break-words w-full">{globalError}</p>
+          <p className="text-sm text-status-error font-medium break-words w-full">{globalError}</p>
         </div>
       )}
 
@@ -40,7 +40,7 @@ export function UploadError({
       {hasFileErrors && (
         <div className="space-y-1.5">
           {!hasGlobalError && (
-            <p className="text-sm font-medium text-destructive">
+            <p className="text-sm font-medium text-status-error">
               {fileErrors.length} archivo{fileErrors.length > 1 ? 's' : ''} no se pudieron subir
             </p>
           )}
@@ -49,15 +49,15 @@ export function UploadError({
               <li 
                 // Clave compuesta única para evitar colisiones en reintentos mutables
                 key={`${err.filename}-${err.index}`} 
-                className="flex items-start gap-1.5 text-xs text-destructive/80 min-w-0 w-full"
+                className="flex items-start gap-1.5 text-xs text-status-error/80 min-w-0 w-full"
               >
                 <span className="shrink-0 mt-0.5 select-none" aria-hidden="true">
                   ·
                 </span>
                 <span className="break-all min-w-0 w-full">
-                  <span className="font-semibold text-destructive">{err.filename}</span>
+                  <span className="font-semibold text-status-error">{err.filename}</span>
                   {': '}
-                  <span className="text-destructive/90 break-words">{err.reason}</span>
+                  <span className="text-status-error/90 break-words">{err.reason}</span>
                 </span>
               </li>
             ))}
@@ -72,7 +72,7 @@ export function UploadError({
             <button
               type="button"
               onClick={onRetry}
-              className="text-sm font-semibold text-destructive underline-offset-4 hover:underline outline-none focus-visible:ring-2 focus-visible:ring-destructive rounded px-1 py-0.5 transition-shadow"
+              className="text-sm font-semibold text-status-error underline-offset-4 hover:underline outline-none focus-visible:ring-2 focus-visible:ring-status-error rounded px-1 py-0.5 transition-shadow"
             >
               Reintentar
             </button>
@@ -81,7 +81,7 @@ export function UploadError({
             <button
               type="button"
               onClick={onDismiss}
-              className="text-sm font-medium text-muted-foreground underline-offset-4 hover:underline outline-none focus-visible:ring-2 focus-visible:ring-ring rounded px-1 py-0.5 transition-shadow"
+              className="text-sm font-medium text-text-tertiary underline-offset-4 hover:underline outline-none focus-visible:ring-2 focus-visible:ring-brand-accent rounded px-1 py-0.5 transition-shadow"
             >
               Descartar
             </button>

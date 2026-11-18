@@ -1,8 +1,8 @@
 // File: frontend/src/services/checkout.service.ts
 
-import { apiHttpClient } from '@/src/lib/http-client';
-import type { CreateOrderDTO } from '@/src/schemas/order.schema';
-import type { CheckoutResponse, ChargeResponse, Culqi3DSParameters } from '@/src/types/checkout.types';
+import { apiHttpClient } from '@/lib/http-client';
+import type { CreateOrderDTO } from '@/schemas/order.schema';
+import type { CheckoutResponse, ChargeResponse, Culqi3DSParameters } from '@/types/checkout.types';
 
 export const CheckoutService = {
     /**

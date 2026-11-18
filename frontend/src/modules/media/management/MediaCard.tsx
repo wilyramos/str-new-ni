@@ -53,18 +53,18 @@ export function MediaCard({
       onKeyDown={handleKeyDown}
       data-selected={selected}
       className={[
-        'group relative rounded-lg overflow-hidden border bg-muted flex flex-col',
+        'group relative rounded-lg overflow-hidden border bg-surface-secondary flex flex-col',
         'transition-all duration-200 outline-none',
         selectable
           ? 'cursor-pointer focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2'
           : '',
         selected
-          ? 'ring-2 ring-primary border-primary'
-          : 'border-border hover:border-border/80',
+          ? 'ring-2 ring-primary border-brand-primary'
+          : 'border-border-primary hover:border-border-primary/80',
       ].join(' ')}
     >
       {/* ── Thumbnail ─────────────────────────────────────────────────── */}
-      <div className="relative aspect-square w-full bg-muted overflow-hidden select-none">
+      <div className="relative aspect-square w-full bg-surface-secondary overflow-hidden select-none">
         <Image
           src={isVideo ? optimizedVideoPoster : optimizedImageSrc}
           alt={media.publicId}
@@ -91,9 +91,9 @@ export function MediaCard({
         {/* Overlay hover utilizando color de marca */}
         <div
           className={[
-            'absolute inset-0 bg-primary/0 group-hover:bg-primary/10 z-10',
+            'absolute inset-0 bg-brand-primary/0 group-hover:bg-brand-primary/10 z-10',
             'transition-colors duration-200',
-            selected ? 'bg-primary/5' : '',
+            selected ? 'bg-brand-primary/5' : '',
           ].join(' ')}
           aria-hidden="true"
         />
@@ -115,12 +115,12 @@ export function MediaCard({
               'absolute top-2 right-2 flex items-center justify-center z-20',
               'w-5 h-5 rounded-full border transition-all duration-150',
               selected
-                ? 'bg-primary border-primary scale-110'
-                : 'bg-background/80 border-border opacity-0 group-hover:opacity-100',
+                ? 'bg-brand-primary border-brand-primary scale-110'
+                : 'bg-surface-primary/80 border-border-primary opacity-0 group-hover:opacity-100',
             ].join(' ')}
             aria-hidden="true"
           >
-            {selected && <FaCheck className="text-primary-foreground text-[10px]" />}
+            {selected && <FaCheck className="text-text-inverse text-[10px]" />}
           </div>
         )}
 
@@ -135,8 +135,8 @@ export function MediaCard({
               'flex items-center justify-center w-7 h-7 rounded-full',
               'bg-black/60 text-white outline-none',
               'opacity-0 group-hover:opacity-100 focus-visible:opacity-100',
-              'hover:bg-destructive hover:text-white transition-all duration-150',
-              'focus-visible:ring-2 focus-visible:ring-destructive',
+              'hover:bg-status-error hover:text-white transition-all duration-150',
+              'focus-visible:ring-2 focus-visible:ring-status-error',
             ].join(' ')}
           >
             <FaTrashAlt className="text-[11px]" />
@@ -145,21 +145,21 @@ export function MediaCard({
       </div>
 
       {/* ── Footer metadata ───────────────────────────────────────────── */}
-      <div className="px-2 py-1.5 space-y-0.5 bg-background flex-1 flex flex-col justify-between">
+      <div className="px-2 py-1.5 space-y-0.5 bg-surface-primary flex-1 flex flex-col justify-between">
         <div>
           <p
-            className="text-xs text-foreground font-medium truncate"
+            className="text-xs text-text-primary font-medium truncate"
             title={media.publicId}
           >
             {media.publicId.split('/').pop()}
           </p>
-          <div className="flex items-center justify-between text-[10px] text-muted-foreground pt-0.5">
+          <div className="flex items-center justify-between text-[10px] text-text-tertiary pt-0.5">
             <span className="font-semibold">{media.format.toUpperCase()}</span>
             <span className="tabular-nums">{formatBytes(media.bytes)}</span>
           </div>
         </div>
         {media.width && media.height && (
-          <p className="text-[10px] text-muted-foreground/80 pt-0.5 border-t border-border/40 mt-1">
+          <p className="text-[10px] text-text-tertiary/80 pt-0.5 border-t border-border-primary/40 mt-1">
             {media.width} × {media.height}px
           </p>
         )}

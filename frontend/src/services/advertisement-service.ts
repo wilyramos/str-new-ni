@@ -5,7 +5,7 @@ import {
     TAdvertisement,
     CreateAdDTO,
     UpdateAdDTO
-} from "@/src/schemas/advertisement.schema";
+} from "@/schemas/advertisement.schema";
 
 const API_URL = process.env.API_URL || process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api";
 
@@ -15,7 +15,7 @@ export const AdvertisementService = {
      * Implementa tags de Next.js para permitir revalidación bajo demanda.
      */
     async getActiveAds(): Promise<TAdvertisement[]> {
-        const res = await fetch(`${API_URL}/advertisements/active`, {
+        const res = await fetch(`${API_URL}/advertisements/v3/active`, {
             method: "GET",
             headers: { "Content-Type": "application/json" },
             next: { 
@@ -39,7 +39,7 @@ export const AdvertisementService = {
      * Recupera todos los avisos de manera paginada para el CMS administrativo.
      */
     async getAllPaginated(page: number = 1, limit: number = 10, token: string) {
-        const res = await fetch(`${API_URL}/advertisements/admin?page=${page}&limit=${limit}`, {
+        const res = await fetch(`${API_URL}/advertisements/v3/admin?page=${page}&limit=${limit}`, {
             method: "GET",
             headers: {
                 "Content-Type": "application/json",
@@ -62,7 +62,7 @@ export const AdvertisementService = {
      * Obtiene el detalle particular de un aviso por su ID.
      */
     async getById(id: string, token: string): Promise<TAdvertisement> {
-        const res = await fetch(`${API_URL}/advertisements/${id}`, {
+        const res = await fetch(`${API_URL}/advertisements/v3/${id}`, {
             method: "GET",
             headers: {
                 "Content-Type": "application/json",
@@ -83,7 +83,7 @@ export const AdvertisementService = {
      * Registra un nuevo aviso en el backend.
      */
     async create(data: CreateAdDTO, token: string): Promise<TAdvertisement> {
-        const res = await fetch(`${API_URL}/advertisements`, {
+        const res = await fetch(`${API_URL}/advertisements/v3`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
@@ -105,7 +105,7 @@ export const AdvertisementService = {
      * Tipado adecuado utilizando UpdateAdDTO en lugar de un Partial genérico del DTO de creación.
      */
     async update(id: string, data: UpdateAdDTO, token: string): Promise<TAdvertisement> {
-        const res = await fetch(`${API_URL}/advertisements/${id}`, {
+        const res = await fetch(`${API_URL}/advertisements/v3/${id}`, {
             method: "PUT",
             headers: {
                 "Content-Type": "application/json",
@@ -126,7 +126,7 @@ export const AdvertisementService = {
      * Remueve físicamente un aviso del sistema.
      */
     async delete(id: string, token: string): Promise<void> {
-        const res = await fetch(`${API_URL}/advertisements/${id}`, {
+        const res = await fetch(`${API_URL}/advertisements/v3/${id}`, {
             method: "DELETE",
             headers: {
                 "Authorization": `Bearer ${token}`

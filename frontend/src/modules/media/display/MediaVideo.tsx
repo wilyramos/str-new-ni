@@ -95,11 +95,11 @@ export function MediaVideo({
   if (hasError) {
     return (
       <div
-        className={`flex items-center justify-center bg-muted rounded-lg ${aspectClass} ${className}`}
+        className={`flex items-center justify-center bg-surface-secondary rounded-lg ${aspectClass} ${className}`}
         role="img"
         aria-label="Video no disponible"
       >
-        <div className="flex flex-col items-center gap-2 text-muted-foreground">
+        <div className="flex flex-col items-center gap-2 text-text-tertiary">
           <span className="text-3xl" aria-hidden="true">🎬</span>
           <p className="text-xs">Video no disponible</p>
         </div>
@@ -109,7 +109,7 @@ export function MediaVideo({
 
   return (
     <div
-      className={`relative overflow-hidden rounded-lg bg-primary ${aspectClass} ${className}`}
+      className={`relative overflow-hidden rounded-lg bg-brand-primary ${aspectClass} ${className}`}
       style={width && height ? { width, height } : undefined}
     >
       {/* ── Capa de Poster (Thumbnail) ── */}
@@ -118,7 +118,7 @@ export function MediaVideo({
           type="button"
           onClick={handleThumbnailClick}
           aria-label="Reproducir video"
-          className="absolute inset-0 z-20 w-full h-full group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="absolute inset-0 z-20 w-full h-full group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent"
         >
           <Image
             src={thumbnailUrl}
@@ -128,7 +128,7 @@ export function MediaVideo({
             unoptimized
           />
           <div
-            className="absolute inset-0 bg-primary/30 group-hover:bg-primary/40 transition-colors"
+            className="absolute inset-0 bg-brand-primary/30 group-hover:bg-brand-primary/40 transition-colors"
             aria-hidden="true"
           />
           <div
@@ -141,7 +141,7 @@ export function MediaVideo({
                 height="22"
                 viewBox="0 0 20 22"
                 fill="currentColor"
-                className="ml-1 text-primary-foreground"
+                className="ml-1 text-text-inverse"
               >
                 <path d="M0 0L20 11L0 22V0Z" />
               </svg>
@@ -153,7 +153,7 @@ export function MediaVideo({
       {/* ── Skeleton de Carga ── */}
       {!isLoaded && !showThumbnail && (
         <div
-          className="absolute inset-0 z-10 bg-primary animate-pulse"
+          className="absolute inset-0 z-10 bg-brand-primary animate-pulse"
           aria-hidden="true"
         />
       )}
@@ -182,7 +182,7 @@ export function MediaVideo({
       {/* ── Badge de Estado ── */}
       {isPlaying && !controls && (
         <div
-          className="absolute top-2 right-2 z-10 rounded-md bg-primary/60 px-2 py-0.5 text-[10px] text-primary-foreground"
+          className="absolute top-2 right-2 z-10 rounded-md bg-brand-primary/60 px-2 py-0.5 text-[10px] text-text-inverse"
           aria-live="polite"
         >
           ▶ Reproduciendo

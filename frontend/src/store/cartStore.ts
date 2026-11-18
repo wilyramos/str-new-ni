@@ -2,13 +2,9 @@
 
 import { create } from 'zustand';
 import { devtools, persist } from 'zustand/middleware';
-import {
-    CartItem,
-    ProductWithCategoryResponse,
-    VariantCart,
-    TReceiptType,
-    receiptTypeSchema,
-} from '@/src/schemas';
+import { CartItem, VariantCart } from "@/schemas/cart.schema";
+import { ProductWithCategory } from "@/schemas/product.schema";
+import { TReceiptType, receiptTypeSchema } from "@/schemas/sale.schema";
 
 
 interface Store {
@@ -27,7 +23,7 @@ interface Store {
     comprobante: TReceiptType;
     setComprobante: (comprobante: TReceiptType) => void;
 
-    addToCart: (item: ProductWithCategoryResponse, variant?: VariantCart) => void;
+    addToCart: (item: ProductWithCategory, variant?: VariantCart) => void;
     updateQuantity: (id: string, quantity: number, variantId?: string) => void;
     removeFromCart: (id: string, variantId?: string) => void;
 

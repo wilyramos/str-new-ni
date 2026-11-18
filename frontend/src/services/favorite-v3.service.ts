@@ -1,5 +1,5 @@
 // File: frontend/src/services/favorite-v3.service.ts
-import { HttpClient, apiHttpClient } from "@/src/lib/http-client";
+import { HttpClient, apiHttpClient } from "@/lib/http-client";
 import { 
   FavoriteToggleResponseSchema, 
   FavoriteSyncResponseSchema,

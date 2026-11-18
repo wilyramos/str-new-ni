@@ -13,10 +13,11 @@ import {
     type PaymentStatus,
     type OrderShopifyStats,
     OrderStatusOnlyResponseSchema
-} from "@/src/schemas/order.schema";
+} from "@/schemas/order.schema";
 
 const API_URL = process.env.API_URL || "http://localhost:4000/api";
-const BASE = `${API_URL}/orders/v2`;
+// Operaciones de administración migradas a v3 (mismas formas de respuesta)
+const BASE_V3 = `${API_URL}/orders/v3`;
 
 async function authHeaders(includeContentType = true): Promise<HeadersInit> {
     const token = await getTokenOptional();
@@ -55,104 +56,15 @@ async function apiFetch<T>(
 }
 
 export const orderService = {
-    async createOrder(dto: CreateOrderDTO): Promise<OrderResponse> {
-        const response = await apiFetch<{ ok: true; data: OrderResponse }>(
-            `${BASE}`,
-            OrderApiResponseSchema,
-            {
-                method: "POST",
-                headers: await authHeaders(),
-                body: JSON.stringify(dto),
-            }
-        );
-        return response.data;
-    },
-
-    async getOrderById(id: string): Promise<OrderResponse> {
-        const res = await fetch(`${BASE}/${id}`, {
-            headers: await authHeaders(false),
-            cache: "no-store",
-        });
-
-        if (!res.ok) throw new Error("Error al obtener el detalle de la orden");
-
-        const parsed = OrderApiResponseSchema.parse(await res.json());
-        return parsed.data;
-    },
-
-    async getOrderByNumber(orderNumber: string): Promise<OrderResponse> {
-        const res = await fetch(`${BASE}/number/${orderNumber}`, {
-            headers: await authHeaders(false),
-            cache: "no-store",
-        });
-
-        if (!res.ok) throw new Error("Error al obtener la orden");
-
-        const parsed = OrderApiResponseSchema.parse(await res.json());
-        return parsed.data;
-    },
-
-    async getMyOrders(page = 1, limit = 10): Promise<OrderPaginatedApiResponse> {
-        const params = new URLSearchParams({ page: String(page), limit: String(limit) });
-        return apiFetch<OrderPaginatedApiResponse>(
-            `${BASE}/my?${params}`,
-            OrderPaginatedApiResponseSchema,
-            { headers: await authHeaders(false) }
-        );
-    },
-
-    async getGuestOrders(email: string, page = 1, limit = 10): Promise<OrderPaginatedApiResponse> {
-        const params = new URLSearchParams({ email, page: String(page), limit: String(limit) });
-        return apiFetch<OrderPaginatedApiResponse>(
-            `${BASE}/guest?${params}`,
-            OrderPaginatedApiResponseSchema
-        );
-    },
-
-    async getOrderStatusByNumber(orderNumber: string): Promise<{ status: OrderStatus; paymentStatus?: PaymentStatus }> {
-        const response = await apiFetch<{ ok: true; data: { status: OrderStatus; payment?: { status: PaymentStatus } } }>(
-            `${BASE}/number/${orderNumber}/status`,
-            OrderStatusOnlyResponseSchema,
-            { headers: await authHeaders(false) }
-        );
-
-        return {
-            status: response.data.status,
-            paymentStatus: response.data.payment?.status
-        };
-    },
 
     // ─── ADMIN ────────────────────────────────────────────────────────────────
-
-    async getAllOrders(filters: OrderFilters = {}): Promise<{
-        orders: OrderResponse[];
-        meta: { total: number; page: number; pages: number; limit?: number };
-    }> {
-        const params = new URLSearchParams();
-        if (filters.status) params.set("status", filters.status);
-        if (filters.email) params.set("email", filters.email);
-        if (filters.page) params.set("page", String(filters.page));
-        if (filters.limit) params.set("limit", String(filters.limit));
-        if (filters.from) params.set("from", filters.from);
-        if (filters.to) params.set("to", filters.to);
-
-        const res = await fetch(`${BASE}/admin/all${params.size ? `?${params}` : ""}`, {
-            headers: await authHeaders(false),
-            cache: "no-store",
-        });
-
-        if (!res.ok) throw new Error("Error al obtener las órdenes");
-
-        const parsed = OrderPaginatedApiResponseSchema.parse(await res.json());
-        return { orders: parsed.data, meta: parsed.meta };
-    },
 
     async getOrderStats(filters: { from?: string; to?: string } = {}): Promise<OrderShopifyStats> {
         const params = new URLSearchParams();
         if (filters.from) params.set("from", filters.from);
         if (filters.to) params.set("to", filters.to);
 
-        const res = await fetch(`${BASE}/admin/stats${params.size ? `?${params}` : ""}`, {
+        const res = await fetch(`${BASE_V3}/admin/stats${params.size ? `?${params}` : ""}`, {
             headers: await authHeaders(false),
             cache: "no-store",
         });
@@ -163,22 +75,9 @@ export const orderService = {
         return parsed.data;
     },
 
-    async updateOrderStatus(id: string, status: string, reason?: string): Promise<OrderResponse> {
-        const response = await apiFetch<{ ok: true; data: OrderResponse }>(
-            `${BASE}/admin/${id}/status`,
-            OrderApiResponseSchema,
-            {
-                method: "PATCH",
-                headers: await authHeaders(),
-                body: JSON.stringify({ status, reason }),
-            }
-        );
-        return response.data;
-    },
-
     async assignTracking(id: string, trackingNumber: string): Promise<OrderResponse> {
         const response = await apiFetch<{ ok: true; data: OrderResponse }>(
-            `${BASE}/admin/${id}/tracking`,
+            `${BASE_V3}/admin/${id}/tracking`,
             OrderApiResponseSchema,
             {
                 method: "PATCH",
@@ -191,7 +90,7 @@ export const orderService = {
 
     async refundOrder(id: string, reason?: string): Promise<OrderResponse> {
         const response = await apiFetch<{ ok: true; data: OrderResponse }>(
-            `${BASE}/admin/${id}/refund`,
+            `${BASE_V3}/admin/${id}/refund`,
             OrderApiResponseSchema,
             {
                 method: "PATCH",
@@ -204,7 +103,7 @@ export const orderService = {
 
     async cancelOrder(id: string, reason?: string): Promise<OrderResponse> {
         const response = await apiFetch<{ ok: true; data: OrderResponse }>(
-            `${BASE}/${id}/cancel`,
+            `${BASE_V3}/${id}/cancel`,
             OrderApiResponseSchema,
             {
                 method: "PATCH",
@@ -217,7 +116,7 @@ export const orderService = {
 
     async resendConfirmationEmail(id: string): Promise<{ success: boolean; message: string }> {
         const response = await apiFetch<{ ok: true; data: { success: boolean; message: string } }>(
-            `${BASE}/admin/${id}/resend-email`,
+            `${BASE_V3}/admin/${id}/resend-email`,
             {
                 safeParse: (d: unknown) => {
                     const res = d as { ok?: boolean; data?: { success: boolean; message: string } };
@@ -240,7 +139,7 @@ export const orderService = {
 
     async generateBoleta(id: string): Promise<OrderResponse> {
         const response = await apiFetch<{ ok: true; data: OrderResponse }>(
-            `${BASE}/admin/${id}/generate-boleta`,
+            `${BASE_V3}/admin/${id}/generate-boleta`,
             OrderApiResponseSchema,
             {
                 method: "POST",
@@ -253,7 +152,7 @@ export const orderService = {
 
     async generateCreditNote(id: string, reason: string): Promise<OrderResponse> {
         const response = await apiFetch<{ ok: true; data: OrderResponse }>(
-            `${BASE}/admin/${id}/generate-credit-note`,
+            `${BASE_V3}/admin/${id}/generate-credit-note`,
             OrderApiResponseSchema,
             {
                 method: "POST",
@@ -266,7 +165,7 @@ export const orderService = {
 
     async generateVoid(id: string, motivo: string): Promise<OrderResponse> {
         const response = await apiFetch<{ ok: true; data: OrderResponse }>(
-            `${BASE}/admin/${id}/generate-void`,
+            `${BASE_V3}/admin/${id}/generate-void`,
             OrderApiResponseSchema,
             {
                 method: "POST",

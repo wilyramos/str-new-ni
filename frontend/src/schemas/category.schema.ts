@@ -1,144 +1,84 @@
 // File: frontend/src/schemas/category.schema.ts
-
+// Contrato único de categorías. Refleja el backend v3 (/categories/v3).
 import { z } from "zod";
 
-// ─────────────────────────────────────────────────────────────
-// HELPERS
-// ─────────────────────────────────────────────────────────────
+// ── 1. Atributos ───────────────────────────────────────────────────────────
 
-const optionalString = z
-  .string()
-  .optional()
-  .or(z.literal(""));
-
-// ─────────────────────────────────────────────────────────────
-// SUB-SCHEMAS — Atributos
-// ─────────────────────────────────────────────────────────────
-
-export const categoryAttributeSchema = z.object({
-  name: z
-    .string()
-    .trim()
-    .min(1, "El nombre del atributo es obligatorio")
-    .transform((val) => val.toLowerCase()),
-
-  values: z
-    .array(
-      z
-        .string()
-        .trim()
-        .min(1, "El valor no puede estar vacío")
-        .transform((val) => val.toLowerCase())
-    )
-    .min(1, "Debe añadir al menos un valor")
-    .refine(
-      // 'vals' ya contiene strings limpios y en minúsculas por el transform de arriba
-      (vals) => new Set(vals).size === vals.length,
-      { message: "No se permiten valores duplicados dentro del mismo atributo" }
-    ),
-
-  isVariant: z.boolean().default(false),
-
-  icon: z.string().nullable().optional(),
-  isFilterable: z.boolean().default(true),
+export const CategoryAttributeSchema = z.object({
+    name: z.string().min(1, "El nombre del atributo es requerido"),
+    values: z.array(z.string()).min(1, "Debe proveer al menos un valor"),
+    isVariant: z.boolean().optional().default(false),
+    icon: z.string().nullable().optional(),
+    isFilterable: z.boolean().optional().default(true),
+    customColors: z.record(z.string()).optional(),
 });
 
-export type CategoryAttribute = z.infer<typeof categoryAttributeSchema>;
+export type CategoryAttribute = z.infer<typeof CategoryAttributeSchema>;
 
-export const categoryAttributesArraySchema = z
-  .array(categoryAttributeSchema)
-  .default([])
-  .refine(
-    // 'a.name' ya viene transformado a minúsculas por el esquema hijo
-    (attrs) => new Set(attrs.map((a) => a.name)).size === attrs.length,
-    { message: "No se permiten atributos con el mismo nombre en la categoría" }
-  );
+export const CategoryAttributesArraySchema = z.array(CategoryAttributeSchema).default([]);
 
-// ─────────────────────────────────────────────────────────────
-// SCHEMA PARA FORMULARIOS Y MUTACIONES (Create / Update)
-// ─────────────────────────────────────────────────────────────
+// ── 2. Padre (cuando el listado viene poblado) ─────────────────────────────
 
-export const categoryFormSchema = z.object({
-  nombre: z
-    .string()
-    .trim()
-    .min(1, "El nombre es obligatorio")
-    .max(50, "El nombre no debe superar los 50 caracteres"),
-
-  descripcion: optionalString,
-
-  // Campo de solo lectura en UI, no se envía al backend
-  slug: optionalString,
-
-  parent: z
-    .string()
-    .nullable()
-    .optional()
-    .transform((val) =>
-      val === "" || val === "null" || val === undefined ? null : val
-    ),
-
-  attributes: categoryAttributesArraySchema,
-
-  image: z
-    .string()
-    .url("Debe ser una URL válida de imagen")
-    .or(z.literal(""))
-    .optional(),
-
-  isActive: z.boolean().default(true),
-
-  order: z
-    .number({ coerce: true })
-    .int("Debe ser un número entero")
-    .nonnegative("No puede ser un valor negativo")
-    .default(0),
+export const CategoryParentSchema = z.object({
+    _id: z.string(),
+    nombre: z.string(),
+    slug: z.string().optional(),
+    attributes: CategoryAttributesArraySchema.optional(),
 });
 
-export type CategoryFormValues = z.infer<typeof categoryFormSchema>;
+export type CategoryParent = z.infer<typeof CategoryParentSchema>;
 
-// ─────────────────────────────────────────────────────────────
-// PAYLOAD — Lo que realmente se envía al backend
-// ─────────────────────────────────────────────────────────────
+// ── 3. Categoría (respuesta de la API) ─────────────────────────────────────
+// `parent` es el ID en lectura por ID/árbol, y un objeto en listados poblados.
 
-export const categoryPayloadSchema = categoryFormSchema.omit({ slug: true });
-
-export type CategoryPayload = z.infer<typeof categoryPayloadSchema>;
-
-// ─────────────────────────────────────────────────────────────
-// SCHEMAS DE RESPUESTA DE API (Queries)
-// ─────────────────────────────────────────────────────────────
-
-export const categoryParentSchema = z.object({
-  _id: z.string(),
-  nombre: z.string(),
-  slug: z.string(),
+export const CategoryBaseSchema = z.object({
+    _id: z.string(),
+    nombre: z.string(),
+    descripcion: z.string().optional(),
+    slug: z.string().optional(),
+    parent: z.union([z.string(), CategoryParentSchema]).nullable().optional(),
+    image: z.string().optional(),
+    isActive: z.boolean().default(true),
+    order: z.number().default(0),
+    attributes: CategoryAttributesArraySchema,
+    createdAt: z.coerce.date().optional(),
+    updatedAt: z.coerce.date().optional(),
+    deletedAt: z.coerce.date().nullable().optional(),
 });
 
-export type CategoryParent = z.infer<typeof categoryParentSchema>;
+export type CategoryResponse = z.infer<typeof CategoryBaseSchema>;
 
-export const apiCategorySchema = z.object({
-  _id: z.string(),
-  nombre: z.string(),
-  descripcion: z.string().optional(),
-  slug: z.string(),
-  image: z.string().optional(),
-  isActive: z.boolean().default(true),
-  order: z.number().default(0),
-  attributes: z.array(categoryAttributeSchema).default([]),
-  parent: z
-    .union([z.string(), categoryParentSchema])
-    .nullable()
-    .optional()
-    .default(null),
+export const CategoryListSchema = z.array(CategoryBaseSchema);
+export type CategoryListResponse = z.infer<typeof CategoryListSchema>;
 
-  // z.coerce.date() evita que falle si la API no retorna el formato estricto UTC con 'Z'
-  deletedAt: z.coerce.date().nullable().optional(),
-  createdAt: z.coerce.date().optional(),
-  updatedAt: z.coerce.date().optional(),
+// ── 4. Árbol ───────────────────────────────────────────────────────────────
+
+export type CategoryTreeItem = CategoryResponse & {
+    children: CategoryTreeItem[];
+};
+
+export type CategoryTreeInput = z.input<typeof CategoryBaseSchema> & {
+    children: CategoryTreeInput[];
+};
+
+export const CategoryTreeSchema: z.ZodType<CategoryTreeItem, z.ZodTypeDef, CategoryTreeInput> = CategoryBaseSchema.extend({
+    children: z.lazy(() => CategoryTreeSchema.array()),
 });
 
-export const apiCategoryListSchema = z.array(apiCategorySchema);
+// ── 5. Mutaciones (DTOs) ───────────────────────────────────────────────────
 
-export type CategoryResponse = z.infer<typeof apiCategorySchema>;
-export type CategoryListResponse = z.infer<typeof apiCategoryListSchema>;
+export const CreateCategoryDTOSchema = z.object({
+    nombre: z.string().min(2, "El nombre debe tener al menos 2 caracteres").max(100),
+    descripcion: z.string().optional(),
+    slug: z.string().optional(),
+    parent: z.string().regex(/^[0-9a-fA-F]{24}$/, "ID de categoría padre inválido").nullable().optional(),
+    image: z.string().optional().or(z.literal("")),
+    isActive: z.boolean().optional().default(true),
+    order: z.coerce.number().int().optional().default(0),
+    attributes: z.array(CategoryAttributeSchema).optional().default([]),
+});
+
+export type CreateCategoryDTO = z.infer<typeof CreateCategoryDTOSchema>;
+
+export const UpdateCategoryDTOSchema = CreateCategoryDTOSchema.partial();
+export type UpdateCategoryDTO = z.infer<typeof UpdateCategoryDTOSchema>;

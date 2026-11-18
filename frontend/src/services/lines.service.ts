@@ -1,8 +1,8 @@
 // src/services/lines.service.ts
 import "server-only"
 
-import { verifySession } from "@/src/auth/dal";
-import { ProductLine } from "@/src/schemas/line.schema";
+import { verifySession } from "@/auth/dal";
+import { ProductLine } from "@/schemas/line.schema";
 
 const API_URL = process.env.API_URL;
 

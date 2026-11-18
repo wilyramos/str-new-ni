@@ -91,7 +91,7 @@ export function MediaGrid({
                 className="flex flex-col items-center justify-center py-16 gap-2 text-center select-none"
             >
                 <span className="text-3xl" aria-hidden="true">⚠</span>
-                <p className="text-sm font-semibold text-destructive">{error}</p>
+                <p className="text-sm font-semibold text-status-error">{error}</p>
             </div>
         );
     }
@@ -100,7 +100,7 @@ export function MediaGrid({
         return (
             <div className="flex flex-col items-center justify-center py-16 gap-2 text-center select-none">
                 <span className="text-4xl" aria-hidden="true">📂</span>
-                <p className="text-sm text-muted-foreground font-medium">{emptyMessage}</p>
+                <p className="text-sm text-text-tertiary font-medium">{emptyMessage}</p>
             </div>
         );
     }
@@ -155,7 +155,7 @@ export function MediaGrid({
                         type="button"
                         onClick={onLoadMore}
                         disabled={isFetchingMore}
-                        className="text-sm font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-2 py-1 disabled:opacity-50"
+                        className="text-sm font-semibold text-brand-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-2 py-1 disabled:opacity-50"
                     >
                         {isFetchingMore ? 'Cargando...' : 'Cargar más'}
                     </button>
@@ -169,10 +169,10 @@ export function MediaGrid({
 
 function SkeletonCard() {
     return (
-        <div className="rounded-lg overflow-hidden border border-border bg-muted animate-pulse" aria-hidden="true">
+        <div className="rounded-lg overflow-hidden border border-border-primary bg-surface-secondary animate-pulse" aria-hidden="true">
             {/* Corregido: bg-muted-neutral cambiado por bg-muted-foreground/10 para asegurar compatibilidad nativa */}
             <div className="aspect-square bg-muted-foreground/10" />
-            <div className="px-2 py-1.5 space-y-2 bg-background">
+            <div className="px-2 py-1.5 space-y-2 bg-surface-primary">
                 <div className="h-3 bg-muted-foreground/10 rounded w-3/4" />
                 <div className="h-2.5 bg-muted-foreground/10 rounded w-1/2" />
             </div>
