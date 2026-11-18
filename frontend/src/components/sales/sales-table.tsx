@@ -1,6 +1,6 @@
 "use client";
 
-import { Sale } from "@/src/schemas/sale.schema";
+import { Sale } from "@/schemas/sale.schema";
 import { format } from "date-fns";
 import { SaleDetailsModal } from "./sale-details-modal";
 import { cn } from "@/lib/utils";
@@ -17,7 +17,7 @@ const statusStyles: Record<string, string> = {
     COMPLETED: "bg-success/10 text-success border-success/20",
     REFUNDED: "bg-error/10 text-error border-error/20",
     QUOTE: "bg-accent-warm-light text-accent-warm-hover border-accent-warm/30",
-    CANCELED: "bg-bg-tertiary text-text-tertiary border-border-default",
+    CANCELED: "bg-bg-tertiary text-text-tertiary border-border-primary",
     PARTIALLY_REFUNDED: "bg-warning/10 text-warning border-warning/20",
 };
 
@@ -25,7 +25,7 @@ export function SalesTable({ initialData }: { initialData: Sale[] }) {
     return (
         <div className="w-full overflow-x-auto ">
             <Table className="w-full text-sm text-left">
-                <TableHeader className="bg-bg-secondary border-b border-border-default">
+                <TableHeader className="bg-bg-secondary border-b border-border-primary">
                     <TableRow className="hover:bg-transparent">
                         <TableHead className="px-4 py-3 font-medium text-text-secondary h-auto">Fecha</TableHead>
                         <TableHead className="px-4 py-3 font-medium text-text-secondary h-auto">Comprobante</TableHead>
@@ -47,7 +47,7 @@ export function SalesTable({ initialData }: { initialData: Sale[] }) {
                         initialData.map((sale) => (
                             <TableRow 
                                 key={sale._id} 
-                                className="hover:bg-bg-tertiary transition-colors border-border-default"
+                                className="hover:bg-bg-tertiary transition-colors border-border-primary"
                             >
                                 <TableCell className="px-4 py-3 text-text-secondary">
                                     {format(new Date(sale.createdAt!), "dd/MM/yy HH:mm")}
@@ -66,14 +66,14 @@ export function SalesTable({ initialData }: { initialData: Sale[] }) {
                                     </div>
                                 </TableCell>
                                 <TableCell className="px-4 py-3 text-xs">
-                                    <span className="bg-bg-tertiary px-2 py-0.5 rounded border border-border-subtle text-text-primary font-medium">
+                                    <span className="bg-bg-tertiary px-2 py-0.5 rounded border border-border-secondary text-text-primary font-medium">
                                         {sale.paymentMethod}
                                     </span>
                                 </TableCell>
                                 <TableCell className="px-4 py-3">
                                     <span className={cn(
                                         "px-2 py-0.5 rounded-full text-[10px] font-bold border block w-fit tracking-wide uppercase",
-                                        statusStyles[sale.status] || "bg-bg-tertiary text-text-secondary border-border-default"
+                                        statusStyles[sale.status] || "bg-bg-tertiary text-text-secondary border-border-primary"
                                     )}>
                                         {sale.status}
                                     </span>

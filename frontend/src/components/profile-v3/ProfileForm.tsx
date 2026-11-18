@@ -4,10 +4,10 @@
 import { useActionState, useEffect } from "react";
 import { toast } from "sonner";
 import { updateProfileUserAction, type ActionState } from "@/actions/user-v3.actions";
-import { type UserResponse } from "@/src/schemas/user-v3.schema";
-import { H3, P, Hr } from "@/components/ui/TypographyV3";
-import { InputV3 } from "@/components/ui/InputV3";
-import { ButtonV3 } from "@/components/ui/ButtonV3";
+import { type UserResponse } from "@/schemas/user.schema";
+import { H3, P, Hr } from "@/components/ui/typography";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 interface ProfileFormProps {
@@ -41,7 +41,7 @@ export function ProfileForm({ initialUser }: ProfileFormProps) {
             </div>
 
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                <InputV3
+                <Input
                     id="nombre"
                     name="nombre"
                     type="text"
@@ -52,7 +52,7 @@ export function ProfileForm({ initialUser }: ProfileFormProps) {
                     disabled={isPending}
                 />
 
-                <InputV3
+                <Input
                     id="apellidos"
                     name="apellidos"
                     type="text"
@@ -62,7 +62,7 @@ export function ProfileForm({ initialUser }: ProfileFormProps) {
                     disabled={isPending}
                 />
 
-                <InputV3
+                <Input
                     id="email"
                     name="email"
                     type="email"
@@ -71,7 +71,7 @@ export function ProfileForm({ initialUser }: ProfileFormProps) {
                     defaultValue={currentUser.email}
                 />
 
-                <InputV3
+                <Input
                     id="telefono"
                     name="telefono"
                     type="tel"
@@ -114,7 +114,7 @@ export function ProfileForm({ initialUser }: ProfileFormProps) {
                     )}
                 </div>
 
-                <InputV3
+                <Input
                     id="numeroDocumento"
                     name="numeroDocumento"
                     type="text"
@@ -135,7 +135,7 @@ export function ProfileForm({ initialUser }: ProfileFormProps) {
             </div>
 
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
-                <InputV3
+                <Input
                     id="departamento"
                     name="departamento"
                     type="text"
@@ -145,7 +145,7 @@ export function ProfileForm({ initialUser }: ProfileFormProps) {
                     disabled={isPending}
                 />
 
-                <InputV3
+                <Input
                     id="provincia"
                     name="provincia"
                     type="text"
@@ -155,7 +155,7 @@ export function ProfileForm({ initialUser }: ProfileFormProps) {
                     disabled={isPending}
                 />
 
-                <InputV3
+                <Input
                     id="distrito"
                     name="distrito"
                     type="text"
@@ -168,7 +168,7 @@ export function ProfileForm({ initialUser }: ProfileFormProps) {
 
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
                 <div className="sm:col-span-2">
-                    <InputV3
+                    <Input
                         id="direccion"
                         name="direccion"
                         type="text"
@@ -179,7 +179,7 @@ export function ProfileForm({ initialUser }: ProfileFormProps) {
                     />
                 </div>
 
-                <InputV3
+                <Input
                     id="numero"
                     name="numero"
                     type="text"
@@ -191,7 +191,7 @@ export function ProfileForm({ initialUser }: ProfileFormProps) {
             </div>
 
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                <InputV3
+                <Input
                     id="pisoDpto"
                     name="pisoDpto"
                     type="text"
@@ -201,7 +201,7 @@ export function ProfileForm({ initialUser }: ProfileFormProps) {
                     disabled={isPending}
                 />
 
-                <InputV3
+                <Input
                     id="referencia"
                     name="referencia"
                     type="text"
@@ -213,14 +213,14 @@ export function ProfileForm({ initialUser }: ProfileFormProps) {
             </div>
 
             <div className="flex justify-end pt-4">
-                <ButtonV3
+                <Button
                     type="submit"
                     variant="default"
                     size="default"
                     disabled={isPending}
                 >
                     {isPending ? "Guardando..." : "Guardar Cambios"}
-                </ButtonV3>
+                </Button>
             </div>
         </form>
     );

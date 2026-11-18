@@ -6,7 +6,7 @@
 "use client";
 
 import React from 'react';
-import { Product } from "@/src/schemas/product.schema";
+import { Product } from "@/schemas/product.schema";
 import { ProductCard } from './ProductCard';
 
 interface ProductGridProps {

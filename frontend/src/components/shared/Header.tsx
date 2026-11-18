@@ -7,10 +7,10 @@
 
 import { useState } from "react";
 import { usePathname } from "next/navigation";
-import { useCashStore } from "@/src/store/useCashStore";
+import { useCashStore } from "@/store/useCashStore";
 import { Power } from "lucide-react";
-import { CashClosingModal } from "@/src/components/pos/CashClosingModal";
-import type { User } from "@/src/schemas";
+import { CashClosingModal } from "@/components/pos/CashClosingModal";
+import type { User } from "@/schemas/user.schema";
 
 export const Header = ({ user }: { user: User }) => {
     const pathname = usePathname();

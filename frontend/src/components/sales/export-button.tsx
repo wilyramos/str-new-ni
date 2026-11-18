@@ -38,7 +38,7 @@ export function ExportButton() {
             {isExporting ? (
                 <Loader2 className="size-4 animate-spin" />
             ) : (
-                <Download className="size-4 text-blue-500" />
+                <Download className="size-4 text-status-info" />
             )}
             <span className="hidden md:inline font-medium">Exportar CSV</span>
         </Button>

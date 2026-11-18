@@ -12,9 +12,9 @@ import {
 } from "lucide-react";
 
 // Stores
-import { usePosStore } from "@/src/store/usePosStore";
-import { useCheckoutStore } from "@/src/store/useCheckoutStore";
-import { useCashStore } from "@/src/store/useCashStore";
+import { usePosStore } from "@/store/usePosStore";
+import { useCheckoutStore } from "@/store/useCheckoutStore";
+import { useCashStore } from "@/store/useCashStore";
 
 // Utils
 import { cn } from "@/lib/utils";
@@ -79,10 +79,10 @@ export const CartSidebar = ({ onClose }: CartSidebarProps) => {
     };
 
     return (
-        <div className="flex flex-col h-full bg-bg-primary shadow-2xl border-l border-border-default overflow-hidden">
+        <div className="flex flex-col h-full bg-bg-primary shadow-2xl border-l border-border-primary overflow-hidden">
 
             {/* --- HEADER: OPERADOR Y ESTADO DE CAJA --- */}
-            <header className="p-6 border-b border-border-subtle bg-bg-secondary">
+            <header className="p-6 border-b border-border-secondary bg-bg-secondary">
                 <div className="flex items-center justify-between mb-4">
                     <div className="flex items-center gap-3">
                         <div className="bg-bg-inverse text-text-inverse p-2.5 rounded-2xl shadow-lg">
@@ -117,7 +117,7 @@ export const CartSidebar = ({ onClose }: CartSidebarProps) => {
                                     {item.atributos && Object.entries(item.atributos).length > 0 && (
                                         <div className="flex flex-wrap gap-1.5 mt-1.5">
                                             {Object.entries(item.atributos).map(([key, value]) => (
-                                                <span key={key} className="flex items-center gap-1 px-2 py-0.5 bg-bg-secondary text-[8px] font-bold text-text-secondary rounded-md border border-border-subtle uppercase">
+                                                <span key={key} className="flex items-center gap-1 px-2 py-0.5 bg-bg-secondary text-[8px] font-bold text-text-secondary rounded-md border border-border-secondary uppercase">
                                                     <Tag size={8} />
                                                     {key}: {value}
                                                 </span>
@@ -133,8 +133,8 @@ export const CartSidebar = ({ onClose }: CartSidebarProps) => {
                                 </button>
                             </div>
 
-                            <div className="flex items-center justify-between bg-bg-secondary p-2 rounded-2xl border border-dashed border-border-default">
-                                <div className="flex items-center gap-1 bg-bg-primary rounded-xl p-1 border border-border-subtle shadow-sm">
+                            <div className="flex items-center justify-between bg-bg-secondary p-2 rounded-2xl border border-dashed border-border-primary">
+                                <div className="flex items-center gap-1 bg-bg-primary rounded-xl p-1 border border-border-secondary shadow-sm">
                                     <button
                                         disabled={item.quantity <= 1}
                                         onClick={() => updateQuantity(item.productId, item.quantity - 1, item.variantId)}

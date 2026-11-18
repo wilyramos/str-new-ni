@@ -20,10 +20,10 @@ import {
     type LucideIcon
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useCashStore } from "@/src/store/useCashStore";
-import { logoutAction } from "@/src/actions/auth-actions";
-import type { User } from "@/src/schemas";
-import Logo from "@/components/ui/Logo";
+import { useCashStore } from "@/store/useCashStore";
+import { logoutAction } from "@/actions/auth-actions";
+import type { User } from "@/schemas/user.schema";
+import Logo from "@/components/shared/Logo";
 
 interface NavItem {
     label: string;
@@ -60,7 +60,7 @@ export const Sidebar = ({ user }: { user: User }) => {
     );
 
     return (
-        <aside className="hidden lg:flex h-screen w-[72px] flex-col items-center border-r border-border bg-background py-4 select-none">
+        <aside className="hidden lg:flex h-screen w-[72px] flex-col items-center border-r border-border-primary bg-surface-primary py-4 select-none">
 
             {/* Brand Logo Container */}
             <div className="mb-4 flex h-10 w-10 items-center justify-center transition-transform duration-200 hover:scale-95">
@@ -80,8 +80,8 @@ export const Sidebar = ({ user }: { user: User }) => {
                             className={cn(
                                 "group flex flex-col items-center justify-center gap-1 w-full aspect-square rounded-sm transition-colors outline-none",
                                 isActive
-                                    ? "bg-foreground text-background font-bold shadow-2xs"
-                                    : "text-muted-foreground hover:bg-background-secondary/60 hover:text-foreground"
+                                    ? "bg-brand-primary text-text-inverse font-bold shadow-2xs"
+                                    : "text-text-tertiary hover:bg-surface-secondary/60 hover:text-text-primary"
                             )}
                             title={route.label}
                         >
@@ -100,7 +100,7 @@ export const Sidebar = ({ user }: { user: User }) => {
             <div className="w-full px-2">
                 <button
                     onClick={handleLogout}
-                    className="group flex flex-col items-center justify-center gap-1 w-full aspect-square rounded-sm text-muted-foreground hover:bg-background-secondary/60 hover:text-foreground transition-colors cursor-pointer outline-none"
+                    className="group flex flex-col items-center justify-center gap-1 w-full aspect-square rounded-sm text-text-tertiary hover:bg-surface-secondary/60 hover:text-text-primary transition-colors cursor-pointer outline-none"
                     title="Cerrar sesión"
                 >
                     <LogOut size={18} className="shrink-0" />

@@ -89,14 +89,14 @@ export function SalesFilters() {
     const hasFilters = !!(searchParams.get("search") || searchParams.get("startDate"));
 
     return (
-        <div className="flex flex-col gap-4 bg-bg-secondary p-4 rounded-xs border border-border-default sm:flex-row sm:items-center">
+        <div className="flex flex-col gap-4 bg-bg-secondary p-4 rounded-xs border border-border-primary sm:flex-row sm:items-center">
 
             {/* Grupo de Búsqueda */}
             <div className="relative flex-1 group">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-text-tertiary group-focus-within:text-accent-warm transition-colors" />
                 <Input
                     placeholder="Buscar por ticket, cliente o DNI..."
-                    className="pl-10 h-11 bg-bg-primary border-border-default focus-visible:ring-accent-warm text-text-primary placeholder:text-text-tertiary"
+                    className="pl-10 h-11 bg-bg-primary border-border-primary focus-visible:ring-accent-warm text-text-primary placeholder:text-text-tertiary"
                     defaultValue={searchParams.get("search") ?? ""}
                     onChange={(e) => handleSearch(e.target.value)}
                 />
@@ -108,7 +108,7 @@ export function SalesFilters() {
                     <PopoverTrigger asChild>
                         <Button
                             variant="outline"
-                            className="h-11 justify-start text-left font-normal px-4 border-border-default bg-bg-primary hover:bg-bg-tertiary text-text-primary min-w-[240px]"
+                            className="h-11 justify-start text-left font-normal px-4 border-border-primary bg-bg-primary hover:bg-bg-tertiary text-text-primary min-w-[240px]"
                         >
                             <CalendarIcon className="mr-2 size-4 text-accent-warm" />
                             {searchParams.get("startDate") ? (
@@ -121,7 +121,7 @@ export function SalesFilters() {
                             )}
                         </Button>
                     </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0 border-border-default shadow-2xl" align="end">
+                    <PopoverContent className="w-auto p-0 border-border-primary shadow-2xl" align="end">
                         <DateRange
                             ranges={dateRange}
                             onChange={handleDateChange}
@@ -147,7 +147,7 @@ export function SalesFilters() {
                     </Button>
                 )}
 
-                <div className="h-8 w-px bg-border-default mx-1 hidden sm:block" />
+                <div className="h-8 w-px bg-surface-tertiary mx-1 hidden sm:block" />
 
                 <ExportButton />
             </div>

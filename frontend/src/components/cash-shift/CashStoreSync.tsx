@@ -2,7 +2,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { useCashStore } from "@/src/store/useCashStore";
+import { useCashStore } from "@/store/useCashStore";
 
 interface Props {
     isOpen: boolean;

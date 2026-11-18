@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/dialog";
 
 import { openCashAction } from "@/actions/cash-actions";
-import { useCashStore } from "@/src/store/useCashStore";
+import { useCashStore } from "@/store/useCashStore";
 
 import {
     Banknote,

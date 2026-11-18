@@ -2,8 +2,8 @@
 "use client";
 
 import { useState } from 'react';
-import { Product, ProductVariant } from "@/src/schemas/product.schema";
-import { usePosStore } from '@/src/store/usePosStore';
+import { Product, Variant } from "@/schemas/product.schema";
+import { usePosStore } from '@/store/usePosStore';
 import { Smartphone, Layers, X } from "lucide-react";
 import { cn } from '@/lib/utils';
 import Image from 'next/image';
@@ -25,7 +25,7 @@ export const ProductCard = ({ product }: { product: Product }) => {
         }
     };
 
-    const selectVariant = (v: ProductVariant) => {
+    const selectVariant = (v: Variant) => {
         if (v.stock <= 0) return;
         addToCart(product, v);
         setShowVariants(false);
@@ -52,7 +52,7 @@ export const ProductCard = ({ product }: { product: Product }) => {
                             className="object-contain w-full h-full"
                         />
                     ) : (
-                        <Smartphone size={32} className="text-slate-200" />
+                        <Smartphone size={32} className="text-text-disabled" />
                     )}
                     
                     {hasVariants && (
@@ -64,9 +64,9 @@ export const ProductCard = ({ product }: { product: Product }) => {
                 </div>
 
                 <div className="flex-1">
-                    <h3 className="text-xs font-black uppercase text-slate-900 leading-tight">{product.nombre}</h3>
-                    <p className="text-[10px] font-bold text-slate-400 mt-1 uppercase">
-                        {typeof product.categoria === 'object' ? product.categoria.nombre : 'General'}
+                    <h3 className="text-xs font-black uppercase text-text-primary leading-tight">{product.nombre}</h3>
+                    <p className="text-[10px] font-bold text-text-tertiary mt-1 uppercase">
+                        {product.categoria ? product.categoria.nombre : 'General'}
                     </p>
                 </div>
 
@@ -74,7 +74,7 @@ export const ProductCard = ({ product }: { product: Product }) => {
                     <span className="text-sm font-black text-black">S/ {product.precio?.toFixed(2)}</span>
                     <div className={cn(
                         "text-[8px] font-black px-2 py-1 rounded-lg uppercase",
-                        hasStock ? "bg-emerald-50 text-emerald-600" : "bg-red-50 "
+                        hasStock ? "bg-status-success-light text-status-success-text" : "bg-status-error-light "
                     )}>
                         {hasStock ? 'Disponible' : 'Sin Stock'}
                     </div>
@@ -86,7 +86,7 @@ export const ProductCard = ({ product }: { product: Product }) => {
                 <div className="absolute inset-0 z-10 bg-white/95 backdrop-blur-sm  p-4 flex flex-col animate-in fade-in zoom-in duration-200 border-2 border-black">
                     <div className="flex items-center justify-between mb-3">
                         <span className="text-[10px] font-black uppercase">Seleccionar Variante</span>
-                        <button onClick={() => setShowVariants(false)} className="p-1 hover:bg-slate-100 rounded-full">
+                        <button onClick={() => setShowVariants(false)} className="p-1 hover:bg-surface-secondary rounded-full">
                             <X size={14} />
                         </button>
                     </div>
@@ -99,12 +99,12 @@ export const ProductCard = ({ product }: { product: Product }) => {
                                 onClick={() => selectVariant(v)}
                                 className={cn(
                                     "w-full p-2 border flex items-center justify-between transition-all",
-                                    v.stock > 0 ? "hover:border-black bg-white" : "opacity-40 bg-slate-50 cursor-not-allowed"
+                                    v.stock > 0 ? "hover:border-black bg-white" : "opacity-40 bg-brand-secondary-light cursor-not-allowed"
                                 )}
                             >
                                 <div className="text-left">
                                     <p className="text-[9px] font-black uppercase leading-none">{v.nombre || 'Variante'}</p>
-                                    <p className="text-[8px] font-bold text-slate-400 mt-1">Stock: {v.stock}</p>
+                                    <p className="text-[8px] font-bold text-text-tertiary mt-1">Stock: {v.stock}</p>
                                 </div>
                                 <span className="text-[10px] font-black">S/ {v.precio?.toFixed(2)}</span>
                             </button>

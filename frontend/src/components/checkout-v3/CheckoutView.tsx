@@ -10,17 +10,17 @@ import {
   ShoppingBag,
 } from "lucide-react";
 
-import { useCartStore } from "@/src/store/cartStore";
-import { useCheckoutStoreV2 } from "@/src/store/checkoutStoreV2";
+import { useCartStore } from "@/store/cartStore";
+import { useCheckoutStoreV2 } from "@/store/checkoutStoreV2";
 import { useCheckoutFlow } from "@/hooks/useCheckoutFlow";
 
-import type { CustomerProfile, ShippingAddress } from "@/src/schemas/order.schema";
-import type { User } from "@/src/schemas";
+import type { CustomerProfile, ShippingAddress } from "@/schemas/order.schema";
+import type { User } from "@/schemas/user.schema";
 
 import CustomerProfileSection from "@/components/checkout-v2/form/CustomerProfileSection";
 import ShippingAddressSection from "@/components/checkout-v2/form/ShippingAddressSection";
 import OrderSummary from "@/components/checkout-v2/summary/OrderSummary";
-import { ButtonV3 } from "@/components/ui/ButtonV3";
+import { Button } from "@/components/ui/button";
 
 const DEFAULT_PROFILE: CustomerProfile = {
   nombre: "",
@@ -188,7 +188,7 @@ export default function CheckoutView({ user, isAuth }: CheckoutViewProps) {
 
           {/* CTA Móvil */}
           <div className="pt-2 lg:hidden">
-            <ButtonV3
+            <Button
               variant="default"
               size="lg"
               className="h-11 w-full rounded-full text-xs font-semibold shadow-xs cursor-pointer"
@@ -206,7 +206,7 @@ export default function CheckoutView({ user, isAuth }: CheckoutViewProps) {
                   <Lock className="mr-2 size-3.5" /> Pagar S/ {finalTotal.toFixed(2)}
                 </>
               )}
-            </ButtonV3>
+            </Button>
           </div>
         </div>
       </div>
@@ -218,7 +218,7 @@ export default function CheckoutView({ user, isAuth }: CheckoutViewProps) {
             <OrderSummary />
           </div>
 
-          <ButtonV3
+          <Button
             variant="default"
             size="lg"
             className="h-11 w-full rounded-full text-xs font-semibold shadow-xs cursor-pointer"
@@ -236,7 +236,7 @@ export default function CheckoutView({ user, isAuth }: CheckoutViewProps) {
                 <Lock className="mr-2 size-3.5" /> Pagar S/ {finalTotal.toFixed(2)}
               </>
             )}
-          </ButtonV3>
+          </Button>
         </div>
       </div>
     </div>

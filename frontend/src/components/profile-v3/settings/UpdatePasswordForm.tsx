@@ -3,7 +3,7 @@
 
 import { useActionState, useEffect, useRef } from "react";
 import { updatePasswordAction } from "@/actions/auth-v3.actions";
-import { InputV3 } from "@/components/ui/InputV3";
+import { Input } from "@/components/ui/input";
 
 export function UpdatePasswordForm() {
     const formRef = useRef<HTMLFormElement>(null);
@@ -20,21 +20,21 @@ export function UpdatePasswordForm() {
         <form ref={formRef} action={formAction} className="max-w-md space-y-4 w-full">
             {/* Mensaje de Éxito */}
             {state?.ok && (
-                <div className="rounded-radius-sm bg-emerald-50 border border-emerald-200 p-3 text-sm font-medium text-emerald-700">
+                <div className="rounded-radius-sm bg-status-success-light border border-status-success p-3 text-sm font-medium text-status-success-text">
                     {state.message}
                 </div>
             )}
 
             {/* Mensaje de Error General */}
             {state?.error && !state.ok && (
-                <div className="rounded-radius-sm bg-red-50 border border-red-200 p-3 text-sm font-medium text-red-700">
+                <div className="rounded-radius-sm bg-status-error-light border border-status-error p-3 text-sm font-medium text-status-error">
                     {state.error}
                 </div>
             )}
 
-            {/* Campos de Contraseña usando InputV3 */}
+            {/* Campos de Contraseña usando Input */}
             <div className="space-y-4">
-                <InputV3
+                <Input
                     id="currentPassword"
                     name="currentPassword"
                     type="password"
@@ -43,7 +43,7 @@ export function UpdatePasswordForm() {
                     error={state?.errors?.currentPassword?.[0]}
                 />
 
-                <InputV3
+                <Input
                     id="newPassword"
                     name="newPassword"
                     type="password"
@@ -52,7 +52,7 @@ export function UpdatePasswordForm() {
                     error={state?.errors?.newPassword?.[0]}
                 />
 
-                <InputV3
+                <Input
                     id="confirmPassword"
                     name="confirmPassword"
                     type="password"
@@ -65,7 +65,7 @@ export function UpdatePasswordForm() {
             <button
                 type="submit"
                 disabled={isPending}
-                className="mt-6 flex w-full sm:w-auto items-center justify-center rounded-radius-md bg-zinc-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-zinc-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="mt-6 flex w-full sm:w-auto items-center justify-center rounded-radius-md bg-brand-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-primary transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
                 {isPending ? "Actualizando..." : "Actualizar Contraseña"}
             </button>

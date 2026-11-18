@@ -3,8 +3,8 @@
 import * as React from "react";
 import { format } from "date-fns";
 import { Eye, Receipt, Printer, RotateCcw, AlertTriangle, FileText } from "lucide-react";
-import { Sale } from "@/src/schemas/sale.schema";
-import { refundSaleAction, getSaleDetailsAction } from "@/src/actions/sale-actions";
+import { Sale } from "@/schemas/sale.schema";
+import { refundSaleAction, getSaleDetailsAction } from "@/actions/sale-actions";
 import { Button } from "@/components/ui/button";
 import {
     Dialog,
@@ -23,7 +23,7 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import SpinnerLoading from "@/components/ui/SpinnerLoading";
+import SpinnerLoading from "@/components/ui/spinner-loading";
 import {
     Table,
     TableBody,
@@ -135,7 +135,7 @@ export function SaleDetailsModal({ sale: initialSale }: Props) {
                                     </TableHeader>
                                     <TableBody>
                                         {sale.items.map((item, idx) => (
-                                            <TableRow key={idx} className="hover:bg-transparent border-border-default">
+                                            <TableRow key={idx} className="hover:bg-transparent border-border-primary">
                                                 <TableCell className="px-4 py-2">
                                                     {typeof item.product === 'object' ? item.product.nombre : 'Producto'}
                                                 </TableCell>
@@ -166,7 +166,7 @@ export function SaleDetailsModal({ sale: initialSale }: Props) {
                             <h4 className="text-xs font-semibold uppercase text-[var(--color-text-tertiary)] tracking-wider">Historial de Auditoría</h4>
                             {sale.statusHistory?.map((history, idx) => (
                                 <div key={idx} className="flex justify-between text-xs">
-                                    <span className={history.status === 'REFUNDED' ? 'text-red-500 font-bold' : 'font-medium'}>
+                                    <span className={history.status === 'REFUNDED' ? 'text-status-error font-bold' : 'font-medium'}>
                                         {history.status}
                                     </span>
                                     <span className="text-[var(--color-text-tertiary)]">{format(new Date(history.changedAt), "dd/MM/yyyy HH:mm:ss")}</span>
@@ -179,7 +179,7 @@ export function SaleDetailsModal({ sale: initialSale }: Props) {
                         {isRefundable && (
                             <Button
                                 variant="outline"
-                                className="text-red-500 hover:bg-red-50 hover:text-red-600 border-red-200"
+                                className="text-status-error hover:bg-status-error-light hover:text-status-error border-status-error"
                                 onClick={() => setShowRefundConfirm(true)}
                             >
                                 <RotateCcw className="size-4 mr-2" />
@@ -211,9 +211,9 @@ export function SaleDetailsModal({ sale: initialSale }: Props) {
 
             {/* MODAL DE CONFIRMACIÓN DE ANULACIÓN */}
             <Dialog open={showRefundConfirm} onOpenChange={setShowRefundConfirm}>
-                <DialogContent className="sm:max-w-[400px] border-red-200">
+                <DialogContent className="sm:max-w-[400px] border-status-error">
                     <DialogHeader>
-                        <DialogTitle className="flex items-center gap-2 text-red-600">
+                        <DialogTitle className="flex items-center gap-2 text-status-error">
                             <AlertTriangle className="size-5" />
                             Confirmar Anulación
                         </DialogTitle>
