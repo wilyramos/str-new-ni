@@ -1,7 +1,7 @@
 import { FilterQuery, Types } from 'mongoose';
 import ProductModel, { IProduct } from '../../../models/product.model';
 import BrandModel from '../../../models/brand.model';
-import CategoryModel from '../../../models/category.model';
+import CategoryModel from '../../category/category.model';
 import LineModel from '../../../models/line.model';
 import CollectionModel from '../../../models/collection.model';
 import { CatalogContext, CollectionDoc, ContextDoc, IProductRepository, PaginatedProducts, RelatedBase } from './product.repository.interface';

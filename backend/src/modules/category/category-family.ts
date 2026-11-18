@@ -1,5 +1,5 @@
-// File: backend/src/services/category.service.ts
-import Category from "../../models/category.model";
+// File: backend/src/modules/category/category-family.ts
+import Category from "./category.model";
 
 export const getCategoryFamilyIds = async (rootCategoryId: string) => {
     // 1. Buscamos todas las categorías cuyo 'parent' sea el ID que recibimos

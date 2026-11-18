@@ -1,5 +1,5 @@
 // File: backend/src/modules/category/repositories/category.repository.interface.ts
-import { ICategory } from '../../../models/category.model';
+import { ICategory } from '../category.model';
 
 export interface ICategoryRepository {
     create(data: Partial<ICategory>): Promise<ICategory>;

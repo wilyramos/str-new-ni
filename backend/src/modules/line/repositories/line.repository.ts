@@ -1,5 +1,5 @@
 // File: backend/src/modules/line/repositories/line.repository.ts
-import Category from '../../../models/category.model';
+import Category from '../../category/category.model';
 import Product from '../../../models/product.model';
 import Brand from '../../../models/brand.model';
 import ProductLine, { IProductLine, ProductLineWithRefs } from '../../../models/line.model';
