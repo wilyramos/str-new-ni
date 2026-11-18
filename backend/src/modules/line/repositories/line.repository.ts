@@ -1,8 +1,8 @@
 // File: backend/src/modules/line/repositories/line.repository.ts
-import Category from '../../../models/Category';
-import Product from '../../../models/Product';
-import Brand from '../../brand/brand.model';
-import ProductLine, { IProductLine, ProductLineWithRefs } from '../line.model';
+import Category from '../../../models/category.model';
+import Product from '../../../models/product.model';
+import Brand from '../../../models/brand.model';
+import ProductLine, { IProductLine, ProductLineWithRefs } from '../../../models/line.model';
 import { ILineRepository, LineData, LineFilters } from './line.repository.interface';
 
 const BRAND_FIELDS = 'nombre slug logo';

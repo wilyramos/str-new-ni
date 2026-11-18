@@ -1,6 +1,6 @@
 // File: backend/src/modules/line/line.schema.ts
 import { z } from 'zod';
-import { idParam, objectId } from '../../utils/zod.helpers';
+import { idParam, objectId } from '../../utils/zod-helpers';
 
 // El formulario envía cadena vacía para los campos opcionales que no se llenan.
 const emptyToUndefined = (value: unknown) => (value === '' ? undefined : value);

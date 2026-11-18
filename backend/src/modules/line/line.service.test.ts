@@ -1,8 +1,8 @@
 // File: backend/src/modules/line/line.service.test.ts
 import { beforeEach, describe, expect, it } from 'vitest';
 import { Types } from 'mongoose';
-import { AppError } from '../../utils/AppError';
-import { IProductLine } from './line.model';
+import { AppError } from '../../utils/app-error';
+import { IProductLine } from '../../models/line.model';
 import { LineService, toLineSlug } from './line.service';
 import { ILineRepository, LineData } from './repositories/line.repository.interface';
 

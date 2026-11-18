@@ -2,7 +2,7 @@
 // Líneas de producto (p. ej. "Galaxy S" de Samsung): agrupan productos de una marca.
 
 import slugify from 'slugify';
-import { AppError } from '../../utils/AppError';
+import { AppError } from '../../utils/app-error';
 import { CreateLineDto, GetLinesQuery, UpdateLineDto } from './line.schema';
 import { ILineRepository } from './repositories/line.repository.interface';
 

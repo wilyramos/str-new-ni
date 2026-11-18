@@ -1,5 +1,5 @@
 // File: backend/src/modules/line/repositories/line.repository.interface.ts
-import { IProductLine, ProductLineWithRefs } from '../line.model';
+import { IProductLine, ProductLineWithRefs } from '../../../models/line.model';
 
 export interface LineData {
     nombre: string;
