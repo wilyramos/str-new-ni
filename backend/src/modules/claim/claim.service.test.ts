@@ -1,8 +1,8 @@
 // File: backend/src/modules/claim/claim.service.test.ts
 import { beforeEach, describe, expect, it } from 'vitest';
 import { Types } from 'mongoose';
-import { AppError } from '../../utils/AppError';
-import { IClaim } from './claim.model';
+import { AppError } from '../../utils/app-error';
+import { IClaim } from '../../models/claim.model';
 import { CreateClaimSchema } from './claim.schema';
 import { ClaimService } from './claim.service';
 import {

@@ -1,7 +1,7 @@
 // File: backend/src/modules/claim/claim.service.ts
 // Libro de Reclamaciones: registro público, consulta de estado y gestión interna.
 
-import { AppError } from '../../utils/AppError';
+import { AppError } from '../../utils/app-error';
 import { formatClaimCorrelative } from './claim.constants';
 import { CreateClaimDto, GetClaimsQuery, ResolveClaimDto } from './claim.schema';
 import { IClaimRepository } from './repositories/claim.repository.interface';

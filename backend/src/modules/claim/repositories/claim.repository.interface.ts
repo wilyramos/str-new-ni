@@ -1,5 +1,5 @@
 // File: backend/src/modules/claim/repositories/claim.repository.interface.ts
-import { ClaimPublicStatus, ClaimStatus, IClaim, IClaimConsumer, IClaimDetail } from '../claim.model';
+import { ClaimPublicStatus, ClaimStatus, IClaim, IClaimConsumer, IClaimDetail } from '../../../models/claim.model';
 
 export interface NewClaim {
     correlativo: string;

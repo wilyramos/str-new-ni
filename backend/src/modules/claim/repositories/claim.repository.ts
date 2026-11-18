@@ -1,7 +1,7 @@
 // File: backend/src/modules/claim/repositories/claim.repository.ts
-import { Counter } from '../../../models/Counter';
+import { Counter } from '../../../models/counter.model';
 import { escapeRegex } from '../../../utils/regex';
-import Claim, { ClaimPublicStatus, IClaim } from '../claim.model';
+import Claim, { ClaimPublicStatus, IClaim } from '../../../models/claim.model';
 import { CLAIM_PREFIX } from '../claim.constants';
 import {
     ClaimFilters,

@@ -1,8 +1,8 @@
 // File: backend/src/modules/claim/claim.schema.ts
 // Mismas reglas que el formulario público (frontend/src/schemas/claim.schema.ts).
 import { z } from 'zod';
-import { idParam } from '../../utils/zod.helpers';
-import { CLAIM_DOCUMENT_TYPES, CLAIM_STATUSES, CLAIM_TYPES } from './claim.model';
+import { idParam } from '../../utils/zod-helpers';
+import { CLAIM_DOCUMENT_TYPES, CLAIM_STATUSES, CLAIM_TYPES } from '../../models/claim.model';
 
 const DOCUMENT_RULES: Record<(typeof CLAIM_DOCUMENT_TYPES)[number], { regex: RegExp; message: string }> = {
     DNI: { regex: /^\d{8}$/, message: 'El DNI debe constar exactamente de 8 dígitos numéricos' },
