@@ -168,11 +168,11 @@ export default function CategoryListClient({ data: initialData }: CategoryListCl
             ),
         },
         {
-            accessorKey: "attributes",
+            accessorKey: "attributeIds",
             size: 140,
             header: "Atributos",
             cell: ({ row }) => {
-                const count = row.original.attributes?.length || 0;
+                const count = row.original.attributeIds?.length || 0;
                 return (
                     <Badge variant="outline" className="text-[11px] font-normal border-border-primary bg-brand-secondary-light text-text-tertiary">
                         {count} configurado(s)
@@ -410,15 +410,15 @@ export default function CategoryListClient({ data: initialData }: CategoryListCl
                         </Button>
                     </div>
 
-                    {row.attributes && row.attributes.length > 0 ? (
+                    {row.attributeIds && row.attributeIds.length > 0 ? (
                         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-                            {row.attributes.map((attr, index) => {
-                                const isColor = attr.name.trim().toLowerCase().includes("color");
+                            {row.attributeIds.map((attr, index) => {
+                                const isColor = attr.type === "color" || attr.key.includes("color");
 
                                 return (
                                     <div key={index} className="p-2.5 bg-brand-secondary-light border border-border-primary text-xs space-y-2">
                                         <div className="flex items-center justify-between font-semibold text-text-secondary">
-                                            <span>{attr.name}</span>
+                                            <span>{attr.label}</span>
                                             {attr.isVariant && (
                                                 <span className="text-[9px] bg-indigo-50 text-indigo-700 px-1 py-0.5 font-mono border border-indigo-200">
                                                     Variante
@@ -429,26 +429,28 @@ export default function CategoryListClient({ data: initialData }: CategoryListCl
                                         {isColor ? (
                                             <div className="flex flex-wrap gap-1.5 pt-1">
                                                 {attr.values.map((colorVal, cIdx) => {
-                                                    const normalized = colorVal.toLowerCase().trim();
+                                                    const normalized = colorVal.key;
                                                     const colorClass = diccionarioColores[normalized];
                                                     return (
                                                         <div
                                                             key={cIdx}
                                                             className="flex items-center gap-1 px-1.5 py-0.5 bg-white border border-border-primary text-[11px]"
                                                         >
-                                                            {colorClass ? (
+                                                            {colorVal.colorHex ? (
+                                                                <span className="w-3 h-3 rounded-full border border-black/10 shrink-0" style={{ backgroundColor: colorVal.colorHex }} />
+                                                            ) : colorClass ? (
                                                                 <span className={`w-3 h-3 rounded-full border border-black/10 shrink-0 ${colorClass}`} />
                                                             ) : (
                                                                 <span className="w-3 h-3 rounded-full border border-dashed border-border-disabled bg-surface-tertiary shrink-0" />
                                                             )}
-                                                            <span className="capitalize">{colorVal}</span>
+                                                            <span className="capitalize">{colorVal.label}</span>
                                                         </div>
                                                     );
                                                 })}
                                             </div>
                                         ) : (
                                             <p className="text-[11px] text-text-tertiary truncate">
-                                                Valores: {attr.values.join(", ")}
+                                                Valores: {attr.values.map((v) => v.label).join(", ")}
                                             </p>
                                         )}
                                     </div>

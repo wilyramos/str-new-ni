@@ -5,6 +5,8 @@ import { ArrowLeft } from "lucide-react";
 
 import { categoryService } from "@/features/category/services/category-v3.service";
 import type { CategoryTreeItem } from "@/features/category/schemas/category.schema";
+import { getAttributes } from "@/features/attribute/services/attribute-v3.service";
+import type { Attribute } from "@/features/attribute/schemas/attribute.schema";
 import CreateCategoryClient from "@/features/category/components/admin/categories-v3/CreateCategoryClient";
 import { AdminCompactHeader } from "@/components/admin/ui/layout/AdminCompactHeader";
 import { Button } from "@/components/ui/button";
@@ -18,6 +20,12 @@ export const metadata = {
 
 export default async function NewCategoryPage() {
     let tree: CategoryTreeItem[] = []; // <-- Tipado explícito aquí
+    let availableAttributes: Attribute[] = [];
+    try {
+        availableAttributes = await getAttributes();
+    } catch (error) {
+        console.error("Error al cargar los atributos:", error);
+    }
     try {
         tree = await categoryService.getTree();
     } catch (error) {
@@ -48,7 +56,7 @@ export default async function NewCategoryPage() {
             />
 
             <div className="p-4 md:p-6 max-w-6xl w-full mx-auto">
-                <CreateCategoryClient tree={tree} />
+                <CreateCategoryClient tree={tree} availableAttributes={availableAttributes} />
             </div>
         </div>
     );

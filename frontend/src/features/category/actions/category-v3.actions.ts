@@ -64,7 +64,7 @@ export async function createCategoryAction(
             image: (formData.get("image") as string)?.trim() || undefined,
             isActive: formData.get("isActive") === "true" || formData.get("isActive") === "on",
             order: Number(formData.get("order")) || 0,
-            attributes: parseJsonField<unknown[]>(formData, "attributes", []),
+            attributeIds: parseJsonField<string[]>(formData, "attributeIds", []),
         };
 
         console.log("[SA] createCategoryAction - Datos recibidos:", rawDto);
@@ -110,7 +110,7 @@ export async function updateCategoryAction(
             image: (formData.get("image") as string)?.trim() || undefined,
             isActive: formData.get("isActive") === "true" || formData.get("isActive") === "on",
             order: Number(formData.get("order")) || 0,
-            attributes: parseJsonField<unknown[]>(formData, "attributes", []),
+            attributeIds: parseJsonField<string[]>(formData, "attributeIds", []),
         };
 
         const validation = UpdateCategoryDTOSchema.safeParse(rawDto);

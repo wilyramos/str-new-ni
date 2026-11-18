@@ -2,20 +2,11 @@
 // Contrato único de categorías. Refleja el backend v3 (/categories/v3).
 import { z } from "zod";
 
-// ── 1. Atributos ───────────────────────────────────────────────────────────
+// Los atributos son definiciones globales (features/attribute). La categoría los referencia
+// y el backend los devuelve poblados en `attributeIds`.
+import { AttributeSchema, type Attribute } from "@/features/attribute/schemas/attribute.schema";
 
-export const CategoryAttributeSchema = z.object({
-    name: z.string().min(1, "El nombre del atributo es requerido"),
-    values: z.array(z.string()).min(1, "Debe proveer al menos un valor"),
-    isVariant: z.boolean().optional().default(false),
-    icon: z.string().nullable().optional(),
-    isFilterable: z.boolean().optional().default(true),
-    customColors: z.record(z.string()).optional(),
-});
-
-export type CategoryAttribute = z.infer<typeof CategoryAttributeSchema>;
-
-export const CategoryAttributesArraySchema = z.array(CategoryAttributeSchema).default([]);
+export type CategoryAttribute = Attribute;
 
 // ── 2. Padre (cuando el listado viene poblado) ─────────────────────────────
 
@@ -23,7 +14,7 @@ export const CategoryParentSchema = z.object({
     _id: z.string(),
     nombre: z.string(),
     slug: z.string().optional(),
-    attributes: CategoryAttributesArraySchema.optional(),
+    attributeIds: z.array(AttributeSchema).optional(),
 });
 
 export type CategoryParent = z.infer<typeof CategoryParentSchema>;
@@ -40,7 +31,7 @@ export const CategoryBaseSchema = z.object({
     image: z.string().optional(),
     isActive: z.boolean().default(true),
     order: z.number().default(0),
-    attributes: CategoryAttributesArraySchema,
+    attributeIds: z.array(AttributeSchema).default([]),
     createdAt: z.coerce.date().optional(),
     updatedAt: z.coerce.date().optional(),
     deletedAt: z.coerce.date().nullable().optional(),
@@ -75,7 +66,7 @@ export const CreateCategoryDTOSchema = z.object({
     image: z.string().optional().or(z.literal("")),
     isActive: z.boolean().optional().default(true),
     order: z.coerce.number().int().optional().default(0),
-    attributes: z.array(CategoryAttributeSchema).optional().default([]),
+    attributeIds: z.array(z.string().regex(/^[0-9a-fA-F]{24}$/, "ID de atributo inválido")).optional().default([]),
 });
 
 export type CreateCategoryDTO = z.infer<typeof CreateCategoryDTOSchema>;

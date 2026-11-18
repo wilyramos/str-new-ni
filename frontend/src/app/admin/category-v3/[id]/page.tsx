@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 
 import { categoryService } from "@/features/category/services/category-v3.service";
+import { getAttributes } from "@/features/attribute/services/attribute-v3.service";
 import EditCategoryClient from "@/features/category/components/admin/categories-v3/EditCategoryClient";
 import { AdminCompactHeader } from "@/components/admin/ui/layout/AdminCompactHeader";
 import { Button } from "@/components/ui/button";
@@ -23,9 +24,10 @@ interface EditPageProps {
 export default async function EditCategoryV3Page({ params }: EditPageProps) {
   const { id } = await params;
 
-  const [category, tree] = await Promise.all([
+  const [category, tree, availableAttributes] = await Promise.all([
     categoryService.getById(id).catch(() => null),
     categoryService.getTree().catch(() => []),
+    getAttributes().catch(() => []),
   ]);
 
   if (!category) {
@@ -58,7 +60,7 @@ export default async function EditCategoryV3Page({ params }: EditPageProps) {
 
       {/* ── CONTENIDO PRINCIPAL ── */}
       <div className="p-4 md:p-6 max-w-6xl w-full mx-auto">
-        <EditCategoryClient initialData={category} tree={tree} />
+        <EditCategoryClient initialData={category} tree={tree} availableAttributes={availableAttributes} />
       </div>
     </div>
   );

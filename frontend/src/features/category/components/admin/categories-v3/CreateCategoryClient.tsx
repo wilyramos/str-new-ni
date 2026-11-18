@@ -7,13 +7,15 @@ import { toast } from "sonner";
 
 import { createCategoryAction, type ActionState } from "@/features/category/actions/category-v3.actions";
 import type { CategoryTreeItem } from "@/features/category/schemas/category.schema";
+import type { Attribute } from "@/features/attribute/schemas/attribute.schema";
 import BaseCategoryForm from "./BaseCategoryForm";
 
 interface CreateCategoryClientProps {
     tree: CategoryTreeItem[];
+    availableAttributes: Attribute[];
 }
 
-export default function CreateCategoryClient({ tree }: CreateCategoryClientProps) {
+export default function CreateCategoryClient({ tree, availableAttributes }: CreateCategoryClientProps) {
     const router = useRouter();
     const [isPendingClient, startTransition] = useTransition();
 
@@ -43,6 +45,7 @@ export default function CreateCategoryClient({ tree }: CreateCategoryClientProps
     return (
         <BaseCategoryForm
             tree={tree}
+            availableAttributes={availableAttributes}
             isEditing={false}
             actionState={state}
             isPending={isPending}

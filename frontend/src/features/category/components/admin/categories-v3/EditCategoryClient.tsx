@@ -7,16 +7,18 @@ import { toast } from "sonner";
 
 import { updateCategoryAction, type ActionState } from "@/features/category/actions/category-v3.actions";
 import type { CategoryResponse, CategoryTreeItem } from "@/features/category/schemas/category.schema";
+import type { Attribute } from "@/features/attribute/schemas/attribute.schema";
 import BaseCategoryForm from "./BaseCategoryForm";
 
 interface EditCategoryClientProps {
     initialData: CategoryResponse;
     tree: CategoryTreeItem[];
+    availableAttributes: Attribute[];
 }
 
 type ActionFunction = (prevState: ActionState<null>, formData: FormData) => Promise<ActionState<null>>;
 
-export default function EditCategoryClient({ initialData, tree }: EditCategoryClientProps) {
+export default function EditCategoryClient({ initialData, tree, availableAttributes }: EditCategoryClientProps) {
     const router = useRouter();
     const [isPendingClient, startTransition] = useTransition();
 
@@ -50,6 +52,7 @@ export default function EditCategoryClient({ initialData, tree }: EditCategoryCl
         <BaseCategoryForm
             initialData={initialData}
             tree={tree}
+            availableAttributes={availableAttributes}
             isEditing={true}
             actionState={state}
             isPending={isPending}

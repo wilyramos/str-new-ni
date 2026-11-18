@@ -1,9 +1,10 @@
 // File: frontend/components/admin/categories-v3/BaseCategoryForm.tsx
 "use client";
 
-import { useMemo, useEffect, useState } from "react";
-import { useForm, useFieldArray, type Path, useWatch } from "react-hook-form";
-import { Plus, Trash2, X, AlertCircle } from "lucide-react";
+import { useMemo, useEffect } from "react";
+import Link from "next/link";
+import { useForm, type Path } from "react-hook-form";
+import { ExternalLink } from "lucide-react";
 
 import {
   AdminForm,
@@ -22,11 +23,10 @@ import {
 import { FormSection, FormGrid } from "@/components/admin/ui/form/FormLayouts";
 import { FormActions } from "@/components/admin/ui/form/FormActions";
 import { FormMediaField } from "@/components/form/FormMediaField";
-import { Button } from "@/components/ui/button";
-import { diccionarioColores } from "@/utils/constants/colores";
 
 import type { CategoryResponse, CategoryTreeItem } from "@/features/category/schemas/category.schema";
 import type { ActionState } from "@/features/category/actions/category-v3.actions";
+import type { Attribute } from "@/features/attribute/schemas/attribute.schema";
 
 export interface FormCategoryValues {
   nombre: string;
@@ -36,19 +36,13 @@ export interface FormCategoryValues {
   image: string;
   order: number;
   isActive: boolean;
-  attributes: {
-    name: string;
-    values: string[];
-    isVariant: boolean;
-    isFilterable: boolean;
-    icon: string;
-    customColors?: Record<string, string>;
-  }[];
+  attributeIds: string[];
 }
 
 interface BaseCategoryFormProps {
   initialData?: CategoryResponse;
   tree: CategoryTreeItem[];
+  availableAttributes: Attribute[];
   isEditing?: boolean;
   actionState: ActionState<null>;
   isPending: boolean;
@@ -73,213 +67,14 @@ const flattenTreeForSelect = (
   return result;
 };
 
-// ── COMPONENTE DE GESTIÓN DE VALORES EN TABLA CON VALIDACIÓN DE DUPLICADOS ─────
-function AttributeValuesTable({
-  attributeName,
-  values,
-  onChange,
-  error,
-  customColors = {},
-  onCustomColorsChange,
-}: {
-  attributeName: string;
-  values: string[];
-  onChange: (newValues: string[]) => void;
-  error?: string;
-  customColors?: Record<string, string>;
-  onCustomColorsChange?: (newColors: Record<string, string>) => void;
-}) {
-  const [inputValue, setInputValue] = useState("");
-  const [localError, setLocalError] = useState<string | null>(null);
-
-  const isColor = attributeName.trim().toLowerCase().includes("color");
-
-  const handleAddValue = () => {
-    const trimmed = inputValue.trim();
-    if (!trimmed) return;
-
-    const exists = values.some(
-      (v) => v.toLowerCase().trim() === trimmed.toLowerCase()
-    );
-
-    if (exists) {
-      setLocalError(`El valor "${trimmed}" ya está agregado.`);
-      return;
-    }
-
-    onChange([...values, trimmed]);
-    setInputValue("");
-    setLocalError(null);
-  };
-
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      handleAddValue();
-    }
-  };
-
-  const handleRemoveValue = (indexToRemove: number) => {
-    const removedVal = values[indexToRemove].toLowerCase().trim();
-    onChange(values.filter((_, idx) => idx !== indexToRemove));
-    setLocalError(null);
-
-    // Limpiar el color manual si existe al remover la variante
-    if (customColors[removedVal] && onCustomColorsChange) {
-      const newColors = { ...customColors };
-      delete newColors[removedVal];
-      onCustomColorsChange(newColors);
-    }
-  };
-
-  const handleSetCustomColor = (normalizedValue: string, hex: string) => {
-    if (onCustomColorsChange) {
-      onCustomColorsChange({
-        ...customColors,
-        [normalizedValue]: hex
-      });
-    }
-  };
-
-  return (
-    <div className="space-y-2.5">
-      <div className="flex items-center justify-between">
-        <label className="text-[12px] font-semibold tracking-wide text-text-secondary select-none flex items-center gap-1">
-          Valores del Atributo <span className="text-status-error font-mono">*</span>
-        </label>
-        <span className="text-[11px] font-mono text-text-tertiary font-medium">
-          {values.length} valor{values.length !== 1 ? "es" : ""}
-        </span>
-      </div>
-
-      {/* Input de Adición con validación */}
-      <div className="flex items-center gap-2">
-        <div className="flex-1">
-          <AdminTextInput
-            value={inputValue}
-            onChange={(e) => {
-              setInputValue(e.target.value);
-              if (localError) setLocalError(null);
-            }}
-            onKeyDown={handleKeyDown}
-            placeholder={
-              isColor
-                ? "Ej. Titanio Natural, Azul Sierra..."
-                : "Ej. 8GB, 16GB, 256GB..."
-            }
-          />
-        </div>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={handleAddValue}
-          disabled={!inputValue.trim()}
-        >
-          <Plus />
-          Añadir
-        </Button>
-      </div>
-
-      {/* Mensaje de Error (Duplicado o Validación Global) */}
-      {(localError || error) && (
-        <p className="text-[11px] font-medium text-status-error flex items-center gap-1 animate-in fade-in-50">
-          <AlertCircle className="w-3 h-3 shrink-0" />
-          <span>{localError || error}</span>
-        </p>
-      )}
-
-      {/* Tabla Estructurada de Valores */}
-      {values.length > 0 ? (
-        <div className="border border-border-primary bg-white overflow-hidden">
-          <table className="w-full text-left text-[12px]">
-            <thead className="bg-brand-secondary-light border-b border-border-primary text-text-tertiary font-semibold uppercase text-[10px] tracking-wider select-none">
-              <tr>
-                <th className="py-2 px-3 w-12 text-center">#</th>
-                <th className="py-2 px-3">Valor</th>
-                {isColor && <th className="py-2 px-3 w-36">Muestra</th>}
-                <th className="py-2 px-3 w-12 text-right">Acción</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border-secondary">
-              {values.map((val, idx) => {
-                const normalized = val.toLowerCase().trim();
-                const customHex = customColors[normalized];
-                const colorClass = diccionarioColores[normalized];
-
-                return (
-                  <tr key={idx} className="hover:bg-brand-secondary-light/70 transition-colors">
-                    <td className="py-2 px-3 text-center text-text-tertiary font-mono text-[11px]">
-                      {idx + 1}
-                    </td>
-                    <td className="py-2 px-3 font-medium text-text-primary">
-                      {val}
-                    </td>
-                    {isColor && (
-                      <td className="py-2 px-3">
-                        {customHex ? (
-                          <div className="flex items-center gap-2">
-                            <div className="relative flex items-center gap-1.5 group cursor-pointer" title="Cambiar color personalizado">
-                              <input type="color" value={customHex} onChange={(e) => handleSetCustomColor(normalized, e.target.value)} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
-                              <span className="w-3.5 h-3.5 rounded-full border border-black/10 shrink-0" style={{ backgroundColor: customHex }} />
-                              <span className="text-[11px] text-indigo-600 font-mono group-hover:underline">Personalizado</span>
-                            </div>
-                            <button type="button" onClick={() => {
-                              const newColors = { ...customColors };
-                              delete newColors[normalized];
-                              onCustomColorsChange?.(newColors);
-                            }} className="text-text-tertiary hover:text-status-error transition-colors" title="Restaurar a color detectado">
-                              <X className="w-3 h-3" />
-                            </button>
-                          </div>
-                        ) : colorClass ? (
-                          <div className="relative flex items-center gap-1.5 group cursor-pointer" title="Sobrescribir con color personalizado">
-                            <input type="color" value="#ffffff" onChange={(e) => handleSetCustomColor(normalized, e.target.value)} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
-                            <span className={`w-3.5 h-3.5 rounded-full border border-black/10 shrink-0 ${colorClass}`} />
-                            <span className="text-[11px] text-text-tertiary font-mono group-hover:underline">Detectado</span>
-                          </div>
-                        ) : (
-                          <div className="relative flex items-center gap-1.5 group cursor-pointer">
-                            <input type="color" value="#cccccc" onChange={(e) => handleSetCustomColor(normalized, e.target.value)} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" title="Asignar color manual" />
-                            <div className="w-3.5 h-3.5 rounded-full border border-dashed border-status-warning flex items-center justify-center bg-status-warning-light shrink-0">
-                              <Plus className="w-2 h-2 text-status-warning-text" />
-                            </div>
-                            <span className="text-[10px] text-status-warning-text font-mono group-hover:underline">Asignar manual</span>
-                          </div>
-                        )}
-                      </td>
-                    )}
-                    <td className="py-2 px-3 text-right">
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => handleRemoveValue(idx)}
-                        title="Eliminar valor"
-                      >
-                        <X />
-                      </Button>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      ) : (
-        <div className="border border-dashed border-border-primary bg-brand-secondary-light/50 p-4 text-center select-none">
-          <p className="text-[12px] text-text-tertiary">
-            No has añadido valores para este atributo. Escribe un valor arriba y presiona Enter.
-          </p>
-        </div>
-      )}
-    </div>
-  );
-}
+// IDs de atributos asignados, tolerando que lleguen poblados (objeto) o como ID
+const toAttributeIds = (attrs: CategoryResponse["attributeIds"] | undefined): string[] =>
+  (attrs ?? []).map((a) => (typeof a === "string" ? a : a._id));
 
 export default function BaseCategoryForm({
   initialData,
   tree,
+  availableAttributes,
   isEditing = false,
   actionState,
   isPending,
@@ -300,31 +95,15 @@ export default function BaseCategoryForm({
       nombre: initialData?.nombre || "",
       slug: initialData?.slug || "",
       descripcion: initialData?.descripcion || "",
-      parent: initialData?.parent ? String(initialData.parent) : "",
+      parent: initialData?.parent ? String(typeof initialData.parent === "string" ? initialData.parent : initialData.parent._id) : "",
       image: initialData?.image || "",
       order: initialData?.order ?? 0,
       isActive: initialData?.isActive ?? true,
-      attributes:
-        initialData?.attributes?.map((attr) => ({
-          name: attr.name,
-          values: Array.isArray(attr.values) ? attr.values : [],
-          isVariant: attr.isVariant ?? false,
-          isFilterable: attr.isFilterable ?? true,
-          icon: attr.icon || "",
-          customColors: attr.customColors || {},
-        })) || [],
+      attributeIds: toAttributeIds(initialData?.attributeIds),
     },
   });
 
-  const { fields, append, remove } = useFieldArray({
-    control: form.control,
-    name: "attributes",
-  });
-
-  const attributesValues = useWatch({
-    control: form.control,
-    name: "attributes",
-  });
+  const selectedIds = form.watch("attributeIds");
 
   useEffect(() => {
     if (actionState?.errors) {
@@ -337,6 +116,12 @@ export default function BaseCategoryForm({
     }
   }, [actionState, form]);
 
+  const toggleAttribute = (id: string, checked: boolean) => {
+    const current = form.getValues("attributeIds");
+    const next = checked ? [...new Set([...current, id])] : current.filter((x) => x !== id);
+    form.setValue("attributeIds", next, { shouldDirty: true });
+  };
+
   const handleFormSubmit = (data: FormCategoryValues) => {
     const formData = new FormData();
     formData.append("nombre", data.nombre.trim());
@@ -348,35 +133,7 @@ export default function BaseCategoryForm({
     if (data.image) formData.append("image", data.image.trim());
     formData.append("order", String(data.order));
     formData.append("isActive", String(data.isActive));
-
-    const mappedAttributes = data.attributes.map((attr) => {
-      // Deduplicación final de seguridad antes del envío
-      const uniqueValues = Array.from(
-        new Set(attr.values.map((v) => v.trim()).filter(Boolean))
-      );
-
-      // Limpiar configuraciones de color para valores que se borraron
-      const finalCustomColors: Record<string, string> = {};
-      if (attr.customColors) {
-        uniqueValues.forEach((v) => {
-          const norm = v.toLowerCase().trim();
-          if (attr.customColors![norm]) {
-            finalCustomColors[norm] = attr.customColors![norm];
-          }
-        });
-      }
-
-      return {
-        name: attr.name.trim(),
-        values: uniqueValues,
-        isVariant: Boolean(attr.isVariant),
-        isFilterable: Boolean(attr.isFilterable),
-        icon: attr.icon && attr.icon.trim() !== "" ? attr.icon.trim() : null,
-        customColors: Object.keys(finalCustomColors).length > 0 ? finalCustomColors : undefined,
-      };
-    });
-
-    formData.append("attributes", JSON.stringify(mappedAttributes));
+    formData.append("attributeIds", JSON.stringify([...new Set(data.attributeIds)]));
     onSubmit(formData);
   };
 
@@ -402,10 +159,7 @@ export default function BaseCategoryForm({
                   <FormItem>
                     <FormLabel required>Nombre de la Categoría</FormLabel>
                     <FormControl>
-                      <AdminTextInput
-                        placeholder="Ej. Laptops y Computadoras"
-                        {...field}
-                      />
+                      <AdminTextInput placeholder="Ej. Laptops y Computadoras" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -434,151 +188,58 @@ export default function BaseCategoryForm({
             </FormSection>
 
             <FormSection
-              title="Atributos Dinámicos"
-              description="Propiedades e íconos compartidos por los productos asociados a esta categoría."
+              title="Atributos"
+              description="Elige los atributos que aplican a esta categoría. Las definiciones se gestionan por separado y se comparten entre categorías."
               action={
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() =>
-                    append({
-                      name: "",
-                      values: [],
-                      isVariant: false,
-                      isFilterable: true,
-                      icon: "",
-                      customColors: {},
-                    })
-                  }
+                <Link
+                  href="/admin/attributes"
+                  target="_blank"
+                  className="inline-flex items-center gap-1 text-[12px] font-medium text-brand-primary hover:underline"
                 >
-                  <Plus />
-                  Añadir Atributo
-                </Button>
+                  Gestionar atributos
+                  <ExternalLink className="h-3 w-3" />
+                </Link>
               }
             >
-              {fields.length === 0 ? (
+              {availableAttributes.length === 0 ? (
                 <p className="text-[12px] text-text-tertiary py-2">
-                  No hay atributos definidos. Puedes agregar especificaciones como Color, Marca, Memoria RAM, etc.
+                  Aún no hay atributos creados. Crea uno en{" "}
+                  <Link href="/admin/attributes/new" className="text-brand-primary hover:underline">
+                    Atributos
+                  </Link>{" "}
+                  y vuelve a este formulario.
                 </p>
               ) : (
-                <div className="space-y-6">
-                  {fields.map((fieldItem, idx) => {
-                    const currentAttrName = attributesValues?.[idx]?.name || "";
-
+                <ul className="divide-y divide-border-secondary border border-border-primary bg-white">
+                  {availableAttributes.map((attr) => {
+                    const checked = selectedIds.includes(attr._id);
                     return (
-                      <div
-                        key={fieldItem.id}
-                        className="border border-border-primary bg-brand-secondary-light/50 p-4 space-y-4"
-                      >
-                        <div className="flex items-start justify-between gap-3 border-b border-border-primary pb-3">
-                          <div className="flex-1 max-w-md">
-                            <FormField
-                              control={form.control}
-                              name={`attributes.${idx}.name`}
-                              rules={{ required: "Nombre de atributo requerido" }}
-                              render={({ field }) => (
-                                <FormItem>
-                                  <FormLabel required>Nombre del Atributo</FormLabel>
-                                  <FormControl>
-                                    <AdminTextInput
-                                      placeholder="Ej. Color, Memoria RAM, Almacenamiento..."
-                                      {...field}
-                                    />
-                                  </FormControl>
-                                  <FormMessage />
-                                </FormItem>
-                              )}
-                            />
-                          </div>
-
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon"
-                            onClick={() => remove(idx)}
-                            title="Eliminar atributo"
-                          >
-                            <Trash2 />
-                          </Button>
-                        </div>
-
-                        {/* ── GESTIÓN DE VALORES EN TABLA CON DEDUPLICACIÓN ── */}
-                        <FormField
-                          control={form.control}
-                          name={`attributes.${idx}.values`}
-                          rules={{
-                            validate: (val) =>
-                              val && val.length > 0
-                                ? true
-                                : "Debe ingresar al menos un valor para este atributo",
-                          }}
-                          render={({ field, fieldState }) => (
-                            <AttributeValuesTable
-                              attributeName={currentAttrName}
-                              values={field.value || []}
-                              onChange={field.onChange}
-                              error={fieldState.error?.message}
-                              customColors={form.watch(`attributes.${idx}.customColors`)}
-                              onCustomColorsChange={(newColors) =>
-                                form.setValue(`attributes.${idx}.customColors`, newColors)
-                              }
-                            />
-                          )}
+                      <li key={attr._id} className="flex items-start gap-3 px-3 py-2.5">
+                        <input
+                          id={`attr-${attr._id}`}
+                          type="checkbox"
+                          className="mt-1 h-4 w-4 accent-brand-primary"
+                          checked={checked}
+                          onChange={(e) => toggleAttribute(attr._id, e.target.checked)}
                         />
-
-                        {/* ── ÍCONO DEL ATRIBUTO ── */}
-                        <FormField
-                          control={form.control}
-                          name={`attributes.${idx}.icon`}
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormControl>
-                                <FormMediaField
-                                  name={`attributes.${idx}.icon`}
-                                  folder="general"
-                                  label="Ícono del Atributo"
-                                  defaultValue={field.value}
-                                  multiple={false}
-                                  maxFiles={1}
-                                  accept="image"
-                                  onChange={(urls) => field.onChange(urls[0] || "")}
-                                />
-                              </FormControl>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-
-                        <div className="flex items-center gap-6 pt-3 border-t border-border-primary">
-                          <FormField
-                            control={form.control}
-                            name={`attributes.${idx}.isVariant`}
-                            render={({ field }) => (
-                              <AdminSwitch
-                                checked={field.value}
-                                onCheckedChange={field.onChange}
-                                label="Permite variantes"
-                              />
-                            )}
-                          />
-
-                          <FormField
-                            control={form.control}
-                            name={`attributes.${idx}.isFilterable`}
-                            render={({ field }) => (
-                              <AdminSwitch
-                                checked={field.value}
-                                onCheckedChange={field.onChange}
-                                label="Visible en filtros"
-                              />
-                            )}
-                          />
-                        </div>
-                      </div>
+                        <label htmlFor={`attr-${attr._id}`} className="flex-1 cursor-pointer select-none">
+                          <span className="block text-[13px] font-medium text-text-primary">
+                            {attr.label}
+                            <span className="ml-2 font-mono text-[11px] text-text-tertiary">{attr.key}</span>
+                          </span>
+                          <span className="block text-[11px] text-text-tertiary">
+                            {attr.values.length} valor{attr.values.length !== 1 ? "es" : ""}
+                            {attr.isVariant ? " · variantes" : ""}
+                            {attr.isFilterable ? " · filtro" : ""}
+                          </span>
+                        </label>
+                      </li>
                     );
                   })}
-                </div>
+                </ul>
+              )}
+              {selectedIds.length > 0 && (
+                <FormDescription>{selectedIds.length} atributo(s) seleccionado(s).</FormDescription>
               )}
             </FormSection>
           </div>
@@ -650,10 +311,7 @@ export default function BaseCategoryForm({
                   <FormItem>
                     <FormLabel>Slug Personalizado (URL)</FormLabel>
                     <FormControl>
-                      <AdminTextInput
-                        placeholder="ej-laptops-computadoras"
-                        {...field}
-                      />
+                      <AdminTextInput placeholder="ej-laptops-computadoras" {...field} />
                     </FormControl>
                     <FormDescription>
                       Opcional. Se autogenera si se deja en blanco.
