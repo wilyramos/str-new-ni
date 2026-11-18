@@ -1,22 +1,18 @@
-// middleware.ts
-// TODO: no esta siendo utilizado
-import { NextRequest, NextResponse } from "next/server";
+// File: frontend/middleware.ts
+import { NextResponse } from 'next/server';
+import type { NextRequest } from 'next/server';
 
 export function middleware(request: NextRequest) {
-    const token = request.cookies.get("ecommerce-token")?.value;
+  const url = request.nextUrl;
+  const maintenanceMode = process.env.NEXT_PUBLIC_MAINTENANCE_MODE || 'true';
 
-    if (!token) {
-        return NextResponse.redirect(new URL("/auth/login", request.url));
-    }
+  if (maintenanceMode === 'true' && url.pathname !== '/proximamente') {
+    return NextResponse.redirect(new URL('/proximamente', request.url));
+  }
 
-    const requestHeaders = new Headers(request.headers);
-    requestHeaders.set("x-auth-token", token);
-
-    return NextResponse.next({
-        request: { headers: requestHeaders },
-    });
+  return NextResponse.next();
 }
 
 export const config = {
-    matcher: ["/admin/:path*", "/pos/:path*", "/profile/:path*"],
+  matcher: ['/((?!api|_next/static|_next/image|favicon.ico|proximamente|logogophone.png|logow.svg).*)'],
 };
