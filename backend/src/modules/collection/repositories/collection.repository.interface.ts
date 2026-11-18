@@ -1,6 +1,6 @@
 // File: backend/src/modules/collection/repositories/collection.repository.interface.ts
 import { Types } from 'mongoose';
-import { CollectionType, ICollection } from '../collection.model';
+import { CollectionType, ICollection } from '../../../models/collection.model';
 
 /** Datos editables de una colección (sin campos de sistema ni auditoría). */
 export type CollectionData = Partial<

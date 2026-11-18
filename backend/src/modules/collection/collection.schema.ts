@@ -1,7 +1,7 @@
 // File: backend/src/modules/collection/collection.schema.ts
 import { z } from 'zod';
-import { idParam, objectId } from '../../utils/zod.helpers';
-import { COLLECTION_TYPES, HOMEPAGE_LAYOUTS } from './collection.model';
+import { idParam, objectId } from '../../utils/zod-helpers';
+import { COLLECTION_TYPES, HOMEPAGE_LAYOUTS } from '../../models/collection.model';
 
 // Texto opcional: null lo deja vacío (el formulario envía null al borrar un campo).
 const text = (max: number) => z.string().trim().max(max).nullish();

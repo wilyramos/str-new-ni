@@ -1,7 +1,7 @@
 // File: backend/src/modules/collection/collection.controller.ts
 import { Request, Response } from 'express';
-import { ApiResponse } from '../../utils/ApiResponse';
-import { catchAsync } from '../../utils/catchAsync';
+import { ApiResponse } from '../../utils/api-response';
+import { catchAsync } from '../../utils/catch-async';
 import { GetCollectionsQuery, PaginationQuery } from './collection.schema';
 import { CollectionService } from './collection.service';
 

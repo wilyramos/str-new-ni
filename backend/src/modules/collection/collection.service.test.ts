@@ -1,8 +1,8 @@
 // File: backend/src/modules/collection/collection.service.test.ts
 import { beforeEach, describe, expect, it } from 'vitest';
 import { Types } from 'mongoose';
-import { AppError } from '../../utils/AppError';
-import { ICollection } from './collection.model';
+import { AppError } from '../../utils/app-error';
+import { ICollection } from '../../models/collection.model';
 import { CreateCollectionSchema, UpdateCollectionSchema } from './collection.schema';
 import { CollectionService } from './collection.service';
 import { CollectionData, ICollectionRepository } from './repositories/collection.repository.interface';

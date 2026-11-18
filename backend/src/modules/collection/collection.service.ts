@@ -1,7 +1,7 @@
 // File: backend/src/modules/collection/collection.service.ts
 import slugify from 'slugify';
-import { AppError } from '../../utils/AppError';
-import { ICollection } from './collection.model';
+import { AppError } from '../../utils/app-error';
+import { ICollection } from '../../models/collection.model';
 import {
     CreateCollectionDto,
     GetCollectionsQuery,

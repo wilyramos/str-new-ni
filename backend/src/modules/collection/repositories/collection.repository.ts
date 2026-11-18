@@ -1,8 +1,8 @@
 // File: backend/src/modules/collection/repositories/collection.repository.ts
 import { Types } from 'mongoose';
-import Product from '../../../models/Product';
+import Product from '../../../models/product.model';
 import { escapeRegex } from '../../../utils/regex';
-import Collection, { ICollection } from '../collection.model';
+import Collection, { ICollection } from '../../../models/collection.model';
 import {
     CollectionData,
     CollectionFilters,
