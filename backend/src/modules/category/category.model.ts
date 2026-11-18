@@ -2,14 +2,7 @@
 
 import mongoose, { Schema, Document, Types } from 'mongoose';
 
-export interface ICategoryAttribute {
-    name: string;
-    values: string[];
-    isVariant?: boolean;
-    icon?: string;          // Icono representativo del atributo (ej: url o identificador)
-    isFilterable?: boolean; // Controla si este atributo se expone como filtro en el catálogo
-}
-
+// Los atributos son definiciones globales (módulo attribute). La categoría solo las referencia.
 export interface ICategory extends Document {
     nombre: string;
     descripcion?: string;
@@ -19,40 +12,10 @@ export interface ICategory extends Document {
     isActive?: boolean;
     deletedAt?: Date;
     order?: number;
-    attributes?: ICategoryAttribute[];
+    attributeIds?: Types.ObjectId[];
     createdAt?: Date;
     updatedAt?: Date;
 }
-
-const categoryAttributeSchema = new Schema<ICategoryAttribute>(
-    {
-        name: {
-            type: String,
-            required: true,
-            trim: true,
-            lowercase: true
-        },
-        values: [{
-            type: String,
-            required: true,
-            trim: true,
-            lowercase: true
-        }],
-        isVariant: {
-            type: Boolean,
-            default: false
-        },
-        icon: {
-            type: String,
-            default: null
-        },
-        isFilterable: {
-            type: Boolean,
-            default: true
-        }
-    },
-    { _id: false }
-)
 
 const categorySchema = new Schema<ICategory>(
     {
@@ -93,7 +56,10 @@ const categorySchema = new Schema<ICategory>(
             default: null,
             index: true  // ← Importante para filtrar rápido
         },
-        attributes: [categoryAttributeSchema],
+        attributeIds: [{
+            type: Schema.Types.ObjectId,
+            ref: 'Attribute',
+        }],
     },
     { timestamps: true }
 );
@@ -110,7 +76,7 @@ categorySchema.index(
 // Queries frecuentes
 categorySchema.index({ parent: 1, deletedAt: 1 });
 categorySchema.index({ isActive: 1, deletedAt: 1 });
-categorySchema.index({ 'attributes.name': 1 });
+categorySchema.index({ attributeIds: 1 });
 categorySchema.index({ order: 1, createdAt: -1 });
 
 const Category = mongoose.model<ICategory>('Category', categorySchema);

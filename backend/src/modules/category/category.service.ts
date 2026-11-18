@@ -10,7 +10,40 @@ export class CategoryService {
         return text.toLowerCase().trim().replace(/[\s\W-]+/g, '-').replace(/^-+|-+$/g, '');
     }
 
-    async createCategory(data: Partial<ICategory>) {
+    /** Todos los atributos referenciados deben existir y estar activos. */
+    private async assertAttributesExist(ids?: string[]) {
+        if (!ids || ids.length === 0) return;
+        const found = await this.categoryRepository.countActiveAttributes(ids);
+        if (found !== new Set(ids).size) {
+            throw new AppError('Uno o más atributos no existen o están eliminados.', 400);
+        }
+    }
+
+    /**
+     * Valida el padre propuesto para `categoryId` (null si es una alta).
+     * Rechaza padres inexistentes y cualquier padre que sea descendiente de la categoría (ciclos).
+     */
+    private async assertValidParent(categoryId: string | null, parentId: string) {
+        if (categoryId && parentId === categoryId) {
+            throw new AppError('Una categoría no puede ser padre de sí misma.', 400);
+        }
+        const parent = await this.categoryRepository.findParentIdOf(parentId);
+        if (!parent.exists) throw new AppError('La categoría padre especificada no existe.', 404);
+        if (!categoryId) return;
+
+        // Subimos desde el padre propuesto: si encontramos la categoría, habría un ciclo.
+        const seen = new Set<string>();
+        let cursor: string | null = parentId;
+        while (cursor && !seen.has(cursor)) {
+            if (cursor === categoryId) {
+                throw new AppError('La jerarquía no puede tener ciclos: el padre elegido es descendiente de esta categoría.', 400);
+            }
+            seen.add(cursor);
+            cursor = (await this.categoryRepository.findParentIdOf(cursor)).parent;
+        }
+    }
+
+    async createCategory(data: Partial<ICategory> & { attributeIds?: string[] }) {
 
         const slug = data.slug || this.generateSlug(data.nombre!);
         const existing = await this.categoryRepository.findByNameOrSlug(data.nombre!, slug);
@@ -18,15 +51,13 @@ export class CategoryService {
             throw new AppError('Ya existe una categoría con este nombre o slug activo.', 400);
         }
 
-        if (data.parent) {
-            const parentCat = await this.categoryRepository.findById(data.parent.toString());
-            if (!parentCat) throw new AppError('La categoría padre especificada no existe.', 404);
-        }
+        if (data.parent) await this.assertValidParent(null, data.parent.toString());
+        await this.assertAttributesExist(data.attributeIds);
 
         return await this.categoryRepository.create({ ...data, slug });
     }
 
-    async updateCategory(id: string, data: Partial<ICategory>) {
+    async updateCategory(id: string, data: Partial<ICategory> & { attributeIds?: string[] }) {
         const category = await this.categoryRepository.findById(id);
         if (!category) throw new AppError('Categoría no encontrada.', 404);
 
@@ -44,9 +75,8 @@ export class CategoryService {
             }
         }
 
-        if (data.parent && data.parent.toString() === id) {
-            throw new AppError('Una categoría no puede ser padre de sí misma.', 400);
-        }
+        if (data.parent) await this.assertValidParent(id, data.parent.toString());
+        await this.assertAttributesExist(data.attributeIds);
 
         return await this.categoryRepository.update(id, { ...data, slug: newSlug });
     }
@@ -123,6 +153,34 @@ export class CategoryService {
     }
 
     async reorderCategories(items: { id: string; order: number; parent?: string | null }[]) {
+        // Construimos el grafo final (estado actual + cambios del lote) y validamos ahí,
+        // para detectar ciclos que aparecen solo al combinar varios cambios a la vez.
+        const finalParents = await this.categoryRepository.findAllParentMap();
+
+        for (const item of items) {
+            if (item.parent === undefined) continue; // no se toca el padre
+            if (item.parent !== null && !finalParents.has(item.parent)) {
+                throw new AppError('La categoría padre especificada no existe.', 404);
+            }
+            finalParents.set(item.id, item.parent);
+        }
+
+        for (const item of items) {
+            if (item.parent === undefined || item.parent === null) continue;
+            if (item.parent === item.id) {
+                throw new AppError('Una categoría no puede ser padre de sí misma.', 400);
+            }
+            const seen = new Set<string>();
+            let cursor: string | null = item.parent;
+            while (cursor && !seen.has(cursor)) {
+                if (cursor === item.id) {
+                    throw new AppError('La jerarquía no puede tener ciclos.', 400);
+                }
+                seen.add(cursor);
+                cursor = finalParents.get(cursor) ?? null;
+            }
+        }
+
         await this.categoryRepository.updateOrderBatch(items);
         return { ok: true };
     }

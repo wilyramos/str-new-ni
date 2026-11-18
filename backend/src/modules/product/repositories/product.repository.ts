@@ -48,7 +48,11 @@ export class ProductRepository implements IProductRepository {
 
     async findBySlugDetailed(slug: string): Promise<IProduct | null> {
         return await ProductModel.findOne({ slug })
-            .populate('categoria', 'nombre slug attributes')
+            .populate({
+                path: 'categoria',
+                select: 'nombre slug attributeIds',
+                populate: { path: 'attributeIds', select: 'key label type isFilterable isVariant icon values' },
+            })
             .populate('brand', 'nombre slug')
             .populate('line', 'nombre slug')
             .populate('complementarios', 'nombre precio imagenes slug')

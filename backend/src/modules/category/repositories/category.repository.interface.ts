@@ -4,6 +4,9 @@ import { ICategory } from '../category.model';
 export interface ICategoryRepository {
     create(data: Partial<ICategory>): Promise<ICategory>;
     findById(id: string): Promise<ICategory | null>;
+    findParentIdOf(id: string): Promise<{ exists: boolean; parent: string | null }>;
+    findAllParentMap(): Promise<Map<string, string | null>>;
+    countActiveAttributes(ids: string[]): Promise<number>;
     findBySlug(slug: string): Promise<ICategory | null>;
     findByNameOrSlug(name: string, slug: string): Promise<ICategory | null>;
     findAll(filter?: Record<string, unknown>): Promise<ICategory[]>;

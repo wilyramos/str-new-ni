@@ -1,13 +1,14 @@
 // File: backend/src/modules/category/category.schema.ts
 import { z } from 'zod';
 
-export const CategoryAttributeSchema = z.object({
-    name: z.string().min(1, 'El nombre del atributo es requerido'),
-    values: z.array(z.string()).min(1, 'Debe proveer al menos un valor para el atributo'),
-    isVariant: z.boolean().optional().default(false),
-    icon: z.string().nullable().optional(),
-    isFilterable: z.boolean().optional().default(true),
-});
+const objectIdSchema = z.string().regex(/^[0-9a-fA-F]{24}$/, 'ID inválido');
+
+// Lista de IDs de atributos existentes (sin duplicados)
+export const AttributeIdsSchema = z
+    .array(objectIdSchema)
+    .optional()
+    .default([])
+    .refine((ids) => new Set(ids).size === ids.length, 'Hay atributos duplicados en la categoría');
 
 export const CreateCategorySchema = z.object({
     body: z.object({
@@ -18,7 +19,7 @@ export const CreateCategorySchema = z.object({
         image: z.string().optional(),
         isActive: z.boolean().optional().default(true),
         order: z.number().int().optional().default(0),
-        attributes: z.array(CategoryAttributeSchema).optional().default([]),
+        attributeIds: AttributeIdsSchema,
     })
 });
 

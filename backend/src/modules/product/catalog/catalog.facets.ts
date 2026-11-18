@@ -64,13 +64,22 @@ export const CATALOG_FACET = {
             }
         },
         { $unwind: { path: "$catInfo", preserveNullAndEmptyArrays: true } },
+        // Las definiciones viven en la colección attributes; la categoría solo guarda sus IDs
+        {
+            $lookup: {
+                from: "attributes",
+                localField: "catInfo.attributeIds",
+                foreignField: "_id",
+                as: "catAttrs"
+            }
+        },
         {
             $addFields: {
                 matchedAttrRule: {
                     $filter: {
-                        input: { $ifNull: ["$catInfo.attributes", []] },
+                        input: { $ifNull: ["$catAttrs", []] },
                         as: "rule",
-                        cond: { $eq: [{ $toLower: "$$rule.name" }, { $toLower: "$allAttrs.k" }] }
+                        cond: { $eq: [{ $toLower: "$$rule.key" }, { $toLower: "$allAttrs.k" }] }
                     }
                 }
             }
