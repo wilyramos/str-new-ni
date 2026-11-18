@@ -1,7 +1,7 @@
 // backend/src/modules/comparison/repositories/comparison.repository.interface.ts
 
 import { FilterQuery, UpdateQuery } from 'mongoose';
-import { IComparison } from '../comparison.model';
+import { IComparison } from '../../../models/comparison.model';
 
 export interface IComparisonRepository {
     findById(id: string): Promise<IComparison | null>;

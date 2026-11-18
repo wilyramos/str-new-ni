@@ -2,8 +2,8 @@
 
 import { Request, Response } from 'express';
 import { comparisonService } from './comparison.service';
-import { ApiResponse } from '../../utils/ApiResponse';
-import { catchAsync } from '../../utils/catchAsync';
+import { ApiResponse } from '../../utils/api-response';
+import { catchAsync } from '../../utils/catch-async';
 
 export const comparisonController = {
     getAllPublic: catchAsync(async (req: Request, res: Response) => {

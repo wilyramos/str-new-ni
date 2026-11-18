@@ -1,9 +1,9 @@
 // backend/src/modules/comparison/comparison.service.ts
 
-import { AppError } from '../../utils/AppError';
+import { AppError } from '../../utils/app-error';
 import { IComparisonRepository } from './repositories/comparison.repository.interface';
 import { ComparisonRepository } from './repositories/comparison.repository';
-import { IComparison } from './comparison.model';
+import { IComparison } from '../../models/comparison.model';
 
 export class ComparisonService {
     constructor(private readonly comparisonRepository: IComparisonRepository) {}

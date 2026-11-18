@@ -1,7 +1,7 @@
 // backend/src/modules/comparison/repositories/comparison.repository.ts
 
 import { FilterQuery, Types, UpdateQuery } from 'mongoose';
-import Comparison, { IComparison } from '../comparison.model';
+import Comparison, { IComparison } from '../../../models/comparison.model';
 import { IComparisonRepository } from './comparison.repository.interface';
 
 export class ComparisonRepository implements IComparisonRepository {
