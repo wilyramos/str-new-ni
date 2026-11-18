@@ -80,6 +80,7 @@ const navigationSections: NavSection[] = [
                     { href: "/admin/inventory", label: "Inventario & Stock", badge: "New." },
                     { href: "/admin/products/category", label: "Categorías" },
                     { href: "/admin/category-v3", label: "Categorías (v3)", badge: "v3" },
+                    { href: "/admin/attributes", label: "Atributos" },
                     { href: "/admin/collections", label: "Colecciones" },
                     { href: "/admin/brands", label: "Marcas" },
                     { href: "/admin/lines", label: "Líneas" },
