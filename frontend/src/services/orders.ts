@@ -6,23 +6,10 @@ import { getTokenOptional } from "@/auth/dal"
 import {
     OrdersByCitySchema,
     OrdersByStatusSchema,
-    OrdersListResponseSchema,
     OrdersOverTimeSchema,
-    OrdersSummarySchema,
-    OrderPopulatedSchema
+    OrdersSummarySchema
 } from "@/schemas/index";
 
-type GetOrdersParams = {
-    page?: number;
-    limit?: number;
-    pedido?: string;
-    fecha?: string;
-    fechaFin?: string;
-    estadoPago?: string;
-    estadoEnvio?: string;
-    montoMin?: string;
-    montoMax?: string;
-}
 
 
 

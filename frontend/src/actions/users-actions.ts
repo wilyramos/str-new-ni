@@ -101,6 +101,7 @@ export async function updateUserRoleAction(
 /**
  * Dar de baja lógica a un usuario desde el listado
  */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- firma mantenida para compatibilidad con los callers
 export async function softDeleteUserAction(userId: string, _prevState: ActionState): Promise<ActionState> {
     if (!userId) {
         return { success: false, error: "Identificador de usuario inválido o inexistente" };

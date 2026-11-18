@@ -3,16 +3,9 @@
 import { getTokenOptional } from "../auth/dal";
 import {
     OrderApiResponseSchema,
-    OrderPaginatedApiResponseSchema,
     OrderStatsApiResponseSchema,
-    type CreateOrderDTO,
     type OrderResponse,
-    type OrderPaginatedApiResponse,
-    type OrderFilters,
-    type OrderStatus,
-    type PaymentStatus,
     type OrderShopifyStats,
-    OrderStatusOnlyResponseSchema
 } from "@/schemas/order.schema";
 
 const API_URL = process.env.API_URL || "http://localhost:4000/api";

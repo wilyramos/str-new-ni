@@ -3,6 +3,13 @@
 import getToken from "@/auth/token";
 import { createPurchaseSchema, type TPurchaseItemInput } from "@/schemas/purchase.schema";
 
+type RawPurchaseItem = {
+    productId: string;
+    cantidad: number | string;
+    costo: number | string;
+    total: number | string;
+};
+
 type ActionStateType = {
     errors: string[];
     success: string;
@@ -18,13 +25,13 @@ export async function createPurchaseAction(
     let items: TPurchaseItemInput[] = [];
     try {
         const parsedItems = JSON.parse(rawItems);
-        items = parsedItems.map((item: any) => ({
+        items = parsedItems.map((item: RawPurchaseItem) => ({
             productId: item.productId,
             quantity: Number(item.cantidad),
             priceUnit: Number(item.costo),
             totalPrice: Number(item.total),
         }));
-    } catch (error) {
+    } catch {
         return {
             errors: ["Formato de datos inválido en los items"],
             success: "",

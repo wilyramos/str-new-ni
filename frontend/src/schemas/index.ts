@@ -1,8 +1,7 @@
 import { z } from 'zod';
-import { ApiBrandSchema } from './brands';
 import { ProductSchema } from './product.schema';
 import { UserSchema } from './user.schema';
-import { CategoryBaseSchema, CategoryListSchema } from './category.schema';
+import { CategoryBaseSchema } from './category.schema';
 
 
 

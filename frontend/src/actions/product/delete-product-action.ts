@@ -10,6 +10,7 @@ type ActionStateType = {
     success: string
 };
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- firma requerida por useActionState/bind
 export async function DeleteProduct(productId: string, prevState: ActionStateType) {
 
     const token = await getToken();

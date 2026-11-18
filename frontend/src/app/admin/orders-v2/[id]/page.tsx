@@ -1,6 +1,5 @@
 // File: frontend/app/admin/orders-v2/[id]/page.tsx
 import { notFound } from "next/navigation";
-import { orderService } from "@/services/order-service";
 import { orderService as orderV3 } from "@/services/order-v3.service";
 import { verifySession } from "@/auth/dal";
 import AdminPageWrapper from "@/components/admin/AdminPageWrapper";

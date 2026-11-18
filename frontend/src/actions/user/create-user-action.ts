@@ -1,7 +1,6 @@
 "use server"
 
 import { CheckoutRegisterSchema } from "@/schemas/auth";
-import { ErrorResponseSchema } from "@/schemas/common";
 
 type SuccessResponse = {
     message: string,

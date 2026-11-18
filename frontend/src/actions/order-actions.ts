@@ -2,17 +2,14 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 
 import { getSession } from "@/auth/dal";
 import { orderService } from "@/services/order-service";
 import { orderService as orderV3 } from "@/services/order-v3.service";
 import {
-    CreateOrderDTOSchema,
     OrderStatusEnum,
     type OrderResponse,
     type OrderStatus,
-    type PaymentStatus,
 } from "@/schemas/order.schema";
 
 export type ActionState<T = unknown> =
