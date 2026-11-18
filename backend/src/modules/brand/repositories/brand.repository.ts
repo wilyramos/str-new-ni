@@ -2,7 +2,7 @@
 import { v4 as uuid } from 'uuid';
 import cloudinary from '../../../config/cloudinary';
 import { escapeRegex } from '../../../utils/regex';
-import Brand, { IBrand } from '../brand.model';
+import Brand, { IBrand } from '../../../models/brand.model';
 import { BrandData, IBrandRepository, IImageStorage, UploadedImage } from './brand.repository.interface';
 
 export class BrandRepository implements IBrandRepository {

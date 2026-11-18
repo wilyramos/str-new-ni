@@ -1,9 +1,9 @@
 // File: backend/src/modules/brand/brand.controller.ts
 import { Request, Response } from 'express';
 import { unlink } from 'fs/promises';
-import { ApiResponse } from '../../utils/ApiResponse';
-import { AppError } from '../../utils/AppError';
-import { catchAsync } from '../../utils/catchAsync';
+import { ApiResponse } from '../../utils/api-response';
+import { AppError } from '../../utils/app-error';
+import { catchAsync } from '../../utils/catch-async';
 import { BrandService } from './brand.service';
 
 export class BrandController {

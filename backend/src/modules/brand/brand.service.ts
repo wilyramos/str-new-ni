@@ -1,5 +1,5 @@
 // File: backend/src/modules/brand/brand.service.ts
-import { AppError } from '../../utils/AppError';
+import { AppError } from '../../utils/app-error';
 import { BrandInputDto } from './brand.schema';
 import { IBrandRepository, IImageStorage } from './repositories/brand.repository.interface';
 

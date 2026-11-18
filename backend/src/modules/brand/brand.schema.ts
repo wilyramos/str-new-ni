@@ -1,6 +1,6 @@
 // File: backend/src/modules/brand/brand.schema.ts
 import { z } from 'zod';
-import { idParam } from '../../utils/zod.helpers';
+import { idParam } from '../../utils/zod-helpers';
 
 // El logo es una URL; el formulario envía cadena vacía cuando no hay logo.
 const logo = z

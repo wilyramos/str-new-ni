@@ -1,8 +1,8 @@
 // File: backend/src/modules/brand/brand.service.test.ts
 import { beforeEach, describe, expect, it } from 'vitest';
 import { Types } from 'mongoose';
-import { AppError } from '../../utils/AppError';
-import { IBrand } from './brand.model';
+import { AppError } from '../../utils/app-error';
+import { IBrand } from '../../models/brand.model';
 import { BRAND_IMAGE_FOLDER, BrandService, toBrandSlug } from './brand.service';
 import { BrandData, IBrandRepository, IImageStorage } from './repositories/brand.repository.interface';
 

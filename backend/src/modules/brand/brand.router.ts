@@ -1,7 +1,7 @@
 // File: backend/src/modules/brand/brand.router.ts
 import { Router } from 'express';
 import { authorizeAdmin } from '../../middleware/auth.middleware';
-import upload from '../../middleware/upload';
+import upload from '../../middleware/upload.middleware';
 import { validateRequest } from '../../middleware/validate.middleware';
 import { brandController } from './brand.container';
 import { BrandSlugParamSchema, CreateBrandSchema, UpdateBrandSchema } from './brand.schema';

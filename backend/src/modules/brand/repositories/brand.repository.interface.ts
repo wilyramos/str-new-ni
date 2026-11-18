@@ -1,5 +1,5 @@
 // File: backend/src/modules/brand/repositories/brand.repository.interface.ts
-import { IBrand } from '../brand.model';
+import { IBrand } from '../../../models/brand.model';
 
 export interface BrandData {
     nombre: string;
