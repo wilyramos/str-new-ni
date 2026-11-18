@@ -6,11 +6,11 @@
 import { Request, Response } from 'express';
 import formidable, { File } from 'formidable';
 import { unlink } from 'fs/promises';
-import { ApiResponse } from '../../utils/ApiResponse';
-import { AppError } from '../../utils/AppError';
-import { catchAsync } from '../../utils/catchAsync';
+import { ApiResponse } from '../../utils/api-response';
+import { AppError } from '../../utils/app-error';
+import { catchAsync } from '../../utils/catch-async';
 import { MAX_FILES_PER_REQUEST, MAX_VIDEO_SIZE_BYTES } from './media.constants';
-import { MEDIA_FOLDERS, MediaFolder } from './media.model';
+import { MEDIA_FOLDERS, MediaFolder } from '../../models/media.model';
 import { ListMediaQuery } from './media.schema';
 import { MediaService } from './media.service';
 

@@ -1,5 +1,5 @@
 // File: backend/src/modules/media/repositories/media.repository.interface.ts
-import { IMedia, MediaFolder, ResourceType } from '../media.model';
+import { IMedia, MediaFolder, ResourceType } from '../../../models/media.model';
 
 /** Datos de un archivo ya almacenado en Cloudinary. */
 export interface StoredFile {

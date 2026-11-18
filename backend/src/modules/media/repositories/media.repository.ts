@@ -3,7 +3,7 @@ import sharp from 'sharp';
 import { v4 as uuid } from 'uuid';
 import cloudinary from '../../../config/cloudinary';
 import { env } from '../../../config/env';
-import { IMedia, Media, MediaFolder, ResourceType } from '../media.model';
+import { IMedia, Media, MediaFolder, ResourceType } from '../../../models/media.model';
 import { IMediaRepository, IMediaStorage, NewMedia, StoredFile, UploadSignature } from './media.repository.interface';
 
 export class MediaRepository implements IMediaRepository {

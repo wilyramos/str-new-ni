@@ -3,14 +3,14 @@
 
 import { randomUUID } from 'crypto';
 import { stat, unlink } from 'fs/promises';
-import { AppError } from '../../utils/AppError';
+import { AppError } from '../../utils/app-error';
 import {
     ALLOWED_IMAGE_MIMETYPES,
     ALLOWED_VIDEO_MIMETYPES,
     MAX_IMAGE_SIZE_BYTES,
     MAX_VIDEO_SIZE_BYTES,
 } from './media.constants';
-import { IMedia, MediaFolder } from './media.model';
+import { IMedia, MediaFolder } from '../../models/media.model';
 import { ListMediaQuery, RegisterMediaDto } from './media.schema';
 import { IMediaRepository, IMediaStorage, StoredFile } from './repositories/media.repository.interface';
 

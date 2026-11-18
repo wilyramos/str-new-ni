@@ -1,7 +1,7 @@
 // File: backend/src/modules/media/media.schema.ts
 import { z } from 'zod';
-import { idParam } from '../../utils/zod.helpers';
-import { MEDIA_FOLDERS, RESOURCE_TYPES } from './media.model';
+import { idParam } from '../../utils/zod-helpers';
+import { MEDIA_FOLDERS, RESOURCE_TYPES } from '../../models/media.model';
 
 const folder = z.enum(MEDIA_FOLDERS, { error: `Carpeta inválida. Valores permitidos: ${MEDIA_FOLDERS.join(', ')}` });
 
