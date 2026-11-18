@@ -20,6 +20,7 @@ import authRouter from './modules/auth/auth.router'
 import userRouter from './modules/user/user.router'
 import productRouter from './modules/product/product.router'
 import categoryRouter from './modules/category/category.router'
+import attributeRouter from './modules/attribute/attribute.router'
 import brandRouter from './modules/brand/brand.router'
 import lineRouter from './modules/line/line.router'
 import collectionRouter from './modules/collection/collection.router'
@@ -112,6 +113,7 @@ app.use('/api/favorites/v3', favoriteRouter)
 // Catálogo de productos
 app.use('/api/products/v3', productRouter)
 app.use('/api/categories/v3', categoryRouter)
+app.use('/api/attributes/v3', attributeRouter)
 app.use('/api/brands/v3', brandRouter)
 app.use('/api/lines/v3', lineRouter)
 app.use('/api/collections/v3', collectionRouter)
