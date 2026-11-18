@@ -1,14 +1,14 @@
 // sitemap.ts
-import { GetAllProductsSlug } from "@/services/product-catalog.service";
-import { getCategories } from "@/services/category-v3.service";
-import { getActiveBrands } from "@/services/brands";
-import { linesService } from "@/services/lines.service";
-import { collectionService } from "@/services/collection-service";
-import { comparisonService } from "@/services/comparison-service";
-import type { ComparisonResponse } from "@/schemas/comparison.schema";
-import type { Collection } from "@/schemas/collection.schema";
-import type { ProductLine } from "@/schemas/line.schema";
-import type { Brand } from "@/schemas/brand.schema";
+import { GetAllProductsSlug } from "@/features/product/services/product-catalog.service";
+import { getCategories } from "@/features/category/services/category-v3.service";
+import { getActiveBrands } from "@/features/brand/services/brands";
+import { linesService } from "@/features/line/services/lines.service";
+import { collectionService } from "@/features/collection/services/collection-service";
+import { comparisonService } from "@/features/comparison/services/comparison-service";
+import type { ComparisonResponse } from "@/features/comparison/schemas/comparison.schema";
+import type { Collection } from "@/features/collection/schemas/collection.schema";
+import type { ProductLine } from "@/features/line/schemas/line.schema";
+import type { Brand } from "@/features/brand/schemas/brand.schema";
 import type { MetadataRoute } from "next";
 
 type ChangeFreq = "always" | "hourly" | "daily" | "weekly" | "monthly" | "yearly" | "never";

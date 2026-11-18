@@ -5,9 +5,9 @@ import { useActionState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { toast } from "sonner";
-import { updateSliderBannerAction, type ActionState } from "@/actions/slider-actions";
+import { updateSliderBannerAction, type ActionState } from "@/features/slider/actions/slider-actions";
 import SliderForm from "./SliderForm";
-import type { SliderBanner } from "@/schemas/slider.schema";
+import type { SliderBanner } from "@/features/slider/schemas/slider.schema";
 import { Button } from "@/components/ui/button";
 
 interface Props {

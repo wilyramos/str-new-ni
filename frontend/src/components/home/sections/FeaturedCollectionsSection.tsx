@@ -3,7 +3,7 @@
 import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { SectionResponse, SectionBlock, VideoAspectRatio } from "@/schemas/section.schema";
+import { SectionResponse, SectionBlock, VideoAspectRatio } from "@/features/section/schemas/section.schema";
 import { Play, Pause, Volume2, VolumeX } from "lucide-react";
 import SectionHeader from "./SectionHeader";
 

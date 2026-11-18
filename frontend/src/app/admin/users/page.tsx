@@ -1,11 +1,11 @@
 // File: frontend/app/admin/users/page.tsx
 
 import { verifySession } from "@/auth/dal";
-import { userService } from "@/services/user-v3.service";
+import { userService } from "@/features/user/services/user-v3.service";
 import AdminPageWrapper from "@/components/admin/AdminPageWrapper";
-import NuevoClienteModal from "@/components/admin/users/NuevoClienteModal";
-import UserFilters from "@/components/admin/users/UserFilters";
-import UserTable from "@/components/admin/users/UserTable";
+import NuevoClienteModal from "@/features/user/components/admin/users/NuevoClienteModal";
+import UserFilters from "@/features/user/components/admin/users/UserFilters";
+import UserTable from "@/features/user/components/admin/users/UserTable";
 import Pagination from "@/components/ui/pagination";
 import { Muted } from "@/components/ui/typography";
 

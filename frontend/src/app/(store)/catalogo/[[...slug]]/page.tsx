@@ -1,6 +1,6 @@
 // File: frontend/app/(store)/catalogo/[[...slug]]/page.tsx
 import { notFound } from "next/navigation";
-import { getCatalogData } from "@/services/product-catalog.service";
+import { getCatalogData } from "@/features/product/services/product-catalog.service";
 import CatalogLayout from "@/components/catalog/CatalogLayout";
 import type { Metadata } from "next";
 

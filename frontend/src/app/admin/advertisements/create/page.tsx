@@ -1,5 +1,5 @@
 import AdminPageWrapper from "@/components/admin/AdminPageWrapper";
-import NewAdvertisementClient from "@/components/admin/advertisements/NewAdvertisementClient";
+import NewAdvertisementClient from "@/features/advertisement/components/admin/advertisements/NewAdvertisementClient";
 
 export default function NewAdvertisementPage() {
     return (

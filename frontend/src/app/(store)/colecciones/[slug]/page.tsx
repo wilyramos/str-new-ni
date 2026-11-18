@@ -1,8 +1,8 @@
 // File: frontend/app/(store)/colecciones/[slug]/page.tsx
 
 import { notFound } from "next/navigation";
-import { getCatalogDataByCollection } from "@/services/product-catalog.service";
-import CollectionLayout from "@/components/collections/CollectionLayout";
+import { getCatalogDataByCollection } from "@/features/product/services/product-catalog.service";
+import CollectionLayout from "@/features/collection/components/collections/CollectionLayout";
 import type { Metadata } from "next";
 
 type Props = {

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { TAdvertisement } from "@/schemas/advertisement.schema";
+import { TAdvertisement } from "@/features/advertisement/schemas/advertisement.schema";
 import { ChevronRight } from "lucide-react";
 
 interface TopBarAdProps {

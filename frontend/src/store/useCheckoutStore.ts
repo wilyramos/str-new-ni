@@ -2,8 +2,8 @@
     @Description: State manager for checkout and proformas.
 */
 import { create } from 'zustand';
-import { createSaleAction, createQuoteAction } from '../actions/sale-actions';
-import { CreateSalePayload, Sale } from '@/schemas/sale.schema';
+import { createSaleAction, createQuoteAction } from '@/features/pos/actions/sale-actions';
+import { CreateSalePayload, Sale } from '@/features/sale/schemas/sale.schema';
 import { CartItem } from './usePosStore';
 
 interface CheckoutState {

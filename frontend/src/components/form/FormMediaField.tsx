@@ -5,12 +5,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import Image from 'next/image';
 import { FaTimes, FaFilm, FaPlus, FaCloudUploadAlt, FaRegImage, FaGripVertical } from 'react-icons/fa';
-import { UploadDropzone } from '@/modules/media/feedback/UploadDropzone';
-import { UploadProgress } from '@/modules/media/feedback/UploadProgress';
-import { UploadError } from '@/modules/media/feedback/UploadError';
-import { useUploadMedia } from '@/modules/media/hooks/useUploadMedia';
-import type { MediaFolder } from '@/modules/media/types/media.types';
-import { buildCloudinaryUrl, buildVideoThumbnailUrl } from '@/modules/media/utils/cloudinary.utils';
+import { UploadDropzone } from '@/features/media/media/feedback/UploadDropzone';
+import { UploadProgress } from '@/features/media/media/feedback/UploadProgress';
+import { UploadError } from '@/features/media/media/feedback/UploadError';
+import { useUploadMedia } from '@/features/media/media/hooks/useUploadMedia';
+import type { MediaFolder } from '@/features/media/media/types/media.types';
+import { buildCloudinaryUrl, buildVideoThumbnailUrl } from '@/features/media/media/utils/cloudinary.utils';
 
 // Shadcn UI Components
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -19,9 +19,9 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 // Core Media Components & Hooks
-import { MediaGrid } from '@/modules/media/management/MediaGrid';
-import { useMediaPicker } from '@/modules/media/hooks/useMediaPicker';
-import { useMediaList } from '@/modules/media/hooks/useMediaList';
+import { MediaGrid } from '@/features/media/media/management/MediaGrid';
+import { useMediaPicker } from '@/features/media/media/hooks/useMediaPicker';
+import { useMediaList } from '@/features/media/media/hooks/useMediaList';
 
 interface FormMediaFieldProps {
     name: string;

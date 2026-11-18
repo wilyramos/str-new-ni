@@ -1,9 +1,9 @@
 // File: frontend/app/admin/pages/page.tsx
 
-import { PageService } from "@/modules/page/page.service";
+import { PageService } from "@/features/page/page/page.service";
 import AdminPageWrapper from "@/components/admin/AdminPageWrapper";
-import PageFiltersComponent from "@/modules/page/admin/PageFiltersComponent";
-import PageTableList from "@/modules/page/admin/PageTableList";
+import PageFiltersComponent from "@/features/page/page/admin/PageFiltersComponent";
+import PageTableList from "@/features/page/page/admin/PageTableList";
 import Pagination from "@/components/ui/pagination";
 import { Plus } from "lucide-react";
 import Link from "next/link";

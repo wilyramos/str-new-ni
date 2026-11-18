@@ -1,6 +1,6 @@
 // File: components/store/ServerCategorias.tsx
-import { getCategories } from "@/services/category-v3.service";
-import { getActiveCollections } from "@/services/collection-service";
+import { getCategories } from "@/features/category/services/category-v3.service";
+import { getActiveCollections } from "@/features/collection/services/collection-service";
 import ClientCategorias from "./ClientCategorias";
 import ClientCategoriasDesktop from "./ClientCategoriasDesktop";
 

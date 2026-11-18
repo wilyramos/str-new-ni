@@ -1,4 +1,4 @@
-import { getMetricsSales, getSummarySales } from "@/services/sales";
+import { getMetricsSales, getSummarySales } from "@/features/sale/services/sales";
 import ChartsSales from "./ChartsSales";
 import renderSummaryItem from "./renderSummaryItem";
 import { FiDollarSign, FiTrendingUp, FiPackage, FiShoppingCart } from "react-icons/fi";

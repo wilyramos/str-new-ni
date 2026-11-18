@@ -1,11 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import { MediaGrid } from '@/modules/media/management/MediaGrid';
-import { useMediaList } from '@/modules/media/hooks/useMediaList';
-import { useDeleteMedia } from '@/modules/media/hooks/useDeleteMedia';
-import { FOLDER_LABELS } from '@/modules/media/types/media.constants';
-import type { MediaFolder } from '@/modules/media/types/media.types';
+import { MediaGrid } from '@/features/media/media/management/MediaGrid';
+import { useMediaList } from '@/features/media/media/hooks/useMediaList';
+import { useDeleteMedia } from '@/features/media/media/hooks/useDeleteMedia';
+import { FOLDER_LABELS } from '@/features/media/media/types/media.constants';
+import type { MediaFolder } from '@/features/media/media/types/media.types';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { toast } from 'sonner';
 

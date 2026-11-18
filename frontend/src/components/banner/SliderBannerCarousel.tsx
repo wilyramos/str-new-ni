@@ -4,7 +4,7 @@ import Carousel from "react-multi-carousel";
 import "react-multi-carousel/lib/styles.css";
 import { motion } from "framer-motion";
 import { SliderBannerSlide } from "./SliderBannerSlide";
-import type { SliderBanner } from "@/schemas/slider.schema";
+import type { SliderBanner } from "@/features/slider/schemas/slider.schema";
 import { CarouselArrow } from "./CarouselArrow";
 
 interface Props {

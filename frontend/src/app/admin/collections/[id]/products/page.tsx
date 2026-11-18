@@ -1,10 +1,10 @@
 // File: frontend/app/admin/collections/[id]/products/page.tsx
 
-import { collectionService } from "@/services/collection-service";
+import { collectionService } from "@/features/collection/services/collection-service";
 import AdminPageWrapper from "@/components/admin/AdminPageWrapper";
 import { notFound } from "next/navigation";
-import AssignedProductsList from "@/components/admin/collections/AssignedProductsList";
-import ProductAssignmentPanel from "@/components/admin/collections/ProductAssignmentPanel";
+import AssignedProductsList from "@/features/collection/components/admin/collections/AssignedProductsList";
+import ProductAssignmentPanel from "@/features/collection/components/admin/collections/ProductAssignmentPanel";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";

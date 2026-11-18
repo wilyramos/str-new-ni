@@ -5,7 +5,7 @@ import PaymentMethodsChart from "./PaymentMethodsChart";
 import SalesByRegionChart from "./SalesByRegionChart";
 import KpiCardsOrders from "./KpiCardsOrders";
 
-import { getOrdersOverTime, getReportOrdersByCity, getReportOrdersByStatus, getSummaryOrders } from "@/services/orders";
+import { getOrdersOverTime, getReportOrdersByCity, getReportOrdersByStatus, getSummaryOrders } from "@/features/order/services/orders";
 
 
 type OrdersReportsResultsAdminProps = {

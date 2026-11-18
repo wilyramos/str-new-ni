@@ -1,12 +1,12 @@
 /* File: frontend/app/(pos-v3)/cash-shift/page.tsx */
 import { verifySession } from "@/auth/dal";
-import { CashService } from "@/services/cash-service";
-import { CashOpeningModal } from "@/components/pos/CashOpeningModal"; // Importación del Modal
-import { CashStats } from "@/components/cash-shift/CashStats";
-import { MovementLog } from "@/components/cash-shift/MovementLog";
-import { MovementActions } from "@/components/cash-shift/MovementActions";
+import { CashService } from "@/features/cash/services/cash-service";
+import { CashOpeningModal } from "@/features/pos/components/pos/CashOpeningModal"; // Importación del Modal
+import { CashStats } from "@/features/cash/components/cash-shift/CashStats";
+import { MovementLog } from "@/features/cash/components/cash-shift/MovementLog";
+import { MovementActions } from "@/features/cash/components/cash-shift/MovementActions";
 import { Info } from "lucide-react";
-import { CashStoreSync } from "@/components/cash-shift/CashStoreSync";
+import { CashStoreSync } from "@/features/cash/components/cash-shift/CashStoreSync";
 
 export default async function CashShiftPage() {
     await verifySession();

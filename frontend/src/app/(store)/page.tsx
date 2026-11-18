@@ -6,7 +6,7 @@ import CategoriasDestacadasWrapper from "@/components/home/CategoriasDestacadasW
 import HomepageSections from "@/components/home/sections/HomepageSections";
 import HomepageSectionsWrapper from "@/components/home/sections/HomepageSectionsWrapper";
 import BrandsList from "@/components/home/BrandsList";
-import RecentViewed from "@/components/product/RecentViewed";
+import RecentViewed from "@/features/product/components/product/RecentViewed";
 import ScrollReveal from "@/components/shared/ScrollReveal";
 
 export const metadata: Metadata = {

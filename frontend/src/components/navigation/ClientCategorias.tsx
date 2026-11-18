@@ -13,7 +13,7 @@ import { PiCaretRightBold } from "react-icons/pi";
 import { RiMenu2Line } from "react-icons/ri";
 import Link from "next/link";
 import { useState } from "react";
-import { CategoryResponse } from "@/schemas/category.schema";
+import { CategoryResponse } from "@/features/category/schemas/category.schema";
 import Logo from "../shared/Logo";
 
 export default function ClientCategorias({

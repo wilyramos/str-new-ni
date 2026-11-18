@@ -1,6 +1,6 @@
-import ResumenCarrito from "@/components/cart/ResumenCarrito";
-import { getDestacadosProducts } from "@/services/product-catalog.service";
-import ProductGridMini from "@/components/product/ProductGridMini";
+import ResumenCarrito from "@/features/checkout/components/cart/ResumenCarrito";
+import { getDestacadosProducts } from "@/features/product/services/product-catalog.service";
+import ProductGridMini from "@/features/product/components/product/ProductGridMini";
 import { H2 } from "@/components/ui/typography";
 
 export default async function CarritoPage() {

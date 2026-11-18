@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { createUserAction } from "@/actions/user/create-user-action";
+import { createUserAction } from "@/features/user/actions/user/create-user-action";
 import {
     Sheet,
     SheetContent,

@@ -4,7 +4,7 @@
 import { useActionState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
-import { createSliderBannerAction } from '@/actions/slider-actions';
+import { createSliderBannerAction } from '@/features/slider/actions/slider-actions';
 import SliderForm from './SliderForm';
 
 export default function CreateSliderBannerForm() {

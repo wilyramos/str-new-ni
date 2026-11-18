@@ -1,7 +1,7 @@
 // components/store/ServerSheetMobile.tsx
-import { getCategories } from "@/services/category-v3.service";
+import { getCategories } from "@/features/category/services/category-v3.service";
 import ButtonShowSheetMobile from "./ButtonShowSheetMobile";
-import { getActiveCollections } from "@/services/collection-service";
+import { getActiveCollections } from "@/features/collection/services/collection-service";
 
 
 export default async function ServerSheetMobile() {

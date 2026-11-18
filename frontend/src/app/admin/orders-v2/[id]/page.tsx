@@ -1,17 +1,17 @@
 // File: frontend/app/admin/orders-v2/[id]/page.tsx
 import { notFound } from "next/navigation";
-import { orderService as orderV3 } from "@/services/order-v3.service";
+import { orderService as orderV3 } from "@/features/order/services/order-v3.service";
 import { verifySession } from "@/auth/dal";
 import AdminPageWrapper from "@/components/admin/AdminPageWrapper";
 import Image from "next/image";
-import UpdateStatusForm from "@/components/admin/orders/UpdateStatusForm";
-import AssignTrackingForm from "@/components/admin/orders/AssignTrackingForm";
-import RefundOrderForm from "@/components/admin/orders/RefundOrderForm";
-import OrderPDFPrintModal from "@/components/admin/orders/OrderPDFPrintModal";
-import OrderTrackingLink from "@/components/admin/orders/OrderTrackingLink";
-import OrderInvoiceCard from "@/components/admin/orders/OrderInvoiceCard";
-import ResendConfirmationEmailButton from "@/components/admin/orders/ResendConfirmationEmailButton";
-import { ORDER_STATUS_LABELS, PAYMENT_STATUS_LABELS } from "@/schemas/order.schema";
+import UpdateStatusForm from "@/features/order/components/admin/orders/UpdateStatusForm";
+import AssignTrackingForm from "@/features/order/components/admin/orders/AssignTrackingForm";
+import RefundOrderForm from "@/features/order/components/admin/orders/RefundOrderForm";
+import OrderPDFPrintModal from "@/features/order/components/admin/orders/OrderPDFPrintModal";
+import OrderTrackingLink from "@/features/order/components/admin/orders/OrderTrackingLink";
+import OrderInvoiceCard from "@/features/order/components/admin/orders/OrderInvoiceCard";
+import ResendConfirmationEmailButton from "@/features/order/components/admin/orders/ResendConfirmationEmailButton";
+import { ORDER_STATUS_LABELS, PAYMENT_STATUS_LABELS } from "@/features/order/schemas/order.schema";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {

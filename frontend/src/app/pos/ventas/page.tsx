@@ -1,6 +1,6 @@
-import VentasFilters from '@/components/pos/ventas/VentasFilters';
-import { getSales } from '@/services/sales';
-import VentasTable from '@/components/pos/ventas/VentasTable';
+import VentasFilters from '@/features/pos/components/pos/ventas/VentasFilters';
+import { getSales } from '@/features/sale/services/sales';
+import VentasTable from '@/features/pos/components/pos/ventas/VentasTable';
 import Pagination from '@/components/ui/pagination';
 
 

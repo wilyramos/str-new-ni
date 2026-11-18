@@ -3,8 +3,8 @@ import React from "react";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 
-import { categoryService } from "@/services/category-v3.service";
-import type { CategoryTreeItem, CategoryResponse } from "@/schemas/category.schema";
+import { categoryService } from "@/features/category/services/category-v3.service";
+import type { CategoryTreeItem, CategoryResponse } from "@/features/category/schemas/category.schema";
 import CategoryListClient from "@/components/admin/categories-v3/CategoryListClient";
 import { AdminCompactHeader } from "@/components/admin/ui/layout/AdminCompactHeader";
 import { Button } from "@/components/ui/button";

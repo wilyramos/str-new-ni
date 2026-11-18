@@ -5,7 +5,7 @@
 */
 
 import { create } from 'zustand';
-import { Product, Variant } from "@/schemas/product.schema";
+import { Product, Variant } from "@/features/product/schemas/product.schema";
 
 export interface CartItem {
     productId: string;

@@ -40,8 +40,8 @@ import {
     bulkUpdateCategoryStatusAction,
     bulkDeleteCategoryAction,
     reorderCategoriesAction
-} from "@/actions/category-v3.actions";
-import type { CategoryResponse } from "@/schemas/category.schema";
+} from "@/features/category/actions/category-v3.actions";
+import type { CategoryResponse } from "@/features/category/schemas/category.schema";
 
 type CategoryRow = CategoryResponse & { level: number; pathName: string };
 

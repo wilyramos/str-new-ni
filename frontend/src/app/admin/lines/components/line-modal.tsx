@@ -8,8 +8,8 @@ import {
     DialogTitle,
 } from "@/components/ui/dialog";
 import { LineForm } from "./line-form";
-import { ProductLine } from "@/schemas/line.schema";
-import type { Brand } from "@/schemas/brand.schema";
+import { ProductLine } from "@/features/line/schemas/line.schema";
+import type { Brand } from "@/features/brand/schemas/brand.schema";
 interface LineModalProps {
     isOpen: boolean;
     onClose: () => void;

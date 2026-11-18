@@ -21,8 +21,8 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useCashStore } from "@/store/useCashStore";
-import { logoutAction } from "@/actions/auth-actions";
-import type { User } from "@/schemas/user.schema";
+import { logoutAction } from "@/features/auth/actions/auth-actions";
+import type { User } from "@/features/user/schemas/user.schema";
 import Logo from "@/components/shared/Logo";
 
 interface NavItem {

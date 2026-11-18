@@ -1,4 +1,4 @@
-import { getPurchase } from "@/services/purchases";
+import { getPurchase } from "@/features/purchase/services/purchases";
 import Image from "next/image";
 import Link from "next/link";
 import { MdOutlineArrowBackIos } from "react-icons/md";

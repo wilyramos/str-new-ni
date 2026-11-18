@@ -5,11 +5,11 @@ import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { Heart, ArrowRight, ShoppingBag } from "lucide-react";
 import { useFavoriteStore } from "@/store/favoriteStore";
-import { productService } from "@/services/product-v3.service";
-import ProductCard from "@/components/product/ProductCard";
+import { productService } from "@/features/product/services/product-v3.service";
+import ProductCard from "@/features/product/components/product/ProductCard";
 import { H1, P } from "@/components/ui/typography";
 import { FavoritesGridSkeleton } from "@/components/favorites/FavoritesSkeleton";
-import type { Product } from "@/schemas/product.schema";
+import type { Product } from "@/features/product/schemas/product.schema";
 
 export default function FavoritesView() {
   const favorites = useFavoriteStore((state) => state.favorites);

@@ -1,8 +1,8 @@
 // app/admin/brands/page.tsx
-import { getBrands } from "@/services/brands";
+import { getBrands } from "@/features/brand/services/brands";
 import { Button } from "@/components/ui/button";
-import BrandTable from "@/components/admin/brands/BrandTable";
-import NewBrandDialog from "@/components/admin/brands/NewBrandDialog";
+import BrandTable from "@/features/brand/components/admin/brands/BrandTable";
+import NewBrandDialog from "@/features/brand/components/admin/brands/NewBrandDialog";
 import AdminPageWrapper from "@/components/admin/AdminPageWrapper";
 
 export default async function BrandsPage() {

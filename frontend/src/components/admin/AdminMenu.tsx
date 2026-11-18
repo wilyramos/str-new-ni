@@ -7,8 +7,8 @@ import { SlOptionsVertical } from "react-icons/sl";
 
 
 import Link from 'next/link';
-import { logout } from '@/actions/logout-user-action';
-import type { User } from "@/schemas/user.schema";
+import { logout } from '@/features/auth/actions/logout-user-action';
+import type { User } from "@/features/user/schemas/user.schema";
 
 export default function AdminMenu({ user }: { user: User }) {
     return (

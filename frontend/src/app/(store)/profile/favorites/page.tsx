@@ -2,11 +2,11 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getTokenOptional } from "@/auth/dal";
-import { favoriteService } from "@/services/favorite-v3.service";
-import { productService } from "@/services/product-v3.service";
+import { favoriteService } from "@/features/favorite/services/favorite-v3.service";
+import { productService } from "@/features/product/services/product-v3.service";
 import { H3, P } from "@/components/ui/typography";
-import ProductCard from "@/components/product/ProductCard";
-import type { Product } from "@/schemas/product.schema";
+import ProductCard from "@/features/product/components/product/ProductCard";
+import type { Product } from "@/features/product/schemas/product.schema";
 
 export default async function ProfileFavoritesPage() {
     const token = await getTokenOptional();

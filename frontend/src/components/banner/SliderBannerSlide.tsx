@@ -1,5 +1,5 @@
 // File: src/components/banner/SliderBannerSlide.tsx
-import type { SliderBanner } from "@/schemas/slider.schema";
+import type { SliderBanner } from "@/features/slider/schemas/slider.schema";
 import LayoutImageOnly from "./layouts/LayoutImageOnly";
 import LayoutDefault from "./layouts/LayoutDefault";
 import LayoutMediaLeft from "./layouts/LayoutMediaLeft";

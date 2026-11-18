@@ -1,5 +1,5 @@
 // File: frontend/components/home/HomepageSections.tsx
-import { getHomepageSections } from "@/services/collection-service";
+import { getHomepageSections } from "@/features/collection/services/collection-service";
 import CollectionSection from "@/components/home/sections/CollectionSection";
 
 export default async function HomepageSections() {

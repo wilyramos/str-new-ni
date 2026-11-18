@@ -3,8 +3,8 @@
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { AdminCard } from "@/components/admin/layout/admin-card";
-import { type ActionState } from "@/actions/discount-actions";
-import { type DiscountAppliesVia } from "@/schemas/discount.schema";
+import { type ActionState } from "@/features/discount/actions/discount-actions";
+import { type DiscountAppliesVia } from "@/features/discount/schemas/discount.schema";
 
 interface BaseDiscountFormFieldsProps {
     appliesVia: DiscountAppliesVia;

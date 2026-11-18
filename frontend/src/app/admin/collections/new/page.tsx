@@ -1,6 +1,6 @@
 // File: frontend/app/admin/collections/new/page.tsx
 
-import { CollectionForm } from "@/components/admin/collections/CollectionForm";
+import { CollectionForm } from "@/features/collection/components/admin/collections/CollectionForm";
 import AdminPageWrapper from "@/components/admin/AdminPageWrapper";
 
 export default function NewCollectionPage() {

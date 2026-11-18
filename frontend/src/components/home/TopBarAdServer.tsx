@@ -1,4 +1,4 @@
-import { AdvertisementService } from "@/services/advertisement-service";
+import { AdvertisementService } from "@/features/advertisement/services/advertisement-service";
 import TopBarAd from "./TopBarAd";
 
 export default async function TopBarAdServer() {

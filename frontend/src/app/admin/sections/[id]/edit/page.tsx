@@ -1,6 +1,6 @@
 //File: frontend/app/admin/sections/[id]/edit/page.tsx
 
-import { getSectionById } from "@/services/section-service";
+import { getSectionById } from "@/features/section/services/section-service";
 import AdminPageWrapper from "@/components/admin/AdminPageWrapper";
 import EditSectionClient from "@/components/admin/sections/EditSectionClient";
 import { notFound } from "next/navigation";

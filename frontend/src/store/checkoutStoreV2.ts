@@ -6,8 +6,8 @@ import type {
     CustomerProfile,
     ShippingAddress,
     OrderResponse,
-} from '@/schemas/order.schema'
-import type { ItemDiscountDetail } from '@/schemas/discount.schema'
+} from '@/features/order/schemas/order.schema'
+import type { ItemDiscountDetail } from '@/features/discount/schemas/discount.schema'
 
 type PendingOrder = Pick<
 

@@ -1,10 +1,10 @@
-import CreateProductForm from "@/components/admin/products/form/CreateProductForm";
-import { getCategories } from "@/services/category-v3.service";
-import { getActiveBrands } from "@/services/brands";
-import { linesService } from "@/services/lines.service"; // Importamos el servicio
+import CreateProductForm from "@/features/product/components/admin/products/form/CreateProductForm";
+import { getCategories } from "@/features/category/services/category-v3.service";
+import { getActiveBrands } from "@/features/brand/services/brands";
+import { linesService } from "@/features/line/services/lines.service"; // Importamos el servicio
 import AdminPageWrapper from "@/components/admin/AdminPageWrapper";
-import { getProduct } from "@/services/product-catalog.service";
-import { getActiveCollections } from "@/services/collection-service";
+import { getProduct } from "@/features/product/services/product-catalog.service";
+import { getActiveCollections } from "@/features/collection/services/collection-service";
 
 
 type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;

@@ -1,7 +1,7 @@
 // frontend/app/api/products/batch/route.ts
 import { NextResponse } from "next/server";
 import getToken from "@/auth/token";
-import { productService } from "@/services/product-v3.service";
+import { productService } from "@/features/product/services/product-v3.service";
 
 export async function POST(req: Request) {
     try {

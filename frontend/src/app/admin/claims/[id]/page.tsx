@@ -1,5 +1,5 @@
 // File: app/(admin)/admin/claims/[id]/page.tsx
-import { ClaimService } from "@/services/claim-service";
+import { ClaimService } from "@/features/claim/services/claim-service";
 import { notFound } from "next/navigation";
 import ResolveForm from "@/components/admin/claims/ResolveForm";
 import AdminPageWrapper from "@/components/admin/AdminPageWrapper";

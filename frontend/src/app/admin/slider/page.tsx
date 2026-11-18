@@ -1,6 +1,6 @@
 //File: frontend/app/admin/slider/page.tsx
 
-import { SliderService } from "@/services/slider-service";
+import { SliderService } from "@/features/slider/services/slider-service";
 import AdminPageWrapper  from "@/components/admin/AdminPageWrapper";
 import NuevoBanner       from "@/components/admin/slider/NuevoBanner";
 import SliderFilters     from "@/components/admin/slider/SliderFilters";

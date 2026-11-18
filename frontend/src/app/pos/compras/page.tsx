@@ -1,5 +1,5 @@
-import { getPurchases } from "@/services/purchases";
-import ComprasTable from "@/components/pos/compras/ComprasTable";
+import { getPurchases } from "@/features/purchase/services/purchases";
+import ComprasTable from "@/features/pos/components/pos/compras/ComprasTable";
 import Pagination from "@/components/ui/pagination";
 import Link from "next/link";
 import { HeadingH2 } from "@/components/ui/heading";

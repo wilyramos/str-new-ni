@@ -3,8 +3,8 @@
 "use client";
 
 import { useActionState, useEffect, useRef } from "react";
-import { createClaimAction, ActionState } from "@/actions/claim-action";
-import { Claim } from "@/schemas/claim.schema";
+import { createClaimAction, ActionState } from "@/features/claim/actions/claim-action";
+import { Claim } from "@/features/claim/schemas/claim.schema";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";

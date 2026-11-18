@@ -13,8 +13,8 @@ import {
 import { ShoppingCart, ArrowRight, Tag } from "lucide-react";
 import { useCartStore } from "@/store/cartStore";
 import { useCheckoutStoreV2 } from "@/store/checkoutStoreV2";
-import { evaluateAutomaticDiscountsAction } from "@/actions/discount-actions";
-import ItemCarrito from "../cart/ItemCarrito";
+import { evaluateAutomaticDiscountsAction } from "@/features/discount/actions/discount-actions";
+import ItemCarrito from "@/features/checkout/components/cart/ItemCarrito";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";

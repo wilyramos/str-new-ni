@@ -1,6 +1,6 @@
 // frontend/app/(store)/auth/forgot-password/page.tsx
 import type { Metadata } from "next"
-import ForgotPasswordForm from "@/components/auth/ForgotPasswordForm"
+import ForgotPasswordForm from "@/features/auth/components/auth/ForgotPasswordForm"
 import { H1, Muted, Small } from "@/components/ui/typography"
 import Link from "next/link"
 

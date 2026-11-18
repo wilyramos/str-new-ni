@@ -2,7 +2,7 @@
 
 import { useCatalogNav } from "./hooks/useCatalogNav";
 import CatalogSidebar from "./CatalogSidebar";
-import type { CatalogFilters } from "@/schemas/product.schema";
+import type { CatalogFilters } from "@/features/product/schemas/product.schema";
 import { LuListFilter, LuX } from "react-icons/lu";
 import {
     Drawer,

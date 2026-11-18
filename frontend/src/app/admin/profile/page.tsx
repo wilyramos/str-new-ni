@@ -1,7 +1,7 @@
 //File: frontend/app/admin/profile/page.tsx
 
 import { getCurrentUser } from "@/auth/currentUser";
-import ProfileForm from "@/components/profile/ProfileForm";
+import ProfileForm from "@/features/user/components/profile/ProfileForm";
 import { HeadingH1 } from "@/components/ui/heading";
 import Link from "next/link";
 import { FiLock, FiUser } from "react-icons/fi";

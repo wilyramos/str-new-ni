@@ -1,6 +1,6 @@
 // frontend/src/features/v3/admin-search/types/admin-search.types.ts
 import { ReactNode } from "react";
-import type { ActionState } from "@/actions/product-actions-v3";
+import type { ActionState } from "@/features/product/actions/product-actions-v3";
 
 export interface AdminEntitySearchModalProps<T> {
     isOpen: boolean;

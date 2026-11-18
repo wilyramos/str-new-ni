@@ -7,7 +7,7 @@ import { ImageOff } from "lucide-react";
 import useEmblaCarousel from "embla-carousel-react";
 import { motion } from "framer-motion";
 
-import type { CategoryListResponse } from "@/schemas/category.schema";
+import type { CategoryListResponse } from "@/features/category/schemas/category.schema";
 import { routes } from "@/lib/routes";
 
 export default function CategoriasDestacadas({

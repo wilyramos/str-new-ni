@@ -1,6 +1,6 @@
 import { verifySession } from "@/auth/dal";
-import { productService } from '@/services/product-v3.service';
-import { CashService } from '@/services/cash-service';
+import { productService } from '@/features/product/services/product-v3.service';
+import { CashService } from '@/features/cash/services/cash-service';
 
 // Logic Components
 import { CashStateSync } from './CashStateSync';
@@ -9,7 +9,7 @@ import { CashModalController } from "./CashModalController";
 
 // UI Components
 import TerminalContainer from "./TerminalContainer";
-import { SaleSuccessModal } from "@/components/pos/SaleSuccessModal";
+import { SaleSuccessModal } from "@/features/pos/components/pos/SaleSuccessModal";
 
 export default async function TerminalTresPage() {
     const session = await verifySession();

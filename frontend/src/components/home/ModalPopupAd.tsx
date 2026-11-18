@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { TAdvertisement } from "@/schemas/advertisement.schema";
+import { TAdvertisement } from "@/features/advertisement/schemas/advertisement.schema";
 
 interface ModalPopupAdProps {
     ad: TAdvertisement;

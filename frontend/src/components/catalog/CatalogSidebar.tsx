@@ -3,7 +3,7 @@
 
 import { useMemo } from "react";
 import { useCatalogNav } from "./hooks/useCatalogNav";
-import type { CatalogFilters } from "@/schemas/product.schema";
+import type { CatalogFilters } from "@/features/product/schemas/product.schema";
 import { cn } from "@/lib/utils";
 import {
   Accordion,

@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import Image from "next/image";
 import { CheckCircle2, UploadCloud, ImageIcon, Loader2 } from "lucide-react";
-import { uploadImage } from "@/actions/product/upload-image-action";
+import { uploadImage } from "@/features/product/actions/product/upload-image-action";
 import { toast } from "sonner";
 
 interface MediaLibraryProps {

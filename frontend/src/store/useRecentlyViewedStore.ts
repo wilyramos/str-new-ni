@@ -1,7 +1,7 @@
 /* File: src/store/useRecentlyViewedStore.ts */
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { ProductWithCategory } from "@/schemas/product.schema";
+import type { ProductWithCategory } from "@/features/product/schemas/product.schema";
 
 interface RecentlyViewedState {
     history: ProductWithCategory[];

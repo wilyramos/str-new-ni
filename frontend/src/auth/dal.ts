@@ -4,7 +4,7 @@ import "server-only"
 import { cookies } from "next/headers"
 import { redirect } from "next/navigation"
 import { cache } from "react"
-import { userService } from "@/services/user-v3.service"
+import { userService } from "@/features/user/services/user-v3.service"
 
 // Obtiene la sesión de forma segura sin disparar redirecciones automáticas
 export const getSession = cache(async () => {

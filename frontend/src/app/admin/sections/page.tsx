@@ -1,11 +1,11 @@
-import { getAdminSections } from "@/services/section-service";
+import { getAdminSections } from "@/features/section/services/section-service";
 import AdminPageWrapper from "@/components/admin/AdminPageWrapper";
 import SectionFiltersComponent from "@/components/admin/sections/SectionFiltersComponent";
 import SectionTableList from "@/components/admin/sections/SectionTableList";
 import Pagination from "@/components/ui/pagination";
 import { Plus } from "lucide-react";
 import Link from "next/link";
-import type { SectionType } from "@/schemas/section.schema";
+import type { SectionType } from "@/features/section/schemas/section.schema";
 
 interface SearchParams {
     page?: string;

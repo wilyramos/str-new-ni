@@ -1,7 +1,7 @@
 // File: frontend/app/auth/login/page.tsx
 
 import type { Metadata } from "next"
-import LoginForm from "@/components/auth/LoginForm"
+import LoginForm from "@/features/auth/components/auth/LoginForm"
 import { H1 } from "@/components/ui/typography"
 
 export const metadata: Metadata = {

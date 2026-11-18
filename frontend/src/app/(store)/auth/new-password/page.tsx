@@ -1,6 +1,6 @@
 // frontend/app/(store)/auth/new-password/page.tsx
 import type { Metadata } from "next"
-import PasswordResetHandler from "@/components/auth/PasswordResetHandler"
+import PasswordResetHandler from "@/features/auth/components/auth/PasswordResetHandler"
 import { H1, Muted } from "@/components/ui/typography"
 import { Suspense } from "react"
 

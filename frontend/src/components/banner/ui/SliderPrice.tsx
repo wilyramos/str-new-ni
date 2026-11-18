@@ -1,6 +1,6 @@
 // File: frontend/components/banner/ui/SliderPrice.tsx
 
-import type { SliderPrice as TSliderPrice } from "@/schemas/slider.schema";
+import type { SliderPrice as TSliderPrice } from "@/features/slider/schemas/slider.schema";
 import { Price, BadgeText, Small } from "@/components/ui/typography";
 
 interface Props {

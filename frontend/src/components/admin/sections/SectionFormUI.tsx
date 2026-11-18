@@ -7,9 +7,9 @@ import type {
     SectionType,
     SectionBlock,
     VideoAspectRatio,
-} from "@/schemas/section.schema";
-import { SECTION_TYPE_LABELS } from "@/schemas/section.schema";
-import type { FormActionState } from "@/actions/section-action";
+} from "@/features/section/schemas/section.schema";
+import { SECTION_TYPE_LABELS } from "@/features/section/schemas/section.schema";
+import type { FormActionState } from "@/features/section/actions/section-action";
 import { Plus, Trash2, Save, AlertCircle, Info, Edit2, Image as ImageIcon, Video as VideoIcon } from "lucide-react";
 import Image from "next/image";
 import { Input } from "@/components/ui/input";

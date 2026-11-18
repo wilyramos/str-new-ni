@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { SECTION_TYPE_LABELS, SectionType } from "@/schemas/section.schema";
+import { SECTION_TYPE_LABELS, SectionType } from "@/features/section/schemas/section.schema";
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {

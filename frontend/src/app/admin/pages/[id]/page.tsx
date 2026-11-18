@@ -1,9 +1,9 @@
 // File: frontend/app/admin/pages/[id]/page.tsx
 
 import { notFound } from "next/navigation";
-import { PageService } from "@/modules/page/page.service";
+import { PageService } from "@/features/page/page/page.service";
 import AdminPageWrapper from "@/components/admin/AdminPageWrapper";
-import EditPageForm from "@/modules/page/admin/EditPageForm";
+import EditPageForm from "@/features/page/page/admin/EditPageForm";
 
 interface EditPageProps {
     params: Promise<{ id: string }>;

@@ -2,8 +2,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { getInventoryLogsAction } from "@/actions/inventory-actions";
-import { type InventoryLog } from "@/schemas/inventory.schema";
+import { getInventoryLogsAction } from "@/features/inventory/actions/inventory-actions";
+import { type InventoryLog } from "@/features/inventory/schemas/inventory.schema";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Table, Tr, Th, Td } from "@/components/ui/typography";

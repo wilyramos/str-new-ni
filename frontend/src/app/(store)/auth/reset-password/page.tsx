@@ -1,5 +1,5 @@
 import { Suspense } from "react"
-import PasswordResetHandler from "@/components/auth/PasswordResetHandler"
+import PasswordResetHandler from "@/features/auth/components/auth/PasswordResetHandler"
 
 
 export default function ResetPasswordPage() {

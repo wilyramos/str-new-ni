@@ -4,10 +4,10 @@ import * as React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { routes } from "@/lib/routes";
-import type { Collection } from "@/schemas/collection.schema";
+import type { Collection } from "@/features/collection/schemas/collection.schema";
 import { FiImage, FiArrowRight } from "react-icons/fi";
 import { ChevronDown } from "lucide-react";
-import { CategoryResponse } from "@/schemas/category.schema";
+import { CategoryResponse } from "@/features/category/schemas/category.schema";
 
 interface Props {
   categories: CategoryResponse[];

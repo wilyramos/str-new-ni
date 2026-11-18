@@ -5,7 +5,7 @@ import React, { useState } from "react";
 import { Search, X, Image as ImageIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AdminEntitySearchModal } from "./admin-entity-search-modal";
-import type { ActionState } from "@/actions/product-actions-v3";
+import type { ActionState } from "@/features/product/actions/product-actions-v3";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
 

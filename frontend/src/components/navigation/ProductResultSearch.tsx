@@ -4,7 +4,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import type { ProductListItem } from "@/schemas/product.schema";
+import type { ProductListItem } from "@/features/product/schemas/product.schema";
 import { MdOutlineImageNotSupported } from "react-icons/md";
 import { H4, Small } from "@/components/ui/typography";
 

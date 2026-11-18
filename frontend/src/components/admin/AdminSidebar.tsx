@@ -1,7 +1,7 @@
 // File: components/admin/AdminSidebar.tsx
 "use client";
 
-import { User } from "@/schemas/user.schema";
+import { User } from "@/features/user/schemas/user.schema";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";

@@ -1,6 +1,6 @@
 //File: frontend/components/home/sections/HomepageSectionsWrapper.tsx
 
-import { getActiveSections } from "@/services/section-service";
+import { getActiveSections } from "@/features/section/services/section-service";
 import HomepageSections2 from "./HomepageSections2";
 
 export default async function HomepageSectionsWrapper() {

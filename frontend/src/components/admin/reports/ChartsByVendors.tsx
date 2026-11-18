@@ -1,6 +1,6 @@
 "use client";
 
-import { VendorReport } from "@/services/sales";
+import { VendorReport } from "@/features/sale/services/sales";
 import {
     PieChart,
     Pie,

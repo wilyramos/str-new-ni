@@ -1,4 +1,4 @@
-import { HomepageSection } from "@/schemas/collection.schema";
+import { HomepageSection } from "@/features/collection/schemas/collection.schema";
 import CollectionGrid from "@/components/home/sections/CollectionGrid";
 import CollectionCarousel from "@/components/home/sections/CollectionCarousel";
 import SectionHeader from "@/components/home/sections/SectionHeader";

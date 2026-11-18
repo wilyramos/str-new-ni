@@ -1,5 +1,5 @@
 // File: app/(admin)/admin/claims/page.tsx
-import { ClaimService } from "@/services/claim-service";
+import { ClaimService } from "@/features/claim/services/claim-service";
 import ClaimsTable from "@/components/admin/claims/ClaimsTable";
 import ClaimsFilter from "@/components/admin/claims/ClaimsFilter";
 import { Suspense } from "react";

@@ -1,5 +1,5 @@
 import { getCurrentUser } from "@/auth/currentUser";
-import ChangePasswordForm from "@/components/profile/ChangePasswordForm";
+import ChangePasswordForm from "@/features/user/components/profile/ChangePasswordForm";
 import { HeadingH1 } from "@/components/ui/heading";
 import Link from "next/link";
 import { FiLock, FiUser } from "react-icons/fi";

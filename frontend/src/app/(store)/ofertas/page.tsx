@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { getCatalogDataOffers } from "@/services/product-catalog.service";
+import { getCatalogDataOffers } from "@/features/product/services/product-catalog.service";
 import CatalogLayout from "@/components/catalog/CatalogLayout";
 import type { Metadata } from "next";
 import CatalogPageWrapper from "@/components/catalog/CatalogPageWrapper";

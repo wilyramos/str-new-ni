@@ -4,7 +4,7 @@
 
 import { useTransition } from "react";
 import { Button } from "@/components/ui/button";
-import { toggleDiscountStatusAction } from "@/actions/discount-actions";
+import { toggleDiscountStatusAction } from "@/features/discount/actions/discount-actions";
 import { toast } from "sonner";
 
 interface Props {

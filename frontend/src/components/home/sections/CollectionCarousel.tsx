@@ -4,9 +4,9 @@
 import { useCallback, useEffect, useState } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { CollectionProduct } from "@/schemas/collection.schema";
-import ProductCard from "@/components/product/ProductCard";
-import type { Product } from "@/schemas/product.schema";
+import { CollectionProduct } from "@/features/collection/schemas/collection.schema";
+import ProductCard from "@/features/product/components/product/ProductCard";
+import type { Product } from "@/features/product/schemas/product.schema";
 
 interface Props {
   products: CollectionProduct[];

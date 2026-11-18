@@ -1,5 +1,5 @@
 // File: frontend/components/seo/ProductJsonLd.tsx
-import type { ProductWithCategory } from "@/schemas/product.schema";
+import type { ProductWithCategory } from "@/features/product/schemas/product.schema";
 
 export default function ProductJsonLd({ producto }: { producto: ProductWithCategory }) {
     if (!producto) return null;

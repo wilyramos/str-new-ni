@@ -1,7 +1,7 @@
 // frontend/src/features/v3/admin-search/hooks/use-admin-search.ts
 import { useState, useEffect } from "react";
 import { useDebounce } from "use-debounce";
-import type { ActionState } from "@/actions/product-actions-v3";
+import type { ActionState } from "@/features/product/actions/product-actions-v3";
 
 export function useAdminSearch<T>(
     searchAction: (query: string) => Promise<ActionState<T[]>>

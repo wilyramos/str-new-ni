@@ -6,8 +6,8 @@ import Image from "next/image";
 import type { Metadata } from "next";
 import { ArrowRight, Layers, Image as ImageIcon } from "lucide-react";
 
-import { comparisonService } from "@/services/comparison-service";
-import type { ProductSearchResult } from "@/schemas/product.schema";
+import { comparisonService } from "@/features/comparison/services/comparison-service";
+import type { ProductSearchResult } from "@/features/product/schemas/product.schema";
 import Pagination from "@/components/ui/pagination";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";

@@ -2,9 +2,9 @@
 import Link from "next/link";
 import { Package } from "lucide-react";
 import { verifySession } from "@/auth/dal";
-import { orderService } from "@/services/order-v3.service";
-import { OrderListCard } from "@/components/profile-v3/OrderListCard";
-import type { OrderResponse } from "@/schemas/order-v3.schema"; // Importar el tipo
+import { orderService } from "@/features/order/services/order-v3.service";
+import { OrderListCard } from "@/features/user/components/profile-v3/OrderListCard";
+import type { OrderResponse } from "@/features/order/schemas/order-v3.schema"; // Importar el tipo
 
 export const metadata = {
     title: "Mis Órdenes | Mi Perfil",

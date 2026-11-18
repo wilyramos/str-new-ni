@@ -1,7 +1,7 @@
 "use client";
 
 import { AdminCard } from "@/components/admin/layout/admin-card";
-import { type DiscountTarget, type DiscountAppliesVia } from "@/schemas/discount.schema";
+import { type DiscountTarget, type DiscountAppliesVia } from "@/features/discount/schemas/discount.schema";
 
 interface DiscountSummarySidebarProps {
     type: "BUY_X_GET_Y" | "PERCENTAGE" | "FIXED_AMOUNT" | "FREE_SHIPPING";

@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { SectionResponse, SECTION_TYPE_LABELS, SECTION_TYPE_COLORS } from "@/schemas/section.schema";
-import { reorderSectionsAction, deleteSectionAction } from "@/actions/section-action";
+import { SectionResponse, SECTION_TYPE_LABELS, SECTION_TYPE_COLORS } from "@/features/section/schemas/section.schema";
+import { reorderSectionsAction, deleteSectionAction } from "@/features/section/actions/section-action";
 import { Edit2, Trash2, GripVertical, EyeOff, MoreVertical, Video, FileText } from "lucide-react";
 import { toast } from "sonner";
 import { FaImage } from "react-icons/fa";

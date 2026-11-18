@@ -1,7 +1,7 @@
 //src/auth/currentUser.ts
 import "server-only";
 import getToken from "./token";
-import { userService } from "@/services/user-v3.service";
+import { userService } from "@/features/user/services/user-v3.service";
 
 // Usuario autenticado (perfil v3). Devuelve null si no hay sesión o el token no es válido.
 export async function getCurrentUser() {

@@ -1,6 +1,6 @@
 // File: frontend/app/(admin)/admin/slider/[id]/page.tsx
 import { notFound } from "next/navigation";
-import { SliderService } from "@/services/slider-service";
+import { SliderService } from "@/features/slider/services/slider-service";
 import EditSliderBannerForm from "@/components/admin/banner/EditSliderBannerForm";
 import AdminPageWrapper from "@/components/admin/AdminPageWrapper";
 

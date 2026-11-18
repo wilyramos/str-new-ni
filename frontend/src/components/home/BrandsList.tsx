@@ -1,4 +1,4 @@
-import { getActiveBrands } from "@/services/brands";
+import { getActiveBrands } from "@/features/brand/services/brands";
 import BrandsCarousel from "./BrandsCarousel";
 
 export default async function BrandsList() {

@@ -3,8 +3,8 @@ import React from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 
-import { categoryService } from "@/services/category-v3.service";
-import type { CategoryTreeItem } from "@/schemas/category.schema";
+import { categoryService } from "@/features/category/services/category-v3.service";
+import type { CategoryTreeItem } from "@/features/category/schemas/category.schema";
 import CreateCategoryClient from "@/components/admin/categories-v3/CreateCategoryClient";
 import { AdminCompactHeader } from "@/components/admin/ui/layout/AdminCompactHeader";
 import { Button } from "@/components/ui/button";

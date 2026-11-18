@@ -5,8 +5,8 @@ import { useEffect, useTransition, useActionState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
-import { createCategoryAction, type ActionState } from "@/actions/category-v3.actions";
-import type { CategoryTreeItem } from "@/schemas/category.schema";
+import { createCategoryAction, type ActionState } from "@/features/category/actions/category-v3.actions";
+import type { CategoryTreeItem } from "@/features/category/schemas/category.schema";
 import BaseCategoryForm from "./BaseCategoryForm";
 
 interface CreateCategoryClientProps {

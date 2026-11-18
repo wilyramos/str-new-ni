@@ -2,8 +2,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { adjustStockAction } from "@/actions/inventory-actions";
-import { InventoryItem } from "@/schemas/inventory.schema";
+import { adjustStockAction } from "@/features/inventory/actions/inventory-actions";
+import { InventoryItem } from "@/features/inventory/schemas/inventory.schema";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

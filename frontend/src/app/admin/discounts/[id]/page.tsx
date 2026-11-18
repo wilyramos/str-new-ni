@@ -3,7 +3,7 @@
 import AdminPageWrapper from "@/components/admin/AdminPageWrapper";
 import DiscountDetailCard from "@/components/admin/discounts/DiscountDetailCard";
 import { getTokenOptional } from "@/auth/dal";
-import { discountService } from "@/services/discount-service";
+import { discountService } from "@/features/discount/services/discount-service";
 import { notFound } from "next/navigation";
 
 interface PageProps {

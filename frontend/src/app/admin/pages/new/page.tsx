@@ -1,7 +1,7 @@
 // File: frontend/app/admin/pages/new/page.tsx
 
 import AdminPageWrapper from "@/components/admin/AdminPageWrapper";
-import CreatePageForm from "@/modules/page/admin/CreatePageForm";
+import CreatePageForm from "@/features/page/page/admin/CreatePageForm";
 
 export default function AdminNewPage() {
     return (

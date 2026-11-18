@@ -1,4 +1,4 @@
-import type { UsersPage } from "@/schemas/user.schema";
+import type { UsersPage } from "@/features/user/schemas/user.schema";
 import ClientsTableFilters from "./ClientsTableFilters";
 import { Table, TableHeader, TableBody, TableRow, TableCell, TableHead } from "@/components/ui/table";
 

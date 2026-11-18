@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import AdminPageWrapper from "@/components/admin/AdminPageWrapper";
 import { SliderBannerSlide } from "@/components/banner/SliderBannerSlide";
-import { SliderService } from "@/services/slider-service";
+import { SliderService } from "@/features/slider/services/slider-service";
 import { Button } from "@/components/ui/button";
 import { Muted } from "@/components/ui/typography";
 

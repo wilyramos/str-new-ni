@@ -1,8 +1,8 @@
 // File: frontend/app/(store)/profile/page.tsx
 import { redirect } from "next/navigation";
 import { getTokenOptional } from "@/auth/dal";
-import { userService } from "@/services/user-v3.service";
-import { ProfileForm } from "@/components/profile-v3/ProfileForm";
+import { userService } from "@/features/user/services/user-v3.service";
+import { ProfileForm } from "@/features/user/components/profile-v3/ProfileForm";
 
 export default async function ProfilePage() {
     const token = await getTokenOptional();

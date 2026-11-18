@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { Table, Tr, Th, Td } from "@/components/ui/typography";
-import { InventoryItem } from "@/schemas/inventory.schema";
+import { InventoryItem } from "@/features/inventory/schemas/inventory.schema";
 import AdjustStockModal from "./AdjustStockModal";
 import InventoryStatusBadge from "./InventoryStatusBadge";
 

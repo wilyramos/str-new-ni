@@ -1,4 +1,4 @@
-import { getReportByVendors } from "@/services/sales";
+import { getReportByVendors } from "@/features/sale/services/sales";
 import ChartsByVendors from "./ChartsByVendors";
 
 

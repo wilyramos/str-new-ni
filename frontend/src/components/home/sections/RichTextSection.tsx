@@ -1,4 +1,4 @@
-import { SectionResponse } from "@/schemas/section.schema";
+import { SectionResponse } from "@/features/section/schemas/section.schema";
 
 interface RichTextSectionProps {
     section: SectionResponse;

@@ -1,6 +1,6 @@
 // File: frontend/components/catalog/CatalogGrid.tsx
-import type { Product } from "@/schemas/product.schema";
-import ProductCard from "../product/ProductCard";
+import type { Product } from "@/features/product/schemas/product.schema";
+import ProductCard from "@/features/product/components/product/ProductCard";
 import { LuSearchX } from "react-icons/lu";
 import Link from "next/link";
 

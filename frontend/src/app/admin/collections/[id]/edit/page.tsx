@@ -1,7 +1,7 @@
 // File: frontend/app/admin/collections/[id]/edit/page.tsx
 
-import { collectionService } from "@/services/collection-service";
-import { CollectionForm } from "@/components/admin/collections/CollectionForm";
+import { collectionService } from "@/features/collection/services/collection-service";
+import { CollectionForm } from "@/features/collection/components/admin/collections/CollectionForm";
 import AdminPageWrapper from "@/components/admin/AdminPageWrapper";
 import { notFound } from "next/navigation";
 

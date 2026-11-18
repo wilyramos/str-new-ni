@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 import WhatsappButton from "@/components/home/WhatsappButton";
 import GlobalAdContainer from "@/components/home/GlobalAdContainer";
 import ScrollToTop from "@/components/navigation/ScrollToTop";
-import CartAnimationOverlay from "@/components/product/CartAnimationOverlay";
+import CartAnimationOverlay from "@/features/product/components/product/CartAnimationOverlay";
 
 export const metadata: Metadata = {
   description: "Explora GoPhone: Catálogo completo, accesorios y dispositivos Apple con garantía.",

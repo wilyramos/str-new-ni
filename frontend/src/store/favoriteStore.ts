@@ -1,7 +1,7 @@
 // File: frontend/src/store/favoriteStore.ts
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { toggleFavoriteAction, syncFavoritesAction, getMyFavoritesAction } from '@/actions/favorite-v3.actions';
+import { toggleFavoriteAction, syncFavoritesAction, getMyFavoritesAction } from '@/features/favorite/actions/favorite-v3.actions';
 
 interface FavoriteStore {
   favorites: string[];

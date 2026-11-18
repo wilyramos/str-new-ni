@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { createSectionAction, FormActionState } from "@/actions/section-action";
+import { createSectionAction, FormActionState } from "@/features/section/actions/section-action";
 import SectionFormUI from "./SectionFormUI";
 import { toast } from "sonner";
 

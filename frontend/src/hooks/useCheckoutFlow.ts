@@ -7,7 +7,7 @@ import { toast } from 'sonner';
 
 import { useCartStore } from '@/store/cartStore';
 import { useCheckoutStoreV2 } from '@/store/checkoutStoreV2';
-import { CheckoutService } from '@/services/checkout-v3.service';
+import { CheckoutService } from '@/features/checkout/services/checkout-v3.service';
 import { useCulqiCheckoutWith3DS } from '@/hooks/useCulqiCheckoutWith3DS';
 
 import {
@@ -15,7 +15,7 @@ import {
     ShippingAddressSchema,
     CreateOrderDTOSchema,
     type CreateOrderDTO
-} from '@/schemas/order.schema';
+} from '@/features/order/schemas/order.schema';
 
 import type { LocalOrder, Culqi3DSParameters, HttpErrorResponse } from '@/types/checkout.types';
 

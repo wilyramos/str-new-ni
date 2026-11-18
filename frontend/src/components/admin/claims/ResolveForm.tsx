@@ -2,8 +2,8 @@
 "use client";
 
 import { useActionState } from "react";
-import { resolveClaimAction, ActionState } from "@/actions/claim-action";
-import { Claim } from "@/schemas/claim.schema";
+import { resolveClaimAction, ActionState } from "@/features/claim/actions/claim-action";
+import { Claim } from "@/features/claim/schemas/claim.schema";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";

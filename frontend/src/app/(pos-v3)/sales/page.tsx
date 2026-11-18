@@ -1,6 +1,6 @@
-import { SaleService, SaleFilters } from "@/services/sale-service";
-import { SalesTable } from "@/components/sales/sales-table";
-import { SalesFilters } from "@/components/sales/sales-filters";
+import { SaleService, SaleFilters } from "@/features/sale/services/sale-service";
+import { SalesTable } from "@/features/sale/components/sales/sales-table";
+import { SalesFilters } from "@/features/sale/components/sales/sales-filters";
 import Pagination from "@/components/ui/pagination";
 
 /**

@@ -1,14 +1,14 @@
-import { getProduct } from "@/services/product-catalog.service";
-import { getCategories } from "@/services/category-v3.service";
-import { getActiveBrands } from "@/services/brands";
-import { linesService } from "@/services/lines.service"; // <--- 1. Importar servicio
+import { getProduct } from "@/features/product/services/product-catalog.service";
+import { getCategories } from "@/features/category/services/category-v3.service";
+import { getActiveBrands } from "@/features/brand/services/brands";
+import { linesService } from "@/features/line/services/lines.service"; // <--- 1. Importar servicio
 
-import EditProductForm from "@/components/admin/products/form/EditProductForm";
-import DeleteProductButton from "@/components/admin/products/actions/DeleteProductButton";
+import EditProductForm from "@/features/product/components/admin/products/form/EditProductForm";
+import DeleteProductButton from "@/features/product/components/admin/products/actions/DeleteProductButton";
 import AdminPageWrapper from "@/components/admin/AdminPageWrapper";
 import Link from "next/link";
 import { IoDuplicate } from "react-icons/io5";
-import { getActiveCollections } from "@/services/collection-service";
+import { getActiveCollections } from "@/features/collection/services/collection-service";
 
 
 type Params = Promise<{

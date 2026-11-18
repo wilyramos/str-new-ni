@@ -2,7 +2,7 @@ import AddClientButton from "@/components/admin/clients/AddClientButton";
 import ClientsTable from "@/components/admin/clients/ClientsTable";
 import Pagination from "@/components/ui/pagination";
 import getToken from "@/auth/token";
-import { userService } from "@/services/user-v3.service";
+import { userService } from "@/features/user/services/user-v3.service";
 
 
 type SearchParams = Promise<{

@@ -1,14 +1,14 @@
 // File: frontend/app/admin/comparisons/page.tsx
 
 import AdminPageWrapper from "@/components/admin/AdminPageWrapper";
-import ComparisonFilters from "@/components/admin/comparisons/ComparisonFilters";
-import ComparisonTable from "@/components/admin/comparisons/ComparisonTable";
+import ComparisonFilters from "@/features/comparison/components/admin/comparisons/ComparisonFilters";
+import ComparisonTable from "@/features/comparison/components/admin/comparisons/ComparisonTable";
 import PaginationBanner from "@/components/shared/PaginationBanner";
-import NewComparisonButton from "@/components/admin/comparisons/NewComparisonButton";
+import NewComparisonButton from "@/features/comparison/components/admin/comparisons/NewComparisonButton";
 import * as Typo from "@/components/ui/typography";
 import { getTokenOptional } from "@/auth/dal";
-import { comparisonService } from "@/services/comparison-service";
-import { type ComparisonResponse } from "@/schemas/comparison.schema";
+import { comparisonService } from "@/features/comparison/services/comparison-service";
+import { type ComparisonResponse } from "@/features/comparison/schemas/comparison.schema";
 
 interface PageProps {
     searchParams: Promise<{

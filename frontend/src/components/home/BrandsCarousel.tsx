@@ -4,7 +4,7 @@ import Carousel, { ButtonGroupProps } from "react-multi-carousel";
 import Image from "next/image";
 import Link from "next/link";
 import { ImageOff } from "lucide-react";
-import type { TBrand } from "@/schemas/brands";
+import type { TBrand } from "@/features/brand/schemas/brands";
 import HeaderConTituloConControles from "../shared/HeaderConTituloConControles";
 import { routes } from "@/lib/routes";
 

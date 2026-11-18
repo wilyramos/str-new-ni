@@ -1,5 +1,5 @@
 // components/home/GlobalAdContainer.tsx
-import { AdvertisementService } from "@/services/advertisement-service";
+import { AdvertisementService } from "@/features/advertisement/services/advertisement-service";
 import ModalPopupAd from "./ModalPopupAd";
 
 export default async function GlobalAdContainer() {

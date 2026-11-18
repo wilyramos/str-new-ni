@@ -1,8 +1,8 @@
 import { Suspense } from "react";
 import { LinesClient } from "./components/lines-client";
-import { linesService } from "@/services/lines.service";
-import { getBrands } from "@/services/brands";
-import { getAllSubcategories } from "@/services/category-v3.service";
+import { linesService } from "@/features/line/services/lines.service";
+import { getBrands } from "@/features/brand/services/brands";
+import { getAllSubcategories } from "@/features/category/services/category-v3.service";
 
 // 1. Componente asíncrono secundario que maneja la carga con cookies
 async function LinesDataWrapper() {

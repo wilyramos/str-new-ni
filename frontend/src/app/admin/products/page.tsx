@@ -1,13 +1,13 @@
 // File: frontend/app/admin/products/page.tsx
 
-import { getProductsByAdmin } from "@/services/product-catalog.service";
-import { getAllSubcategories } from "@/services/category-v3.service";
-import { getBrands } from "@/services/brands";
+import { getProductsByAdmin } from "@/features/product/services/product-catalog.service";
+import { getAllSubcategories } from "@/features/category/services/category-v3.service";
+import { getBrands } from "@/features/brand/services/brands";
 
 import AdminPageWrapper from "@/components/admin/AdminPageWrapper";
-import AddProductButton from "@/components/admin/products/list/AddProductButton";
-import ProductsFilters from "@/components/admin/products/list/ProductsFilters";
-import ProductsTable from "@/components/admin/products/list/ProductsTable";
+import AddProductButton from "@/features/product/components/admin/products/list/AddProductButton";
+import ProductsFilters from "@/features/product/components/admin/products/list/ProductsFilters";
+import ProductsTable from "@/features/product/components/admin/products/list/ProductsTable";
 import PaginationBanner from "@/components/shared/PaginationBanner";
 
 /**

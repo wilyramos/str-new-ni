@@ -25,8 +25,8 @@ import { FormMediaField } from "@/components/form/FormMediaField";
 import { Button } from "@/components/ui/button";
 import { diccionarioColores } from "@/utils/constants/colores";
 
-import type { CategoryResponse, CategoryTreeItem } from "@/schemas/category.schema";
-import type { ActionState } from "@/actions/category-v3.actions";
+import type { CategoryResponse, CategoryTreeItem } from "@/features/category/schemas/category.schema";
+import type { ActionState } from "@/features/category/actions/category-v3.actions";
 
 export interface FormCategoryValues {
   nombre: string;

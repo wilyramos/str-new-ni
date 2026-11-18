@@ -1,4 +1,4 @@
-import { SliderService } from "@/services/slider-service";
+import { SliderService } from "@/features/slider/services/slider-service";
 import SliderBannerCarousel from "../banner/SliderBannerCarousel";
 
 export default async function CarruselPrincipal() {

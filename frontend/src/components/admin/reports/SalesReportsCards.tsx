@@ -1,7 +1,7 @@
 // File: frontend/components/admin/reports/SalesReportsCards.tsx
 
 import renderSummaryItem from './renderSummaryItem';
-import { getSummarySales } from '@/services/sales';
+import { getSummarySales } from '@/features/sale/services/sales';
 import { FiDollarSign, FiPackage, FiShoppingCart, FiTrendingUp } from 'react-icons/fi';
 import { GoLinkExternal } from "react-icons/go";
 import Link from 'next/link';

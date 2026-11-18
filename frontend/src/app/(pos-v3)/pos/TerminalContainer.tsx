@@ -5,10 +5,10 @@ import { PackageSearch, X, Search, Loader2 } from "lucide-react";
 import { useDebounce } from "use-debounce";
 
 // Acciones y UI
-import { searchProductsAction } from '@/actions/product-actions';
-import { ProductGrid } from '@/components/pos/ProductGrid';
-import { CartSidebar } from '@/components/pos/CartSidebar';
-import { Product } from '@/schemas/product.schema';
+import { searchProductsAction } from '@/features/product/actions/product-actions';
+import { ProductGrid } from '@/features/pos/components/pos/ProductGrid';
+import { CartSidebar } from '@/features/pos/components/pos/CartSidebar';
+import { Product } from '@/features/product/schemas/product.schema';
 import { cn } from '@/lib/utils';
 
 interface TerminalContainerProps {

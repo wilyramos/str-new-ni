@@ -1,7 +1,7 @@
 import AdminPageWrapper from "@/components/admin/AdminPageWrapper";
-import EditAdvertisementClient from "@/components/admin/advertisements/EditAdvertisementClient";
+import EditAdvertisementClient from "@/features/advertisement/components/admin/advertisements/EditAdvertisementClient";
 import { verifySession } from "@/auth/dal";
-import { AdvertisementService } from "@/services/advertisement-service";
+import { AdvertisementService } from "@/features/advertisement/services/advertisement-service";
 import { notFound } from "next/navigation";
 
 interface PageProps {

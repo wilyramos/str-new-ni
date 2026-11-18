@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import { ProductSchema } from './product.schema';
-import { UserSchema } from './user.schema';
-import { CategoryBaseSchema } from './category.schema';
+import { ProductSchema } from '@/features/product/schemas/product.schema';
+import { UserSchema } from '@/features/user/schemas/user.schema';
+import { CategoryBaseSchema } from '@/features/category/schemas/category.schema';
 
 
 

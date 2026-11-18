@@ -11,7 +11,7 @@ import {
     TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { type DiscountResponse } from "@/schemas/discount.schema";
+import { type DiscountResponse } from "@/features/discount/schemas/discount.schema";
 import DiscountToggleStatusButton from "./DiscountToggleStatusButton";
 import DiscountDeleteButton from "./DiscountDeleteButton";
 import { Button } from "@/components/ui/button";

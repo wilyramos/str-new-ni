@@ -1,8 +1,8 @@
 // File: frontend/app/%28store%29/categorias/page.tsx
 
 import { Metadata } from "next";
-import { getRootCategories } from "@/services/category-v3.service";
-import CategoryCard from "@/components/category/category-card";
+import { getRootCategories } from "@/features/category/services/category-v3.service";
+import CategoryCard from "@/features/category/components/category/category-card";
 import Breadcrumbs from "@/components/ui/breadcrumbs";
 import Link from "next/link";
 import React from "react";

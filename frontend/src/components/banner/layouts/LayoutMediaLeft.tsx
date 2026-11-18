@@ -4,7 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import SliderPrice from "../ui/SliderPrice";
-import type { SliderBanner } from "@/schemas/slider.schema";
+import type { SliderBanner } from "@/features/slider/schemas/slider.schema";
 import { H2, P, Small } from "@/components/ui/typography";
 
 export default function LayoutMediaLeft({ banner }: { banner: SliderBanner }) {

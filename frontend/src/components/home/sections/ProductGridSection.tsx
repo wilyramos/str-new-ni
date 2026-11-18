@@ -1,9 +1,9 @@
-import { SectionResponse, SectionBlock, ProductRef } from "@/schemas/section.schema";
+import { SectionResponse, SectionBlock, ProductRef } from "@/features/section/schemas/section.schema";
 import Image from "next/image";
 import Link from "next/link";
 import SectionHeader from "./SectionHeader";
-import ProductCard from "@/components/product/ProductCard";
-import type { Product } from "@/schemas/product.schema";
+import ProductCard from "@/features/product/components/product/ProductCard";
+import type { Product } from "@/features/product/schemas/product.schema";
 
 interface ProductGridSectionProps {
     section: SectionResponse;

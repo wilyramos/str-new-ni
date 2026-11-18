@@ -1,7 +1,7 @@
 // File: frontend/components/admin/slider/DeleteSliderButton.tsx
 "use client";
 
-import { deleteSliderBannerAction } from "@/actions/slider-actions";
+import { deleteSliderBannerAction } from "@/features/slider/actions/slider-actions";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Trash2, AlertCircle, Loader2 } from "lucide-react";

@@ -8,8 +8,8 @@ import NewDiscountButton from "@/components/admin/discounts/NewDiscountButton";
 import * as Typo from "@/components/ui/typography";
 
 import { getTokenOptional } from "@/auth/dal";
-import { discountService } from "@/services/discount-service";
-import { type DiscountResponse } from "@/schemas/discount.schema";
+import { discountService } from "@/features/discount/services/discount-service";
+import { type DiscountResponse } from "@/features/discount/schemas/discount.schema";
 
 interface PageProps {
     searchParams: Promise<{

@@ -3,8 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { verifySession } from "@/auth/dal";
-import { orderService } from "@/services/order-v3.service";
-import { OrderDetailView } from "@/components/profile-v3/OrderDetailView";
+import { orderService } from "@/features/order/services/order-v3.service";
+import { OrderDetailView } from "@/features/user/components/profile-v3/OrderDetailView";
 
 export const metadata = {
     title: "Detalle de Orden | Mi Perfil",

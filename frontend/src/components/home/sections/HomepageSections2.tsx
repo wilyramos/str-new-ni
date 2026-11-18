@@ -1,6 +1,6 @@
 //File: frontend/components/home/sections/HomepageSections2.tsx
 
-import { SectionResponse } from "@/schemas/section.schema";
+import { SectionResponse } from "@/features/section/schemas/section.schema";
 import RichTextSection from "./RichTextSection";
 import ProductGridSection from "./ProductGridSection";
 import FeaturedCollectionsSection from "./FeaturedCollectionsSection";

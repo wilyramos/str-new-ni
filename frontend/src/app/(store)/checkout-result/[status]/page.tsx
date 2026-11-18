@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 
 import { getSession, getTokenOptional } from "@/auth/dal";
-import { orderService } from "@/services/order-v3.service";
+import { orderService } from "@/features/order/services/order-v3.service";
 
 interface Props {
   params: Promise<{ status: string }>;

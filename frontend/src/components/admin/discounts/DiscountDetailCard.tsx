@@ -14,7 +14,7 @@ import { AdminDescriptionList } from "@/components/admin/layout/admin-descriptio
 import { AdminResourceItem } from "@/components/admin/layout/admin-resource-item";
 import { AdminCodeBlock } from "@/components/admin/layout/admin-code-block";
 
-import { type DiscountResponse, type DiscountAnalyticsResponse } from "@/schemas/discount.schema";
+import { type DiscountResponse, type DiscountAnalyticsResponse } from "@/features/discount/schemas/discount.schema";
 
 interface Props {
     discount: DiscountResponse;

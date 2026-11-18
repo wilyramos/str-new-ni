@@ -23,7 +23,7 @@ import {
     SliderThemeEnum,
     SliderObjectFitEnum,
     type SliderBanner,
-} from "@/schemas/slider.schema";
+} from "@/features/slider/schemas/slider.schema";
 import { z } from "zod";
 
 type SliderTheme = z.infer<typeof SliderThemeEnum>;

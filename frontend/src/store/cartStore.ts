@@ -2,9 +2,9 @@
 
 import { create } from 'zustand';
 import { devtools, persist } from 'zustand/middleware';
-import { CartItem, VariantCart } from "@/schemas/cart.schema";
-import { ProductWithCategory } from "@/schemas/product.schema";
-import { TReceiptType, receiptTypeSchema } from "@/schemas/sale.schema";
+import { CartItem, VariantCart } from "@/features/checkout/schemas/cart.schema";
+import { ProductWithCategory } from "@/features/product/schemas/product.schema";
+import { TReceiptType, receiptTypeSchema } from "@/features/sale/schemas/sale.schema";
 
 
 interface Store {

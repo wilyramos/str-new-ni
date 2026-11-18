@@ -6,7 +6,7 @@ import { useState, useActionState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
-import { createDiscountAction, type ActionState } from "@/actions/discount-actions";
+import { createDiscountAction, type ActionState } from "@/features/discount/actions/discount-actions";
 import BaseDiscountFormFields from "./BaseDiscountFormFields";
 import SubmitButtonDiscount from "./SubmitButtonDiscount";
 import DiscountSummarySidebar from "../DiscountSummarySidebar";
@@ -16,7 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { type DiscountAppliesVia } from "@/schemas/discount.schema";
+import { type DiscountAppliesVia } from "@/features/discount/schemas/discount.schema";
 
 export default function FreeShippingForm() {
     const router = useRouter();

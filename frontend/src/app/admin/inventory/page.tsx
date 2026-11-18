@@ -1,7 +1,7 @@
 // File: frontend/app/admin/inventory/page.tsx
 
 import AdminPageWrapper from "@/components/admin/AdminPageWrapper";
-import { inventoryService } from "@/services/inventory-service";
+import { inventoryService } from "@/features/inventory/services/inventory-service";
 import InventoryFilters from "@/components/admin/inventory/InventoryFilters";
 import InventoryLogsDrawer from "@/components/admin/inventory/InventoryLogsDrawer";
 import InventoryTable from "@/components/admin/inventory/InventoryTable";

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useRef } from "react";
-import type { SliderBanner } from "@/schemas/slider.schema";
+import type { SliderBanner } from "@/features/slider/schemas/slider.schema";
 
 export default function LayoutImageOnly({ banner }: { banner: SliderBanner }) {
   const { media, title, destUrl, openInNewTab, design } = banner;

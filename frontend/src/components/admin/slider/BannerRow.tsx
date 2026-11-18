@@ -4,8 +4,8 @@ import { useOptimistic, useTransition } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { GripVertical, Pencil, Eye, Layers, ToggleLeft, ToggleRight } from "lucide-react";
-import { toggleSliderBannerAction } from "@/actions/slider-actions";
-import type { SliderBanner } from "@/schemas/slider.schema";
+import { toggleSliderBannerAction } from "@/features/slider/actions/slider-actions";
+import type { SliderBanner } from "@/features/slider/schemas/slider.schema";
 import DeleteSliderButton from "./DeleteSliderButton";
 import { TableRow, TableCell } from "@/components/ui/table";
 

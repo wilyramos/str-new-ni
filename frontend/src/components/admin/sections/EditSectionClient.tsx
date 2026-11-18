@@ -2,8 +2,8 @@
 
 import { useActionState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { updateSectionAction, FormActionState } from "@/actions/section-action";
-import { SectionResponse } from "@/schemas/section.schema";
+import { updateSectionAction, FormActionState } from "@/features/section/actions/section-action";
+import { SectionResponse } from "@/features/section/schemas/section.schema";
 import SectionFormUI from "./SectionFormUI";
 import { toast } from "sonner";
 

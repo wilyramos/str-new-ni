@@ -1,14 +1,14 @@
 // File: frontend/app/(admin)/admin/orders-v2/page.tsx
 
-import { orderService } from "@/services/order-service";
-import { orderService as orderV3 } from "@/services/order-v3.service";
+import { orderService } from "@/features/order/services/order-service";
+import { orderService as orderV3 } from "@/features/order/services/order-v3.service";
 import { verifySession } from "@/auth/dal";
 import AdminPageWrapper from "@/components/admin/AdminPageWrapper";
-import OrderFiltersV2 from "@/components/admin/orders/OrderFiltersV2";
-import OrderTableV2 from "@/components/admin/orders/OrderTableV2";
-import OrderStatsCards from "@/components/admin/orders/OrderStatsCards";
+import OrderFiltersV2 from "@/features/order/components/admin/orders/OrderFiltersV2";
+import OrderTableV2 from "@/features/order/components/admin/orders/OrderTableV2";
+import OrderStatsCards from "@/features/order/components/admin/orders/OrderStatsCards";
 import PaginationBanner from "@/components/shared/PaginationBanner";
-import type { OrderStatus } from "@/schemas/order.schema";
+import type { OrderStatus } from "@/features/order/schemas/order.schema";
 
 interface SearchParams {
     page?: string;

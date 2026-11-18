@@ -4,9 +4,9 @@ import { useState, useActionState, useEffect, startTransition } from "react";
 import { toast } from "sonner";
 import { Plus } from "lucide-react";
 
-import { ProductLine, initialState } from "@/schemas/line.schema";
-import { deleteLineAction } from "@/actions/line/lines.actions";
-import type { Brand } from "@/schemas/brand.schema";
+import { ProductLine, initialState } from "@/features/line/schemas/line.schema";
+import { deleteLineAction } from "@/features/line/actions/line/lines.actions";
+import type { Brand } from "@/features/brand/schemas/brand.schema";
 import { Button } from "@/components/ui/button";
 import { LineModal } from "./line-modal";
 import { ConfirmModal } from "@/components/shared/ConfirmModal";

@@ -1,4 +1,4 @@
-import { getSale } from "@/services/sales"
+import { getSale } from "@/features/sale/services/sales"
 import {
     FaFilePdf,
     FaWhatsapp,

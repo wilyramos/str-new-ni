@@ -2,12 +2,12 @@
 
 import { notFound } from "next/navigation";
 import AdminPageWrapper from "@/components/admin/AdminPageWrapper";
-import EditComparisonClient from "@/components/admin/comparisons/EditComparisonClient";
+import EditComparisonClient from "@/features/comparison/components/admin/comparisons/EditComparisonClient";
 
 import { getTokenOptional } from "@/auth/dal";
-import { comparisonService } from "@/services/comparison-service";
-import type { ProductSearchResult } from "@/schemas/product.schema";
-import type { CreateComparisonDTO } from "@/schemas/comparison.schema";
+import { comparisonService } from "@/features/comparison/services/comparison-service";
+import type { ProductSearchResult } from "@/features/product/schemas/product.schema";
+import type { CreateComparisonDTO } from "@/features/comparison/schemas/comparison.schema";
 
 interface EditPageProps {
     params: Promise<{ id: string }>;

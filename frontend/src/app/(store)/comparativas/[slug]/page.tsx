@@ -7,9 +7,9 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { ArrowLeft, Image as ImageIcon } from "lucide-react";
 
-import { comparisonService } from "@/services/comparison-service";
-import type { ProductSearchResult } from "@/schemas/product.schema";
-import ComparisonRadarChart from "@/components/comparisons/ComparisonRadarChart";
+import { comparisonService } from "@/features/comparison/services/comparison-service";
+import type { ProductSearchResult } from "@/features/product/schemas/product.schema";
+import ComparisonRadarChart from "@/features/comparison/components/comparisons/ComparisonRadarChart";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";

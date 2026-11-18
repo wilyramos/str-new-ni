@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { cn } from "@/lib/utils";
-import type { CatalogResponse } from "@/schemas/product.schema";
+import type { CatalogResponse } from "@/features/product/schemas/product.schema";
 import CatalogHeader, { TitlePart } from "./CatalogHeader";
 import CatalogSidebar from "./CatalogSidebar";
 import CatalogMobileFilters from "./CatalogMobileFilters";

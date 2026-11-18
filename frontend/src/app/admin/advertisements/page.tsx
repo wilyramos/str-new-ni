@@ -1,12 +1,12 @@
-import { AdvertisementService } from "@/services/advertisement-service";
+import { AdvertisementService } from "@/features/advertisement/services/advertisement-service";
 import { verifySession } from "@/auth/dal";
 import AdminPageWrapper from "@/components/admin/AdminPageWrapper";
-import AdvertisementFiltersComponent from "@/components/admin/advertisements/AdvertisementFiltersComponent";
-import AdvertisementTableList from "@/components/admin/advertisements/AdvertisementTableList";
+import AdvertisementFiltersComponent from "@/features/advertisement/components/admin/advertisements/AdvertisementFiltersComponent";
+import AdvertisementTableList from "@/features/advertisement/components/admin/advertisements/AdvertisementTableList";
 import Pagination from "@/components/ui/pagination";
 import { Plus } from "lucide-react";
 import Link from "next/link";
-import type { AdLayout } from "@/schemas/advertisement.schema";
+import type { AdLayout } from "@/features/advertisement/schemas/advertisement.schema";
 
 interface SearchParams {
     page?: string;

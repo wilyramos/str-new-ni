@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useCallback, useTransition, useRef, useEffect } from "react";
-import { reorderSliderBannersAction, type ReorderItem } from "@/actions/slider-actions";
-import type { SliderBanner }  from "@/schemas/slider.schema";
+import { reorderSliderBannersAction, type ReorderItem } from "@/features/slider/actions/slider-actions";
+import type { SliderBanner }  from "@/features/slider/schemas/slider.schema";
 import BannerRow              from "./BannerRow";
 import EmptyStateSlider       from "./EmptyStateSlider";
 import Alert                  from "@/components/ui/alert";

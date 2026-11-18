@@ -1,5 +1,5 @@
 // components/home/CategoriasDestacadasWrapper.tsx
-import { getCategories } from "@/services/category-v3.service";
+import { getCategories } from "@/features/category/services/category-v3.service";
 import CategoriasDestacadas from "./CategoriasDestacadas";
 
 export default async function CategoriasDestacadasWrapper() {

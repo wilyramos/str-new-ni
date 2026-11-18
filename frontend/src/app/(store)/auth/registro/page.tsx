@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import RegisterForm from "@/components/auth/RegisterForm"
+import RegisterForm from "@/features/auth/components/auth/RegisterForm"
 import { H1 } from "@/components/ui/typography"
 
 export const metadata: Metadata = {

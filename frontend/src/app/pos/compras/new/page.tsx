@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { MdOutlineArrowBackIos } from "react-icons/md";
-import ProductSearchInputPurchase from "@/components/pos/compras/ProductSearchInputPurchase";
-import NewPurchaseForm from "@/components/pos/compras/NewPurchaseForm";
-import { getAllProductsSlug } from "@/services/product-catalog.service";
-import ProductResultsPurchase from "@/components/pos/compras/ProductResultsPurchase";
+import ProductSearchInputPurchase from "@/features/pos/components/pos/compras/ProductSearchInputPurchase";
+import NewPurchaseForm from "@/features/pos/components/pos/compras/NewPurchaseForm";
+import { getAllProductsSlug } from "@/features/product/services/product-catalog.service";
+import ProductResultsPurchase from "@/features/pos/components/pos/compras/ProductResultsPurchase";
 
 type SearchParams = Promise<{
     q?: string;

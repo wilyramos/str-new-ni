@@ -15,7 +15,7 @@ import {
     DialogTitle,
     DialogTrigger,
 } from "@/components/ui/dialog";
-import { deleteDiscountAction } from "@/actions/discount-actions";
+import { deleteDiscountAction } from "@/features/discount/actions/discount-actions";
 import { toast } from "sonner";
 
 interface Props {

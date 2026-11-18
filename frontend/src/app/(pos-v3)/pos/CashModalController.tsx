@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useCashStore } from "@/store/useCashStore";
-import { CashOpeningModal } from "@/components/pos/CashOpeningModal";
+import { CashOpeningModal } from "@/features/pos/components/pos/CashOpeningModal";
 
 interface Props {
     isCashOpen: boolean; // Estado inicial que viene del servidor

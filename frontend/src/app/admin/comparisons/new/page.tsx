@@ -1,6 +1,6 @@
 // File: frontend/app/admin/comparisons/new/page.tsx
 import AdminPageWrapper from "@/components/admin/AdminPageWrapper";
-import CreateComparisonClient from "@/components/admin/comparisons/CreateComparisonClient";
+import CreateComparisonClient from "@/features/comparison/components/admin/comparisons/CreateComparisonClient";
 
 export default function NewComparisonPage() {
     return (

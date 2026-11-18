@@ -17,8 +17,8 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 
 import { routes } from "@/lib/routes";
-import type { CategoryResponse } from "@/schemas/category.schema";
-import type { Collection } from "@/schemas/collection.schema";
+import type { CategoryResponse } from "@/features/category/schemas/category.schema";
+import type { Collection } from "@/features/collection/schemas/collection.schema";
 
 interface Props {
   categories: CategoryResponse[];

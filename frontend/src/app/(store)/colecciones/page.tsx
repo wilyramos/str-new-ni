@@ -1,8 +1,8 @@
 import Link from "next/link";
 import Image from "next/image";
-import { getActiveCollections } from "@/services/collection-service";
+import { getActiveCollections } from "@/features/collection/services/collection-service";
 import type { Metadata } from "next";
-import type { Collection, CollectionType } from "@/schemas/collection.schema";
+import type { Collection, CollectionType } from "@/features/collection/schemas/collection.schema";
 
 export const metadata: Metadata = {
     title: "Colecciones | GoPhone",

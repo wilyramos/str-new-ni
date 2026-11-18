@@ -1,4 +1,4 @@
-import { getTopProducts } from "@/services/sales";
+import { getTopProducts } from "@/features/sale/services/sales";
 import ChartsProducts from "./ChartsProducts";
 
 interface SalesReportsResultsAdminProps {

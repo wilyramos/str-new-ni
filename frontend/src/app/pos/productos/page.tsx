@@ -1,7 +1,7 @@
-import { getProductsByAdmin } from "@/services/product-catalog.service";
-import ProductsTablePOS from "@/components/pos/products/ProductsTablePOS";
+import { getProductsByAdmin } from "@/features/product/services/product-catalog.service";
+import ProductsTablePOS from "@/features/pos/components/pos/products/ProductsTablePOS";
 import Pagination from "@/components/ui/pagination";
-import ProductSearchInput from "@/components/product/ProductSearchInput";
+import ProductSearchInput from "@/features/product/components/product/ProductSearchInput";
 
 type SearchParams = Promise<{
     page?: string;

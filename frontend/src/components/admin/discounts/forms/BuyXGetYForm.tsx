@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { Image as ImageIcon } from "lucide-react";
 import Image from "next/image";
 
-import { createDiscountAction, type ActionState } from "@/actions/discount-actions";
+import { createDiscountAction, type ActionState } from "@/features/discount/actions/discount-actions";
 import BaseDiscountFormFields from "./BaseDiscountFormFields";
 import SubmitButtonDiscount from "./SubmitButtonDiscount";
 import DiscountSummarySidebar from "../DiscountSummarySidebar";
@@ -15,14 +15,14 @@ import { AdminFormSplitLayout } from "@/components/admin/layout/admin-form-split
 import { AdminCard } from "@/components/admin/layout/admin-card";
 
 import { AdminEntitySearchInput } from "@/features/v3/admin-search/components/admin-entity-search-input";
-import { searchAdminProductsAction } from "@/actions/product-actions-v3";
-import type { ProductSearchResult } from "@/schemas/product.schema";
+import { searchAdminProductsAction } from "@/features/product/actions/product-actions-v3";
+import type { ProductSearchResult } from "@/features/product/schemas/product.schema";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { type DiscountTarget, type DiscountAppliesVia } from "@/schemas/discount.schema";
+import { type DiscountTarget, type DiscountAppliesVia } from "@/features/discount/schemas/discount.schema";
 
 export default function BuyXGetYForm() {
     const router = useRouter();

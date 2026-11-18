@@ -11,11 +11,11 @@ import {
     ProductLine,
     initialState,
     ActionState
-} from "@/schemas/line.schema";
+} from "@/features/line/schemas/line.schema";
 
-import { createLineAction, updateLineAction } from "@/actions/line/lines.actions";
+import { createLineAction, updateLineAction } from "@/features/line/actions/line/lines.actions";
 
-import type { Brand } from "@/schemas/brand.schema";
+import type { Brand } from "@/features/brand/schemas/brand.schema";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

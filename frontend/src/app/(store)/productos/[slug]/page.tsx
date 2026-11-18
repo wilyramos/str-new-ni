@@ -1,11 +1,11 @@
 // File: frontend/app/(store)/productos/[slug]/page.tsx
-import { GetProductsBySlug } from '@/services/product-catalog.service';
-import ProductPageServer from '@/components/product/ProductPageServer';
+import { GetProductsBySlug } from '@/features/product/services/product-catalog.service';
+import ProductPageServer from '@/features/product/components/product/ProductPageServer';
 import { Suspense } from 'react';
 import type { Metadata } from "next";
 import { notFound } from 'next/navigation';
 import ProductJsonLd from '@/components/seo/ProductJsonLd';
-import ProductSkeleton from '@/components/product/skeletons/ProductSkeleton';
+import ProductSkeleton from '@/features/product/components/product/skeletons/ProductSkeleton';
 
 type Props = {
   params: Promise<{ slug: string }>;

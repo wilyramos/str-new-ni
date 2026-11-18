@@ -1,8 +1,8 @@
 // File: frontend/app/(store)/profile/settings/page.tsx
 import { verifySession } from "@/auth/dal";
 import { H3, P, Hr } from "@/components/ui/typography";
-import { UpdatePasswordForm } from "@/components/profile-v3/settings/UpdatePasswordForm";
-import { LogoutButton } from "@/components/profile-v3/settings/LogoutButton";
+import { UpdatePasswordForm } from "@/features/user/components/profile-v3/settings/UpdatePasswordForm";
+import { LogoutButton } from "@/features/user/components/profile-v3/settings/LogoutButton";
 
 export const metadata = {
     title: "Configuración | Mi Perfil",
