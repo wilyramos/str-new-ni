@@ -1,161 +1,120 @@
-// File: backend/src/modules/order/order.router.ts
-
 import { Router } from 'express';
-import { body, param, query } from 'express-validator';
 import { orderController } from './order.controller';
-import { authenticate, isAdmin, isAdminOrVendedor, optionalAuthenticate } from '../../middleware/auth.middleware';
-import { Request, Response, NextFunction } from 'express';
+import { authorizeAdmin, isAdmin, isAdminOrVendedor } from '../../middleware/auth.middleware';
+import { authenticate } from '../../middleware/auth.middleware';
+// Operaciones de administración: handlers del módulo de órdenes, con validadores propios
+import { orderAdminController as adminOrderController } from './order-admin.controller';
+import { orderReportsController } from './order-reports.controller';
+import { orderAdminService } from './order-admin.service';
+import {
+    validateMongoId,
+    validateTrackingUpdate,
+    validateNoteUpdate,
+    validateCancelOrder,
+    validateRefundOrder
+} from './order-admin.validators';
+import { validateRequest, handleInputErrors } from '../../middleware/validate.middleware';
+import {
+    CreateOrderDTOSchema,
+    ChargeOrderSchema,
+    UpdateOrderStatusSchema,
+    GetOrderByIdSchema,
+    GetOrderByNumberSchema,
+    OrderFiltersQuerySchema
+} from './order.schema';
 
 const router = Router();
 
-// ── Validadores Reutilizables ─────────────────────────────────────────────────
+// ============================================================================
+// ── 1. RUTAS PÚBLICAS / CLIENTE (Checkout)
+// ============================================================================
 
-const validateMongoId = param('id').isMongoId().withMessage('ID de orden inválido');
-
-const validateCreateOrder = [
-    body('customerProfile').isObject().withMessage('customerProfile es requerido'),
-    body('customerProfile.nombre').trim().notEmpty().withMessage('El nombre es requerido'),
-    body('customerProfile.apellidos').trim().notEmpty().withMessage('Los apellidos son requeridos'),
-    body('customerProfile.email').isEmail().withMessage('Email inválido'),
-    body('customerProfile.telefono').trim().notEmpty().withMessage('El teléfono es requerido'),
-    body('items').isArray({ min: 1 }).withMessage('Debe incluir al menos un ítem'),
-    body('items.*.productId').isMongoId().withMessage('ID de producto inválido'),
-    body('items.*.variantId').optional().isMongoId().withMessage('ID de variante inválido'),
-    body('items.*.quantity').isInt({ gt: 0 }).withMessage('La cantidad debe ser mayor a 0'),
-    body('shippingAddress').isObject().withMessage('La dirección de envío es requerida'),
-    body('shippingAddress.departamento').notEmpty().withMessage('Departamento requerido'),
-    body('shippingAddress.provincia').notEmpty().withMessage('Provincia requerida'),
-    body('shippingAddress.distrito').notEmpty().withMessage('Distrito requerido'),
-    body('shippingAddress.direccion').notEmpty().withMessage('Dirección requerida'),
-    body('shippingMethod').optional().isString().trim(),
-];
-
-const validateStatusUpdate = [
-    validateMongoId,
-    body('status')
-        .isIn([
-            'awaiting_payment',
-            'processing',
-            'shipped',
-            'delivered',
-            'canceled',
-            'paid_but_out_of_stock',
-        ])
-        .withMessage('Estado inválido'),
-    body('reason').trim().notEmpty().withMessage('El motivo de auditoría es obligatorio para actualizar el estado')
-];
-
-const validateTrackingUpdate = [
-    validateMongoId,
-    body('trackingNumber').trim().notEmpty().withMessage('El número de tracking es requerido'),
-];
-
-const validateNoteUpdate = [
-    validateMongoId,
-    body('notes')
-        .trim()
-        .notEmpty().withMessage('La nota no puede estar vacía')
-        .isLength({ max: 300 }).withMessage('La nota no puede superar los 300 caracteres'),
-];
-
-const validateCancelOrder = [
-    validateMongoId,
-    body('reason').trim().notEmpty().withMessage('Debe especificar un motivo formal para la cancelación')
-];
-
-const validateRefundOrder = [
-    validateMongoId,
-    body('reason').trim().notEmpty().withMessage('Debe especificar el motivo del reembolso para los registros contables')
-];
-
-// ════════════════════════════════════════════════════════════════════════════════
-// WEBHOOKS
-// ════════════════════════════════════════════════════════════════════════════════
-
-router.post('/webhooks/mercadopago', orderController.mercadoPagoWebhook);
-
-// ════════════════════════════════════════════════════════════════════════════════
-// RUTAS ESTÁTICAS PÚBLICAS
-// ════════════════════════════════════════════════════════════════════════════════
-
-router.get('/number/:orderNumber/status', orderController.getOrderStatusByNumber);
-router.get('/number/:orderNumber', optionalAuthenticate, orderController.getOrderByNumber);
+// Inicia checkout, valida stock y genera el culqiOrderId
+router.post(
+    '/checkout',
+    validateRequest(CreateOrderDTOSchema),
+    orderController.checkout
+);
 
 router.get(
-    '/guest',
-    [query('email').isEmail().withMessage('Se requiere un email válido')],
-    orderController.getGuestOrders
+    '/my-orders',
+    authenticate,
+    orderController.getMyOrders
 );
 
-router.get('/my', authenticate, orderController.getMyOrders);
-
-// ════════════════════════════════════════════════════════════════════════════════
-// RUTAS ADMIN
-// ════════════════════════════════════════════════════════════════════════════════
-
-router.get('/admin/all', authenticate, isAdminOrVendedor, orderController.getAllOrders);
-router.get('/admin/stats', authenticate, isAdmin, orderController.getStats);
-router.post('/admin/cleanup-expired', authenticate, isAdmin, orderController.triggerCleanup);
-
-router.post('/admin/generate-pdf', authenticate, isAdmin, orderController.generatePDF);
-
-router.patch(
-    '/admin/:id/status',
-    authenticate,
-    isAdmin,
-    validateStatusUpdate,
-    orderController.updateOrderStatus
+// Procesa el cargo mediante tarjeta o Yape usando el token generado en el frontend
+router.post(
+    '/:id/charge',
+    validateRequest(ChargeOrderSchema),
+    orderController.charge
 );
 
-router.patch(
-    '/admin/:id/tracking',
-    authenticate,
-    isAdmin,
-    validateTrackingUpdate,
-    orderController.assignTracking
+// Consulta para las vistas de confirmación (/checkout/success o /checkout/pending)
+router.get(
+    '/number/:orderNumber',
+    validateRequest(GetOrderByNumberSchema),
+    orderController.getByNumber
 );
 
-router.post('/admin/:id/resend-email', authenticate, isAdmin, validateMongoId, orderController.resendConfirmationEmail);
+// PDF de la orden y etiqueta de envío (admin y vendedor)
+router.get('/:id/pdf', authenticate, isAdminOrVendedor, validateMongoId, handleInputErrors, orderReportsController.generateOrderPDF);
+router.get('/:id/shipping-label', authenticate, isAdminOrVendedor, validateMongoId, handleInputErrors, orderReportsController.generateShippingLabelPDF);
 
-router.post('/admin/:id/generate-boleta', authenticate, isAdmin, validateMongoId, orderController.generateBoleta);
-// File: backend/src/modules/order/order.router.ts (Rutas Admin)
+// Cancelación: el cliente cancela su propia orden; el admin puede cancelar cualquiera
+router.patch('/:id/cancel', authenticate, validateCancelOrder, handleInputErrors, adminOrderController.cancelOrder);
 
-router.post('/admin/:id/generate-credit-note', authenticate, isAdmin, validateMongoId, orderController.generateCreditNote);
-router.post('/admin/:id/generate-void', authenticate, isAdmin, validateMongoId, orderController.generateVoid);
-router.patch(
-    '/admin/:id/refund',
-    authenticate,
-    isAdmin,
-    validateRefundOrder,
-    orderController.refundOrder
-);
+// Notas internas: admin y vendedor
+router.patch('/admin/:id/notes', authenticate, isAdminOrVendedor, validateNoteUpdate, handleInputErrors, adminOrderController.updateNote);
 
-router.patch(
-    '/admin/:id/notes',
-    authenticate,
-    isAdminOrVendedor,
-    validateNoteUpdate,
-    orderController.updateNote
-);
+// ============================================================================
+// ── 2. RUTAS PROTEGIDAS (Panel Admin)
+// ============================================================================
 
-// ════════════════════════════════════════════════════════════════════════════════
-// RUTAS DINÁMICAS
-// ════════════════════════════════════════════════════════════════════════════════
+router.use(authorizeAdmin);
 
-router.post('/', optionalAuthenticate, validateCreateOrder, orderController.createOrder);
-
-router.patch(
-    '/:id/cancel',
-    authenticate,
-    validateCancelOrder,
-    orderController.cancelOrder
+router.get(
+    '/',
+    validateRequest(OrderFiltersQuerySchema),
+    orderController.getAll
 );
 
 router.get(
     '/:id',
-    authenticate,
-    [validateMongoId],
-    orderController.getOrderById
+    validateRequest(GetOrderByIdSchema),
+    orderController.getById
 );
+
+router.patch(
+    '/:id/status',
+    validateRequest(UpdateOrderStatusSchema),
+    orderController.updateStatus
+);
+
+// Operaciones administrativas (misma lógica y formas de respuesta que /orders/v2)
+router.get('/admin/stats', isAdmin, adminOrderController.getStats);
+router.post('/admin/generate-pdf', adminOrderController.generatePDF);
+router.patch('/admin/:id/tracking', validateMongoId, validateTrackingUpdate, handleInputErrors, adminOrderController.assignTracking);
+router.patch('/admin/:id/refund', validateMongoId, validateRefundOrder, handleInputErrors, adminOrderController.refundOrder);
+router.post('/admin/:id/resend-email', validateMongoId, handleInputErrors, adminOrderController.resendConfirmationEmail);
+router.post('/admin/:id/generate-boleta', validateMongoId, handleInputErrors, adminOrderController.generateBoleta);
+router.post('/admin/:id/generate-credit-note', validateMongoId, handleInputErrors, adminOrderController.generateCreditNote);
+router.post('/admin/:id/generate-void', validateMongoId, handleInputErrors, adminOrderController.generateVoid);
+
+// Reportes (admin)
+router.get('/admin/reports/sales-summary', isAdmin, orderReportsController.getSummaryOrders);
+router.get('/admin/reports/sales-over-time', isAdmin, orderReportsController.getOrdersOverTime);
+router.get('/admin/reports/orders-by-status', isAdmin, orderReportsController.getReportOrdersByStatus);
+router.get('/admin/reports/orders-by-payment-method', isAdmin, orderReportsController.getReportOrdersByMethodPayment);
+router.get('/admin/reports/orders-by-city', isAdmin, orderReportsController.getReportOrdersByCity);
+
+// Limpieza de órdenes vencidas (admin)
+router.post('/admin/cleanup-expired', isAdmin, async (_req, res, next) => {
+    try {
+        const result = await orderAdminService.cancelExpiredOrders(24);
+        res.status(200).json({ success: true, ...result });
+    } catch (error) {
+        next(error);
+    }
+});
 
 export default router;
