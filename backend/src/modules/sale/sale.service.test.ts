@@ -1,8 +1,8 @@
 // File: backend/src/modules/sale/sale.service.test.ts
 import { beforeEach, describe, expect, it } from 'vitest';
 import { Types } from 'mongoose';
-import { AppError } from '../../utils/AppError';
-import { ISale, PaymentMethod, SaleStatus } from './sale.model';
+import { AppError } from '../../utils/app-error';
+import { ISale, PaymentMethod, SaleStatus } from '../../models/sale.model';
 import { CreateQuoteSchema, CreateSaleSchema } from './sale.schema';
 import { SaleService } from './sale.service';
 import {

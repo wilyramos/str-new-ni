@@ -1,7 +1,7 @@
 // File: backend/src/modules/sale/sale.schema.ts
 import { z } from 'zod';
-import { objectId, idParam } from '../../utils/zod.helpers';
-import { PaymentMethod, SaleStatus } from './sale.model';
+import { objectId, idParam } from '../../utils/zod-helpers';
+import { PaymentMethod, SaleStatus } from '../../models/sale.model';
 
 const saleItemSchema = z.object({
     product: objectId('ID de producto inválido'),

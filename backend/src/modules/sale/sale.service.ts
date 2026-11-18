@@ -1,9 +1,9 @@
 // File: backend/src/modules/sale/sale.service.ts
 import { ClientSession } from 'mongoose';
 import { addDays, differenceInDays, endOfDay, isValid, parseISO, startOfDay } from 'date-fns';
-import { AppError } from '../../utils/AppError';
-import { PaymentStatus } from '../../models/Order';
-import { ISale, PaymentMethod, SaleStatus } from './sale.model';
+import { AppError } from '../../utils/app-error';
+import { PaymentStatus } from '../../models/order.model';
+import { ISale, PaymentMethod, SaleStatus } from '../../models/sale.model';
 import { CreateQuoteInput, CreateSaleInput, SaleExportQuery, SaleHistoryQuery, SalesRangeQuery } from './sale.schema';
 import { DateRange, ISaleRepository, NewSale, SaleHistoryFilter, SaleLine } from './repositories/sale.repository.interface';
 

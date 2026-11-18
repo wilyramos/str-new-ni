@@ -1,6 +1,6 @@
 // File: backend/src/modules/sale/repositories/sale.repository.interface.ts
 import type { ClientSession, Types } from 'mongoose';
-import { ISale, ISaleItem, PaymentMethod, ReceiptCounter } from '../sale.model';
+import { ISale, ISaleItem, PaymentMethod, ReceiptCounter } from '../../../models/sale.model';
 
 /** Producto activo con lo necesario para fijar precio, costo y stock de una venta. */
 export interface SellableProduct {

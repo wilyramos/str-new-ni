@@ -2,11 +2,11 @@
 import path from 'path';
 import { Request, Response } from 'express';
 import PDFDocument from 'pdfkit';
-import { ApiResponse } from '../../utils/ApiResponse';
-import { catchAsync } from '../../utils/catchAsync';
-import { generateSaleTicket } from '../../utils/ticketGenerator';
-import { generateSalePDF } from '../../utils/generateTicket';
-import { PaymentMethod } from './sale.model';
+import { ApiResponse } from '../../utils/api-response';
+import { catchAsync } from '../../utils/catch-async';
+import { generateSaleTicket } from '../../documents/sale-ticket.generator';
+import { generateSalePDF } from '../../documents/sale-pdf.generator';
+import { PaymentMethod } from '../../models/sale.model';
 import {
     CreateQuoteInput,
     CreateSaleInput,

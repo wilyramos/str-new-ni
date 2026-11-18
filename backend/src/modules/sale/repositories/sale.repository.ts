@@ -1,8 +1,8 @@
 // File: backend/src/modules/sale/repositories/sale.repository.ts
 import mongoose, { ClientSession, Types } from 'mongoose';
-import Product from '../../../models/Product';
-import { CashShift } from '../../cash/cash.model';
-import { ISale, PaymentMethod, ReceiptCounter, Sale, SaleStatus, nextReceiptNumber } from '../sale.model';
+import Product from '../../../models/product.model';
+import { CashShift } from '../../../models/cash.model';
+import { ISale, PaymentMethod, ReceiptCounter, Sale, SaleStatus, nextReceiptNumber } from '../../../models/sale.model';
 import {
     DateRange,
     ISaleRepository,
