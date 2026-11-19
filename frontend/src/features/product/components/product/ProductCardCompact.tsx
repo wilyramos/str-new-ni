@@ -6,7 +6,7 @@ import type { Product } from "@/features/product/schemas/product.schema";
 import { MdOutlineImageNotSupported } from "react-icons/md";
 import { P } from "@/components/ui/typography";
 
-export default function ProductCardHome({ product }: { product: Product }) {
+export default function ProductCardCompact({ product }: { product: Product }) {
     const img1 = product.imagenes?.[0];
     const img2 = product.imagenes?.[1] || img1;
 

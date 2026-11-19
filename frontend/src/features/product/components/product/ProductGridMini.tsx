@@ -1,7 +1,7 @@
 // File: frontend/components/product/ProductGridMini.tsx
 "use client";
 
-import ProductCardHome from "@/features/product/components/product/ProductCardHome";
+import ProductCardCompact from "@/features/product/components/product/ProductCardCompact";
 import type { Product } from "@/features/product/schemas/product.schema";
 
 interface ProductGridMiniProps {
@@ -16,7 +16,7 @@ export default function ProductGridMini({ products }: ProductGridMiniProps) {
                     key={product.slug}
                     className="border border-border-primary rounded-[var(--radius-md)] hover:border-border-strong transition-colors duration-300 overflow-hidden bg-surface-primary"
                 >
-                    <ProductCardHome product={product} />
+                    <ProductCardCompact product={product} />
                 </div>
             ))}
         </div>
