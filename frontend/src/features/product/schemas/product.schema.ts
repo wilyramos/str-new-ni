@@ -15,9 +15,8 @@ export const SpecificationSchema = z.object({
 
 export type Specification = z.infer<typeof SpecificationSchema>;
 
+// Solo metadatos de presentación. El valor vive en `atributos` y el icono en la definición del atributo.
 export const ProductAttributeDetailSchema = z.object({
-    value: z.string().min(1, "El valor es obligatorio"),
-    icon: z.string().nullable().optional(),
     isFeatured: z.boolean().optional().default(false),
 });
 

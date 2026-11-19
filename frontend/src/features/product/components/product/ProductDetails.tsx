@@ -4,7 +4,6 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import AddProductToCart from '@/features/product/components/product/AddProductToCart';
 import ImagenesProductoCarousel from '@/features/product/components/product/ImagenesProductoCarousel';
-import type { ProductAttributeDetail } from "@/features/product/schemas/product.schema";
 import type { ProductWithCategory, Variant } from "@/features/product/schemas/product.schema";
 import ShopNowButton from '@/features/product/components/product/ShopNowButton';
 import PaymentNotice from '@/features/product/components/product/PaymentNotice';
@@ -53,33 +52,28 @@ export default function ProductDetails({ producto, automaticDiscounts = [] }: Pr
     return map;
   }, [producto.categoria]);
 
+  // Etiquetas de valor según la definición de la categoría (clave → texto para mostrar)
+  const valueLabels = useMemo(() => {
+    const map = new Map<string, string>();
+    const defs = producto.categoria && typeof producto.categoria === "object" ? producto.categoria.attributeIds ?? [] : [];
+    for (const def of defs) {
+      for (const v of def.values) map.set(`${def.key}:${v.key}`, v.label);
+    }
+    return map;
+  }, [producto.categoria]);
+
+  // Destacados: solo los marcados como isFeatured y que tienen valor en `atributos`
   const featuredAttributes = useMemo(() => {
-    const rawDetalle = producto.atributosDetalle;
-    if (!rawDetalle) return [];
-
-    const entries: [string, ProductAttributeDetail][] = Array.isArray(rawDetalle)
-      ? rawDetalle
-      : Object.entries(rawDetalle);
-
-    return entries
-      .filter(([, detail]) => {
-        if (!detail) return false;
-        return Boolean(detail.isFeatured) && Boolean(detail.value && String(detail.value).trim() !== '');
-      })
-      .map(([key, detail]) => {
-        const normalizedKey = key.toLowerCase().trim();
-        const iconFromCategory = categoryAttributesMap.get(normalizedKey);
-        const finalIcon = detail.icon && detail.icon.trim() !== ''
-          ? detail.icon
-          : (iconFromCategory || null);
-
-        return {
-          key,
-          value: detail.value,
-          icon: finalIcon,
-        };
-      });
-  }, [producto.atributosDetalle, categoryAttributesMap]);
+    const detalle = producto.atributosDetalle ?? {};
+    const valores = producto.atributos ?? {};
+    return Object.entries(detalle)
+      .filter(([key, detail]) => Boolean(detail?.isFeatured) && Boolean(valores[key]))
+      .map(([key]) => ({
+        key,
+        value: valueLabels.get(`${key}:${valores[key]}`) ?? valores[key],
+        icon: categoryAttributesMap.get(key.toLowerCase().trim()) ?? null,
+      }));
+  }, [producto.atributosDetalle, producto.atributos, categoryAttributesMap, valueLabels]);
 
   const allAttributes = useMemo(() => {
     const attrs: Record<string, string[]> = {};

@@ -42,7 +42,7 @@ type Props = {
     initialCategoryId?: string;
     currentAttributes?: Record<string, string>;
     currentAtributosDetalle: Record<string, ProductAttributeDetail>;
-    onAttributeDetailChange: (attrName: string, field: keyof ProductAttributeDetail, value: string | boolean | null | undefined) => void;
+    onAttributeDetailChange: (attrName: string, isFeatured: boolean) => void;
     onCategoryChange?: (categoryId: string) => void;
 };
 
@@ -98,7 +98,6 @@ export default function ClientCategoryAttributes({
     // ✅ CORRECCIÓN: Separamos el setState del hijo y la notificación al padre
     const handleAttributeChange = (name: string, value: string) => {
         const isNone = value === "_none";
-        const finalValue = isNone ? "" : value;
 
         // 1. Actualizamos el estado del hijo
         setSelectedAttributes((prev) => {
@@ -109,7 +108,7 @@ export default function ClientCategoryAttributes({
         });
 
         // 2. Notificamos al padre FUERA de la función reductora
-        onAttributeDetailChange(name, "value", finalValue);
+        // El valor se guarda en `atributos` (hidden input); el detalle solo guarda isFeatured.
     };
 
     const selectedCategory = categorias.find((c) => c._id === selectedCategoryId);
@@ -232,7 +231,7 @@ export default function ClientCategoryAttributes({
                                                         <Switch
                                                             id={`featured-${attr.name}`}
                                                             checked={currentDetail?.isFeatured ?? false}
-                                                            onCheckedChange={(checked: boolean) => onAttributeDetailChange(attr.name, "isFeatured", checked)}
+                                                            onCheckedChange={(checked: boolean) => onAttributeDetailChange(attr.name, checked)}
                                                         />
                                                     </div>
                                                 )}

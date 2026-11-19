@@ -67,21 +67,12 @@ export default function ProductForm({
     );
 
     // Tipado seguro y actualización estructurada de las especificaciones de metadata
-    const handleUpdateAttributeDetail = (
-        attrName: string,
-        field: keyof ProductAttributeDetail,
-        value: string | boolean | null | undefined
-    ) => {
-        setAtributosDetalle(prev => {
-            const currentAttr = prev[attrName] || { value: "", icon: null, isFeatured: false };
-            return {
-                ...prev,
-                [attrName]: {
-                    ...currentAttr,
-                    [field]: value
-                }
-            };
-        });
+    // Solo se edita isFeatured: el valor se toma de `atributos` y el icono de la definición.
+    const handleUpdateAttributeDetail = (attrName: string, isFeatured: boolean) => {
+        setAtributosDetalle(prev => ({
+            ...prev,
+            [attrName]: { isFeatured },
+        }));
     };
 
     // Filtered lines based on selected brand
