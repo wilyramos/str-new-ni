@@ -34,7 +34,7 @@ describe('facetas de atributos', () => {
         await db.collection('products').insertOne({
             categoria: catId,
             isActive: true,
-            atributos: { color: 'rojo', talla: 'm' },
+            atributos: { color: 'rojo', talla: 'm', marca: 'x' }, // marca no está definida en la categoría
             variants: [],
         });
 
@@ -43,6 +43,7 @@ describe('facetas de atributos', () => {
 
         expect(names).toContain('color');
         expect(names).not.toContain('talla');
+        expect(names).not.toContain('marca'); // sin definición: no es filtro
         const color = facets.find((f: any) => f.name === 'color');
         expect(color.values.map((v: any) => v.value)).toEqual(['rojo']);
     });

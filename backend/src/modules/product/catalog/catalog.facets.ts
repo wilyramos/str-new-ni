@@ -87,7 +87,8 @@ export const CATALOG_FACET = {
         { $unwind: { path: "$matchedAttrRule", preserveNullAndEmptyArrays: true } },
         {
             $match: {
-                "matchedAttrRule.isFilterable": { $ne: false } // Excluye si explícitamente se apagó
+                // Solo atributos definidos en la categoría del producto y marcados como filtrables
+                "matchedAttrRule.isFilterable": true
             }
         },
         // --- FIN LÓGICA DE FILTRADO ---
