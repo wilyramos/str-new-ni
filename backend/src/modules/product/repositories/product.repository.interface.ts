@@ -36,13 +36,12 @@ export interface CollectionDoc {
 }
 
 export interface IProductRepository {
-    searchForAdmin(term: string, limit: number): Promise<Partial<IProduct>[]>;
+    searchForStaff(term: string, limit: number, includeCost?: boolean): Promise<any[]>;
     findById(id: string): Promise<IProduct | null>; // Nuevo método
     findPaginated(filter: FilterQuery<IProduct>, page: number, limit: number): Promise<PaginatedProducts>;
     findBySlugDetailed(slug: string): Promise<IProduct | null>;
     findBrandIdBySlug(slug: string): Promise<string | null>;
     findAllSlugs(): Promise<{ slug: string; updatedAt?: Date }[]>;
-    searchList(q: string, limit: number): Promise<unknown[]>;
     searchIndex(searchText: string): Promise<unknown[]>;
     findCategoryIdBySlug(slug: string): Promise<string | null>;
     findFiltered(filter: FilterQuery<IProduct>, sort: Record<string, 1 | -1>, page: number, limit: number): Promise<PaginatedProducts>;
@@ -66,7 +65,6 @@ export interface IProductRepository {
     findAdminPage(filter: FilterQuery<IProduct>, sort: Record<string, 1 | -1>, page: number, limit: number): Promise<PaginatedProducts>;
     findPosProducts(query: string): Promise<any[]>;
     findManyByIds(ids: string[]): Promise<any[]>;
-    findBySearchText(query: string): Promise<any[]>;
     findLightByIds(ids: string[]): Promise<any[]>;
     findDiscountMetadata(id: string): Promise<any | null>;
 }

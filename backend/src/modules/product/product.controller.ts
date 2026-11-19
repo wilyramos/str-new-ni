@@ -11,29 +11,16 @@ const qs = (req: Request, key: string): string | undefined => {
 export class ProductController {
     constructor(private readonly productService: ProductService) { }
 
-    searchAdmin = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    searchStaff = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
         try {
-            console.log('[ProductController.searchAdmin] Query params recibidos:', req.query);
-
-            const term = req.query.q as string;
-            const limit = req.query.limit as string;
-
-            console.log('[ProductController.searchAdmin] Parsing:', { term, limit });
-
-            const results = await this.productService.searchAdmin(term, limit);
-
-            console.log(`[ProductController.searchAdmin] Resultados obtenidos: ${results.length}`);
-
-            res.status(200).json({
-                success: true,
-                data: results
-            });
+            const includeCost = req.user?.rol === 'administrador';
+            const results = await this.productService.searchStaff(req.query.q as string, req.query.limit as string, includeCost);
+            res.status(200).json({ success: true, data: results });
         } catch (error) {
-            console.error('[ProductController.searchAdmin] Error capturado:', error);
             next(error);
         }
     };
-    getById = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        getById = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
         try {
             const product = await this.productService.getById(req.params.id);
 
@@ -59,11 +46,9 @@ export class ProductController {
     // Personal (POS, escáner, lote, búsqueda): respuesta con envelope v3
     getPos = this.enveloped((req) => this.productService.getPosProducts(qs(req, 'q')));
     getBatch = this.enveloped((req) => this.productService.getManyByIds(req.body?.ids));
-    searchStaff = this.enveloped((req) => this.productService.searchForStaff(qs(req, 'q')));
     adminGetById = this.plain((req) => this.productService.getAdminById(req.params.id));
     remove = this.plain((req) => this.productService.remove(req.params.id));
     setStatus = this.plain((req) => this.productService.setStatus(req.params.id, String(req.body.isActive) === 'true'));
-    searchList = this.plain((req) => this.productService.searchList(qs(req, 'q')));
     searchIndex = this.plain((req) => this.productService.searchIndex(qs(req, 'query')));
     getByFilter = this.plain((req) =>
         this.productService.getByFilter(req.query as Record<string, string | string[] | undefined>)

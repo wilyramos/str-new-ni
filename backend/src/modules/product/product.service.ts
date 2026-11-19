@@ -7,27 +7,16 @@ import { Types } from 'mongoose';
 export class ProductService {
     constructor(private readonly productRepository: IProductRepository) { }
 
-    async searchAdmin(term: string, limitStr: string) {
-        console.log('[ProductService.searchAdmin] Input recibido:', { term, limitStr });
-
+    /** Búsqueda de staff: término escapado y límite acotado a 50. El costo solo lo ve el administrador. */
+    async searchStaff(term: string, limitStr: string, includeCost = false) {
         if (!term || typeof term !== 'string' || term.trim().length === 0) {
-            console.warn('[ProductService.searchAdmin] Validación fallida: término inválido');
             throw new AppError('El término de búsqueda es inválido', 400);
         }
-
-        const parsedLimit = parseInt(limitStr, 10);
-        const limit = isNaN(parsedLimit) || parsedLimit <= 0 ? 10 : parsedLimit;
-        const maxLimit = limit > 50 ? 50 : limit;
-
-        console.log('[ProductService.searchAdmin] Parámetros normalizados:', {
-            term: term.trim(),
-            rawLimit: limitStr,
-            finalLimit: maxLimit
-        });
-
-        return await this.productRepository.searchForAdmin(term.trim(), maxLimit);
+        const parsed = parseInt(limitStr, 10);
+        const limit = Number.isNaN(parsed) || parsed <= 0 ? 10 : Math.min(parsed, 50);
+        return await this.productRepository.searchForStaff(term.trim(), limit, includeCost);
     }
-    async getById(id: string) {
+        async getById(id: string) {
         if (!id.match(/^[0-9a-fA-F]{24}$/)) {
             throw new AppError('ID de producto inválido', 400);
         }
@@ -101,12 +90,6 @@ export class ProductService {
         }
         return this.productRepository.findManyByIds(ids);
     }
-
-    async searchForStaff(q?: string) {
-        return this.productRepository.findBySearchText((q ?? '').trim());
-    }
-
-    // ── Administración de productos (lectura con costo, borrado, estado) ──
 
     async getAdminById(id: string) {
         if (!/^[0-9a-fA-F]{24}$/.test(id)) throw new AppError('ID de producto inválido', 400);
@@ -256,11 +239,6 @@ export class ProductService {
     }
 
     // ── Búsquedas públicas ──
-
-    async searchList(q: string | undefined) {
-        if (!q) throw new AppError('Invalid query', 400);
-        return this.productRepository.searchList(q, 10);
-    }
 
     async searchIndex(q: string | undefined) {
         const text = (q ?? '').trim();

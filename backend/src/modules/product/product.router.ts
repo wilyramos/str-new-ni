@@ -35,9 +35,9 @@ router.post('/upload-images', authorizeAdmin, mediaController.uploadWebp);
 // Rutas específicas primero
 router.get(
     '/admin/search',
-    authorizeAdmin,
+    authorizeAdminOrVendedor,
     validateRequest(searchAdminSchema),
-    productController.searchAdmin
+    productController.searchStaff
 );
 
 // Administración (detalle con costo: admin y vendedor; escrituras: solo admin)
@@ -70,15 +70,13 @@ router.get('/filter', productController.getByFilter);
 // Personal: POS, escáner, lote y búsqueda (admin y vendedor)
 router.get('/pos', authorizeAdminOrVendedor, productController.getPos);
 router.post('/batch', authorizeAdminOrVendedor, productController.getBatch);
-router.get('/staff/search', authorizeAdminOrVendedor, productController.searchStaff);
 
 // Relacionados (públicos)
 router.get('/:slug/related', productController.getRelated);
 
 // Búsquedas (públicas)
-router.get('/list', productController.searchList);
 router.get(
-    '/searchindex',
+    '/search',
     [query('query').isString().withMessage('Query must be a string')],
     handleInputErrors,
     productController.searchIndex

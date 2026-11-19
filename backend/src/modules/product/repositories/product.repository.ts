@@ -7,26 +7,25 @@ import CollectionModel from '../../../models/collection.model';
 import { CatalogContext, CollectionDoc, ContextDoc, IProductRepository, PaginatedProducts, RelatedBase } from './product.repository.interface';
 
 export class ProductRepository implements IProductRepository {
-    async searchForAdmin(term: string, limit: number): Promise<Partial<IProduct>[]> {
-        const regex = new RegExp(term, 'i');
-
+    /** Búsqueda de staff (admin y vendedor): pickers, productos complementarios y compras. Sin costo. */
+    async searchForStaff(term: string, limit: number, includeCost = false): Promise<any[]> {
+        const rx = { $regex: escapeRegex(term), $options: 'i' };
         return await ProductModel.find({
             $or: [
-                { nombre: regex },
-                { productId: regex },
-                { sku: regex },
-                { barcode: regex },
-                { 'variants.sku': regex },
-                { 'variants.barcode': regex },
-                { 'variants.nombre': regex }
-            ]
+                { nombre: rx }, { slug: rx }, { sku: rx }, { barcode: rx },
+                { 'variants.sku': rx }, { 'variants.barcode': rx }, { 'variants.nombre': rx },
+            ],
         })
-            .select('_id productId nombre slug sku precio stock isActive imagenes variants')
+            .select(
+                '_id nombre slug sku barcode precio precioComparativo stock isActive imagenes categoria brand variants._id variants.nombre variants.sku variants.barcode variants.precio variants.stock variants.atributos variants.imagenes' +
+                (includeCost ? ' costo variants.costo' : '')
+            )
+            .populate('categoria', 'nombre slug')
+            .populate('brand', 'nombre slug')
             .limit(limit)
             .lean();
     }
 
-    // NUEVO MÉTODO
     async findById(id: string): Promise<IProduct | null> {
         return await ProductModel.findById(id)
             .populate('categoria brand line') // Opcional: Para cargar relaciones si las usas
@@ -66,21 +65,6 @@ export class ProductRepository implements IProductRepository {
 
     async findAllSlugs(): Promise<{ slug: string; updatedAt?: Date }[]> {
         return await ProductModel.find().select('slug updatedAt').lean();
-    }
-
-    async searchList(q: string, limit: number): Promise<unknown[]> {
-        const regex = new RegExp(escapeRegex(q), 'i');
-        return await ProductModel.find({
-            $or: [
-                { nombre: regex },
-                { descripcion: regex },
-                { sku: regex },
-                { barcode: regex },
-            ]
-        })
-            .populate('brand', 'nombre slug')
-            .limit(limit)
-            .lean();
     }
 
     async aggregate(pipeline: any[]): Promise<any[]> {
@@ -178,25 +162,6 @@ export class ProductRepository implements IProductRepository {
 
     async findDiscountMetadata(id: string): Promise<any | null> {
         return await ProductModel.findById(id).select('categoria brand collections').lean();
-    }
-
-    async findBySearchText(query: string): Promise<any[]> {
-        const filter: FilterQuery<IProduct> = {};
-        if (query) {
-            const rx = { $regex: escapeRegex(query), $options: 'i' };
-            filter.$or = [
-                { nombre: rx },
-                { sku: rx },
-                { barcode: rx },
-                { slug: rx },
-                { 'variants.sku': rx },
-                { 'variants.barcode': rx },
-            ];
-        }
-        return await ProductModel.find(filter)
-            .populate('categoria', 'nombre')
-            .populate('brand', 'nombre')
-            .lean();
     }
 
     async deleteById(id: string): Promise<boolean> {
