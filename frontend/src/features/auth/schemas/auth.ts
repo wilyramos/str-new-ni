@@ -39,10 +39,12 @@ export const SuccessSchemaRegister = z.object({
     token: z.string(),
 });
 
+// Forma real de /auth/v3/login: { token, user: { rol, ... } }
 export const SuccessSchemaLogin = z.object({
-    message: z.string(),
     token: z.string(),
-    role: z.enum(['cliente', 'administrador', 'vendedor']),
+    user: z.object({
+        rol: z.enum(['cliente', 'administrador', 'vendedor']),
+    }).passthrough(),
 });
 
 export const SuccessSchemaForgotPassword = z.object({

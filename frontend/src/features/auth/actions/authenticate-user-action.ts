@@ -56,7 +56,7 @@ export async function authenticateUserAction(prevState: ActionStateType, formDat
     // Setear la cookie
     const successResponse = SuccessSchemaLogin.parse(Response.data)
     const { token } = successResponse;
-    const role = Response.data.user.rol;
+    const role = successResponse.user.rol;
     console.log(successResponse);
     (await cookies()).set({
         name: 'ecommerce-token',
