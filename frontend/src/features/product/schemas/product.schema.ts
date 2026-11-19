@@ -190,15 +190,22 @@ export const ProductVariantSearchSchema = z.object({
     nombre: z.string().optional(),
     sku: z.string().optional(),
     barcode: z.string().optional(),
+    precio: z.number().optional(),
+    costo: z.number().optional(),
+    stock: z.number().optional(),
+    atributos: z.record(z.string(), z.string()).optional(),
+    imagenes: z.array(z.string()).optional(),
 });
 
 export const ProductSearchResultSchema = z.object({
     _id: z.string(),
-    productId: z.string().optional(),
     nombre: z.string(),
     slug: z.string(),
     sku: z.string().optional(),
+    barcode: z.string().optional(),
     precio: z.number().optional(),
+    precioComparativo: z.number().optional(),
+    costo: z.number().optional(), // solo llega al administrador
     stock: z.number().optional(),
     isActive: z.boolean(),
     imagenes: z.array(z.string()).optional(),

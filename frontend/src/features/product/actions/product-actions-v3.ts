@@ -28,7 +28,7 @@ export async function searchAdminProductsAction(
     }
 
     try {
-        const results = await productService.searchForAdmin(query, limit, token);
+        const results = await productService.searchStaff(query, limit, token);
         return { ok: true, data: results };
     } catch (err) {
         const msg = err instanceof Error ? err.message : "Error al realizar la búsqueda de productos.";

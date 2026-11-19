@@ -9,7 +9,7 @@ export async function GET(req: Request) {
 
     try {
         const token = await getToken();
-        const results = await productService.searchStaff(q, token);
+        const results = await productService.searchStaff(q, 10, token);
         return NextResponse.json(results);
     } catch (error) {
         console.error("Proxy Search Error:", error);

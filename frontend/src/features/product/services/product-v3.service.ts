@@ -47,18 +47,8 @@ export class ProductService {
     return parsed.success ? parsed.data : [];
   }
 
-  // Búsqueda de personal (tiene en cuenta SKU, código de barras y variantes)
-  async searchStaff(query: string, token?: string): Promise<Product[]> {
-    const params = new URLSearchParams({ q: query.trim() });
-    const response = await this.http.get<unknown>(`/products/v3/staff/search?${params.toString()}`, {
-      token,
-      cache: "no-store",
-    });
-    const parsed = ProductListSchema.safeParse(ApiResponseSchema(z.unknown()).parse(response).data);
-    return parsed.success ? parsed.data : [];
-  }
-
-  async searchForAdmin(query: string, limit = 10, token?: string): Promise<ProductSearchResult[]> {
+  // Búsqueda de staff (admin y vendedor): SKU, código de barras y variantes. El costo solo llega al administrador.
+  async searchStaff(query: string, limit = 10, token?: string): Promise<ProductSearchResult[]> {
     const params = new URLSearchParams({ q: query.trim(), limit: limit.toString() });
     const response = await this.http.get<unknown>(`/products/v3/admin/search?${params.toString()}`, {
       token,

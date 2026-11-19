@@ -1,12 +1,12 @@
 "use client";
 
-import type { Product } from "@/features/product/schemas/product.schema";
+import type { ProductSearchResult } from "@/features/product/schemas/product.schema";
 import { usePurchaseStore } from "@/store/purchaseStore";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 
 interface ProductResultsPurchaseProps {
-    dataProducts?: Product[];
+    dataProducts?: ProductSearchResult[];
 }
 
 export default function ProductResultsPurchase({ dataProducts }: ProductResultsPurchaseProps) {
@@ -29,7 +29,7 @@ export default function ProductResultsPurchase({ dataProducts }: ProductResultsP
         return () => document.removeEventListener("mousedown", handleClickOutside);
     }, []);
 
-    const handleAddProduct = (product: Product) => {
+    const handleAddProduct = (product: ProductSearchResult) => {
         addItem({
             productId: product._id,
             nombre: product.nombre,

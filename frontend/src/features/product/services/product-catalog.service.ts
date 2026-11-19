@@ -1,7 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import getToken from "@/auth/token";
-import { ProductSchema, ProductsSchema, ProductsPageSchema, ProductsPageWithFiltersSchema, ProductSlugListSchema, CatalogResponseSchema, type CatalogResponse } from "@/features/product/schemas/product.schema";
+import { ProductSchema, ProductsSchema, ProductsPageSchema, AdminProductSearchResponseSchema, type ProductSearchResult, ProductsPageWithFiltersSchema, ProductSlugListSchema, CatalogResponseSchema, type CatalogResponse } from "@/features/product/schemas/product.schema";
 
 // Lecturas públicas de catálogo, tienda y colecciones (consumen /products/v3 y /catalog/v3).
 // new
@@ -194,28 +194,20 @@ export const getOffers = cache(async ({ page = 1, limit = 12 }: GetOffersParams 
     }
 });
 
-export const getAllProductsSlug = async ({ q }: GetProductListParams) => {
+export const getAllProductsSlug = async ({ q }: GetProductListParams): Promise<ProductSearchResult[]> => {
+    const term = q?.trim();
+    // La búsqueda de staff requiere término; sin término no hay lista que mostrar
+    if (!term) return [];
     try {
-
-        const params = new URLSearchParams();
-        if (q) params.set("q", q);
-
-        const url = `${process.env.API_URL}/products/v3/list?${params.toString()}`;
-
-        const req = await fetch(url, {
-            method: 'GET',
-            next: { revalidate: 604800 } // Revalida cada semana
+        const token = await getToken();
+        const params = new URLSearchParams({ q: term, limit: "50" });
+        const req = await fetch(`${process.env.API_URL}/products/v3/admin/search?${params.toString()}`, {
+            method: "GET",
+            headers: token ? { Authorization: `Bearer ${token}` } : {},
+            cache: "no-store",
         });
-
-        if (!req.ok) {
-            return [];
-        }
-
-        const json = await req.json();
-        console.log("Respuesta cruda de la API para lista de productos:", json);
-        const products = ProductsSchema.parse(json);
-        console.log("Productos obtenidos para lista:", products.length);
-        return products;
+        if (!req.ok) return [];
+        return AdminProductSearchResponseSchema.parse(await req.json()).data;
     } catch (error) {
         console.error("Error fetching product list:", error);
         return [];
