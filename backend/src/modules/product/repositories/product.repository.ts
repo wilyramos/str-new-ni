@@ -83,24 +83,6 @@ export class ProductRepository implements IProductRepository {
             .lean();
     }
 
-    async searchPaginated(q: string, page: number, limit: number): Promise<PaginatedProducts> {
-        const regex = new RegExp(escapeRegex(q), 'i');
-        const filter: FilterQuery<IProduct> = {
-            $or: [{ nombre: regex }, { descripcion: regex }],
-        };
-        const [products, total] = await Promise.all([
-            ProductModel.find(filter)
-                .skip((page - 1) * limit)
-                .limit(limit)
-                .populate('categoria', 'nombre slug')
-                .populate('brand', 'nombre slug')
-                .populate('line', 'nombre slug')
-                .lean(),
-            ProductModel.countDocuments(filter),
-        ]);
-        return { products, total };
-    }
-
     async aggregate(pipeline: any[]): Promise<any[]> {
         return await ProductModel.aggregate(pipeline);
     }

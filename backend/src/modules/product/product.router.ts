@@ -77,7 +77,6 @@ router.get('/:slug/related', productController.getRelated);
 
 // Búsquedas (públicas)
 router.get('/list', productController.searchList);
-router.get('/search', productController.searchProducts);
 router.get(
     '/searchindex',
     [query('query').isString().withMessage('Query must be a string')],

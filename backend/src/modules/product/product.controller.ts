@@ -64,9 +64,6 @@ export class ProductController {
     remove = this.plain((req) => this.productService.remove(req.params.id));
     setStatus = this.plain((req) => this.productService.setStatus(req.params.id, String(req.body.isActive) === 'true'));
     searchList = this.plain((req) => this.productService.searchList(qs(req, 'q')));
-    searchProducts = this.plain((req) =>
-        this.productService.searchProducts(qs(req, 'query'), qs(req, 'page'), qs(req, 'limit'))
-    );
     searchIndex = this.plain((req) => this.productService.searchIndex(qs(req, 'query')));
     getByFilter = this.plain((req) =>
         this.productService.getByFilter(req.query as Record<string, string | string[] | undefined>)
