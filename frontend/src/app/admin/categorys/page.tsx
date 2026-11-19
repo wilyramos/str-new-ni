@@ -1,4 +1,4 @@
-// File: frontend/app/admin/category-v3/page.tsx
+// File: frontend/app/admin/categorys/page.tsx
 import React from "react";
 import Link from "next/link";
 import { Plus } from "lucide-react";
@@ -53,7 +53,7 @@ export default async function CategoriesV3IndexPage() {
         }
         actions={
           <Button asChild size="sm" className="h-7 px-3 text-xs bg-brand-primary hover:bg-brand-primary text-white font-semibold">
-            <Link href="/admin/category-v3/new">
+            <Link href="/admin/categorys/new">
               <Plus className="mr-1.5 h-3.5 w-3.5" />
               Nueva Categoría
             </Link>

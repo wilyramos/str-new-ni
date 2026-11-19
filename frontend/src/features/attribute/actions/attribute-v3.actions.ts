@@ -48,7 +48,7 @@ function revalidateAttributes(id?: string) {
     }
     revalidatePath("/admin/attributes");
     // Las categorías muestran nombres de atributos; sus formularios deben refrescarse
-    revalidatePath("/admin/category-v3");
+    revalidatePath("/admin/categorys");
 }
 
 export async function createAttributeAction(

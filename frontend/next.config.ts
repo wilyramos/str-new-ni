@@ -26,6 +26,10 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       
+      // B) Categorías: la sección vive en /admin/categorys
+      { source: '/admin/category-v3', destination: '/admin/categorys', permanent: true },
+      { source: '/admin/category-v3/:path*', destination: '/admin/categorys/:path*', permanent: true },
+      { source: '/admin/products/category', destination: '/admin/categorys', permanent: true },
     ];
   },
 };

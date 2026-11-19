@@ -39,9 +39,9 @@ function revalidateCategoriesCache(specificId?: string) {
     revalidateTag(CATEGORIES_CACHE_TAG);
     if (specificId) {
         revalidateTag(getCategoryItemTag(specificId));
-        revalidatePath(`/admin/category-v3/${specificId}`);
+        revalidatePath(`/admin/categorys/${specificId}`);
     }
-    revalidatePath("/admin/category-v3");
+    revalidatePath("/admin/categorys");
     revalidatePath("/categorias");
     revalidatePath("/", "layout"); // Refresca menús/navbars globales cacheados
 }

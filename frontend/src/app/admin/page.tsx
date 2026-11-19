@@ -15,7 +15,7 @@ export default async function AdminPage() {
     const links = [
         { href: "/admin/products", label: "Productos", icon: Package },
         { href: "/admin/clients", label: "Clientes", icon: Users },
-        { href: "/admin/products/category", label: "Categorías", icon: Tag },
+        { href: "/admin/categorys", label: "Categorías", icon: Tag },
         { href: "/admin/orders", label: "Órdenes", icon: Receipt },
         { href: "/admin/reports", label: "Reportes", icon: BarChart3 },
         { href: "/admin/brands", label: "Marcas", icon: Tag },

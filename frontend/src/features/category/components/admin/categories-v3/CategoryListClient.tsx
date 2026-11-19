@@ -130,7 +130,7 @@ export default function CategoryListClient({ data: initialData }: CategoryListCl
                     {row.original.level > 0 && <span className="text-text-disabled font-mono select-none">└─</span>}
                     <div className="flex flex-col">
                         <Link
-                            href={`/admin/category-v3/${row.original._id}`}
+                            href={`/admin/categorys/${row.original._id}`}
                             className="font-semibold text-text-primary hover:text-indigo-600 hover:underline transition-colors"
                             onClick={(e) => e.stopPropagation()}
                         >
@@ -217,7 +217,7 @@ export default function CategoryListClient({ data: initialData }: CategoryListCl
                         <DropdownMenuContent align="end" className="w-[170px] border-border-primary bg-white">
                             <DropdownMenuLabel className="text-[10px] font-bold uppercase text-text-tertiary px-2 py-1">Opciones</DropdownMenuLabel>
                             <DropdownMenuItem asChild className="text-xs cursor-pointer">
-                                <Link href={`/admin/category-v3/${row.original._id}`}>
+                                <Link href={`/admin/categorys/${row.original._id}`}>
                                     <Edit className="mr-2 h-3.5 w-3.5 text-text-tertiary" /> Editar
                                 </Link>
                             </DropdownMenuItem>
@@ -404,7 +404,7 @@ export default function CategoryListClient({ data: initialData }: CategoryListCl
                             Atributos Definidos para {row.nombre}
                         </span>
                         <Button asChild variant="outline" size="sm" className="h-6 text-[11px] border-border-primary">
-                            <Link href={`/admin/category-v3/${row._id}`}>
+                            <Link href={`/admin/categorys/${row._id}`}>
                                 Gestionar Atributos
                             </Link>
                         </Button>
@@ -463,7 +463,7 @@ export default function CategoryListClient({ data: initialData }: CategoryListCl
                 </div>
             )}
 
-            onRowDoubleClick={(row) => router.push(`/admin/category-v3/${row._id}`)}
+            onRowDoubleClick={(row) => router.push(`/admin/categorys/${row._id}`)}
         />
     );
 }

@@ -1,4 +1,4 @@
-// File: frontend/app/admin/category-v3/new/page.tsx
+// File: frontend/app/admin/categorys/new/page.tsx
 import React from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
@@ -37,7 +37,7 @@ export default async function NewCategoryPage() {
             <AdminCompactHeader
                 breadcrumbs={[
                     { label: "Catálogo", href: "/admin/products" },
-                    { label: "Categorías", href: "/admin/category-v3" },
+                    { label: "Categorías", href: "/admin/categorys" },
                     { label: "Nueva Categoría" },
                 ]}
                 actions={
@@ -47,7 +47,7 @@ export default async function NewCategoryPage() {
                         size="sm"
                         className="h-7 px-2.5 text-xs text-text-tertiary hover:text-text-primary border border-border-primary bg-white"
                     >
-                        <Link href="/admin/category-v3">
+                        <Link href="/admin/categorys">
                             <ArrowLeft className="mr-1.5 h-3.5 w-3.5" />
                             Volver al listado
                         </Link>

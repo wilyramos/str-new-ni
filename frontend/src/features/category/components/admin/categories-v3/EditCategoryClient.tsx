@@ -36,7 +36,7 @@ export default function EditCategoryClient({ initialData, tree, availableAttribu
         if (!state) return;
         if (state.ok) {
             toast.success(state.message || "Categoría actualizada exitosamente");
-            router.push("/admin/category-v3");
+            router.push("/admin/categorys");
         } else if (state.error) {
             toast.error(state.error);
         }
@@ -57,7 +57,7 @@ export default function EditCategoryClient({ initialData, tree, availableAttribu
             actionState={state}
             isPending={isPending}
             onSubmit={handleSubmit}
-            onCancel={() => router.push("/admin/category-v3")}
+            onCancel={() => router.push("/admin/categorys")}
         />
     );
 }

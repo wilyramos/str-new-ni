@@ -1,4 +1,4 @@
-// File: frontend/app/admin/category-v3/[id]/page.tsx
+// File: frontend/app/admin/categorys/[id]/page.tsx
 import React from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -40,7 +40,7 @@ export default async function EditCategoryV3Page({ params }: EditPageProps) {
       <AdminCompactHeader
         breadcrumbs={[
           { label: "Catálogo", href: "/admin/products" },
-          { label: "Categorías", href: "/admin/category-v3" },
+          { label: "Categorías", href: "/admin/categorys" },
           { label: category.nombre },
         ]}
         badge={
@@ -50,7 +50,7 @@ export default async function EditCategoryV3Page({ params }: EditPageProps) {
         }
         actions={
           <Button asChild variant="outline" size="sm">
-            <Link href="/admin/category-v3">
+            <Link href="/admin/categorys">
               <ArrowLeft />
               Volver al listado
             </Link>

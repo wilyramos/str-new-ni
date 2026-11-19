@@ -78,8 +78,7 @@ const navigationSections: NavSection[] = [
                 children: [
                     { href: "/admin/products", label: "Todos los productos" },
                     { href: "/admin/inventory", label: "Inventario & Stock", badge: "New." },
-                    { href: "/admin/products/category", label: "Categorías" },
-                    { href: "/admin/category-v3", label: "Categorías (v3)", badge: "v3" },
+                    { href: "/admin/categorys", label: "Categorías" },
                     { href: "/admin/attributes", label: "Atributos" },
                     { href: "/admin/collections", label: "Colecciones" },
                     { href: "/admin/brands", label: "Marcas" },
