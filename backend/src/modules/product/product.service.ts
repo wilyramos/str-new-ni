@@ -95,12 +95,6 @@ export class ProductService {
         return this.productRepository.findPosProducts((q ?? '').trim());
     }
 
-    async getByBarcode(code: string) {
-        const product = await this.productRepository.findActiveByBarcode(code);
-        if (!product) throw new AppError('Producto no encontrado', 404);
-        return product;
-    }
-
     async getManyByIds(ids: unknown) {
         if (!Array.isArray(ids) || !ids.every((id) => typeof id === 'string')) {
             throw new AppError('IDs deben ser un array de strings', 400);

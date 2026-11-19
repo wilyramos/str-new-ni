@@ -58,7 +58,6 @@ export class ProductController {
     getRelated = this.plain((req) => this.productService.getRelated(req.params.slug));
     // Personal (POS, escáner, lote, búsqueda): respuesta con envelope v3
     getPos = this.enveloped((req) => this.productService.getPosProducts(qs(req, 'q')));
-    getByBarcode = this.enveloped((req) => this.productService.getByBarcode(req.params.code));
     getBatch = this.enveloped((req) => this.productService.getManyByIds(req.body?.ids));
     searchStaff = this.enveloped((req) => this.productService.searchForStaff(qs(req, 'q')));
     adminGetById = this.plain((req) => this.productService.getAdminById(req.params.id));

@@ -69,7 +69,6 @@ router.get('/filter', productController.getByFilter);
 
 // Personal: POS, escáner, lote y búsqueda (admin y vendedor)
 router.get('/pos', authorizeAdminOrVendedor, productController.getPos);
-router.get('/barcode/:code', authorizeAdminOrVendedor, productController.getByBarcode);
 router.post('/batch', authorizeAdminOrVendedor, productController.getBatch);
 router.get('/staff/search', authorizeAdminOrVendedor, productController.searchStaff);
 

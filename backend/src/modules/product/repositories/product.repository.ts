@@ -180,16 +180,6 @@ export class ProductRepository implements IProductRepository {
             .lean();
     }
 
-    async findActiveByBarcode(code: string): Promise<any | null> {
-        return await ProductModel.findOne({
-            $or: [{ barcode: code }, { 'variants.barcode': code }],
-            isActive: true,
-        })
-            .populate('categoria', 'nombre')
-            .populate('brand', 'nombre')
-            .lean();
-    }
-
     async findManyByIds(ids: string[]): Promise<any[]> {
         return await ProductModel.find({ _id: { $in: ids } })
             .populate('categoria', 'nombre')

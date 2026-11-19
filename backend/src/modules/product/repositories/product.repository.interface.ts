@@ -66,7 +66,6 @@ export interface IProductRepository {
     insertProduct(data: Record<string, unknown>): Promise<void>;
     findAdminPage(filter: FilterQuery<IProduct>, sort: Record<string, 1 | -1>, page: number, limit: number): Promise<PaginatedProducts>;
     findPosProducts(query: string): Promise<any[]>;
-    findActiveByBarcode(code: string): Promise<any | null>;
     findManyByIds(ids: string[]): Promise<any[]>;
     findBySearchText(query: string): Promise<any[]>;
     findLightByIds(ids: string[]): Promise<any[]>;
