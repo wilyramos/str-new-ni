@@ -14,10 +14,9 @@ interface ISpecification {
     isFeatured?: boolean; // Controla si se destaca visualmente en la zona de compra
 }
 
+// Solo metadatos de presentación. El valor vive en `atributos` y el icono en la definición del atributo.
 export interface IProductAttributeDetail {
-    value: string;
-    icon?: string;         // Icono o imagen específica para el valor del atributo (ej: imagen de color, certificación, etc.)
-    isFeatured?: boolean;  // Controla si este atributo específico se destaca de forma independiente en el e-commerce
+    isFeatured: boolean;   // Se destaca de forma independiente en la ficha del producto
 }
 
 export interface IVariant {
@@ -35,7 +34,6 @@ export interface IVariant {
 }
 
 export interface IProduct extends Document {
-    productId: string;          // PRD-000001
     nombre: string;
     slug: string;
     descripcion?: string;
@@ -88,8 +86,6 @@ const specificationSchema = new Schema<ISpecification>(
 
 const productAttributeDetailSchema = new Schema<IProductAttributeDetail>(
     {
-        value: { type: String, required: true, trim: true },
-        icon: { type: String, default: null, trim: true },
         isFeatured: { type: Boolean, default: false }
     },
     { _id: false }
@@ -119,12 +115,6 @@ const variantSchema = new Schema<IVariant>(
 
 const productSchema = new Schema<IProduct>(
     {
-        productId: {
-            type: String,
-            unique: true,
-            sparse: true,
-            trim: true,
-        },
         nombre: { type: String, required: true, trim: true },
         slug: { type: String, trim: true, unique: true, required: true },
         descripcion: { type: String },
@@ -189,7 +179,6 @@ const productSchema = new Schema<IProduct>(
 // ── Índices ───────────────────────────────────────────────────────────────────
 
 // Identificadores
-productSchema.index({ productId: 1 });
 productSchema.index({ sku: 1 });
 productSchema.index({ barcode: 1 });
 productSchema.index({ 'variants.sku': 1 });

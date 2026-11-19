@@ -11,9 +11,8 @@ export const SpecificationSchema = z.object({
     isFeatured: z.boolean().optional().default(false),
 });
 
+// Solo metadatos de presentación (el valor vive en `atributos`).
 export const ProductAttributeDetailSchema = z.object({
-    value: z.string().min(1, 'El valor es obligatorio'),
-    icon: z.string().nullable().optional(),
     isFeatured: z.boolean().optional().default(false),
 });
 

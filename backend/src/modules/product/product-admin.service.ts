@@ -255,11 +255,8 @@ function prepareDetalle(input: unknown): Record<string, unknown> {
     const out: Record<string, unknown> = {};
     for (const key of Object.keys(input as Record<string, any>)) {
         const item = (input as Record<string, any>)[key];
-        out[key] = {
-            value: String(item.value).toLowerCase(),
-            icon: item.icon || null,
-            isFeatured: item.isFeatured === true || item.isFeatured === 'true',
-        };
+        // Solo isFeatured: valor e icono no se duplican aquí
+        out[key] = { isFeatured: item?.isFeatured === true || item?.isFeatured === 'true' };
     }
     return out;
 }
