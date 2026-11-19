@@ -98,26 +98,6 @@ export const getProductsByFilter = async ({
     return products;
 };
 
-export const searchProducts = async ({ query, page, limit }: {
-    query: string;
-    page?: number;
-    limit?: number;
-}) => {
-    // console.log("seeding")
-    const url = `${process.env.API_URL}/products/v3/search?query=${encodeURIComponent(query)}&page=${page}&limit=${limit}`;
-    const req = await fetch(url, {
-        method: 'GET'
-    });
-
-    if (!req.ok) {
-        return null;
-    }
-
-    const json = await req.json();
-    const products = ProductsPageSchema.parse(json);
-    return products;
-}
-
 type GetProductListParams = {
     q?: string;
 };
