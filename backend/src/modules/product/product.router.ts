@@ -10,7 +10,7 @@ import { CatalogService } from './catalog/catalog.service';
 import { CatalogController } from './catalog/catalog.controller';
 import { ProductAdminService } from './product-admin.service';
 import { ProductAdminController } from './product-admin.controller';
-import { createProductValidators } from './product.validators';
+import { CreateProductSchema, UpdateProductSchema } from './product.dto';
 import { ProductMediaService } from './product-media.service';
 import { ProductMediaController } from './product-media.controller';
 
@@ -24,8 +24,8 @@ const adminController = new ProductAdminController(new ProductAdminService(produ
 
 // Gestión de productos (admin y vendedor leen; solo admin escribe)
 router.get('/', authorizeAdminOrVendedor, adminController.list);
-router.post('/', authorizeAdmin, createProductValidators, handleInputErrors, adminController.create);
-router.put('/:id', authorizeAdmin, adminController.update);
+router.post('/', authorizeAdmin, validateRequest(CreateProductSchema), adminController.create);
+router.put('/:id', authorizeAdmin, validateRequest(UpdateProductSchema), adminController.update);
 
 // Imágenes (solo admin)
 const mediaController = new ProductMediaController(new ProductMediaService(productRepository));
