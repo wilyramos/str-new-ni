@@ -24,7 +24,6 @@ import attributeRouter from './modules/attribute/attribute.router'
 import brandRouter from './modules/brand/brand.router'
 import lineRouter from './modules/line/line.router'
 import collectionRouter from './modules/collection/collection.router'
-import comparisonRouter from './modules/comparison/comparison.router'
 import favoriteRouter from './modules/favorite/favorite.router'
 import sectionRouter from './modules/section/section.router'
 import pageRouter from './modules/page/page.router'
@@ -40,6 +39,7 @@ import cashRouter from './modules/cash/cash.router'
 import inventoryRouter from './modules/inventory/inventory.router'
 import reportRouter from './modules/reports/report.router'
 import claimRouter from './modules/claim/claim.router'
+import storeSettingsRouter from './modules/store-settings/store-settings.router'
 
 const app = express()
 
@@ -117,7 +117,6 @@ app.use('/api/attributes/v3', attributeRouter)
 app.use('/api/brands/v3', brandRouter)
 app.use('/api/lines/v3', lineRouter)
 app.use('/api/collections/v3', collectionRouter)
-app.use('/api/comparisons/v3', comparisonRouter)
 
 // Contenido de la tienda (portada, páginas y publicidad)
 app.use('/api/sections/v3', sectionRouter)
@@ -126,6 +125,7 @@ app.use('/api/icons/v3', iconRouter)
 app.use('/api/advertisements/v3', advertisementRouter)
 app.use('/api/slider-banners/v3', sliderBannerRouter)
 app.use('/api/media/v3', mediaRouter)
+app.use('/api/settings/v3', storeSettingsRouter)
 
 // Ventas, pedidos y promociones
 app.use('/api/orders/v3', orderRouter)

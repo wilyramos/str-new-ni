@@ -27,8 +27,8 @@ export default function OrderStatusBadge({ status }: Props) {
                 };
             case "shipped":
                 return {
-                    color: "text-indigo-600",
-                    bg: "bg-indigo-50",
+                    color: "text-status-info",
+                    bg: "bg-status-info-light",
                     icon: <MdLocalShipping className="w-3 h-3" />,
                     label: "Enviado",
                 };

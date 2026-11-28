@@ -1,19 +1,32 @@
 // File: frontend/app/(store)/(legal)/cookies/page.tsx
 
 import { Metadata } from "next";
-import { H1, H2, Muted, P } from "@/components/ui/typography";
+import { getStoreSettings } from "@/features/store-settings/services/store-settings.service";
+import { H2, Muted, P } from "@/components/ui/typography";
+import { getPublicPage } from "@/features/page/public/public-page.service";
+import { CmsSection, cmsPageMetadata } from "@/features/page/public/CmsPage";
+import PageHeader from "@/components/layout/PageHeader";
 
-export const metadata: Metadata = {
-    title: "Política de Cookies | GoPhone",
-    description: "Información transparente sobre el uso de cookies en el sitio web de GoPhone para mejorar tu experiencia de compra.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+    const cmsPage = await getPublicPage("cookies");
+    if (cmsPage) return cmsPageMetadata(cmsPage);
+    const storeName = (await getStoreSettings()).identity.storeName;
+    return {
+        title: "Política de Cookies",
+        description: `Información transparente sobre el uso de cookies en el sitio web de ${storeName} para mejorar tu experiencia de compra.`,
+    };
+}
 
-export default function CookiesPage() {
+export default async function CookiesPage() {
+    // Contenido editable en Panel → Páginas (slug "cookies"). Sin página activa: texto por defecto.
+    const cmsPage = await getPublicPage("cookies");
+    if (cmsPage) return <CmsSection page={cmsPage} breadcrumbs={[]} />;
+
+    const settings = await getStoreSettings();
+    const storeName = settings.identity.storeName;
     return (
-        <div className="max-w-3xl mx-auto px-4 py-8 md:py-12 select-none bg-surface-primary text-text-primary">
-            <H1 className="text-2xl md:text-3xl font-black tracking-tight mb-1">
-                Política de Cookies
-            </H1>
+        <article className="max-w-3xl text-text-primary">
+            <PageHeader title="Política de cookies" />
             <Muted className="text-xs md:text-sm text-text-tertiary font-medium mb-10">
                 Última actualización: Junio 2026
             </Muted>
@@ -36,15 +49,15 @@ export default function CookiesPage() {
                     </H2>
                     <ul className="space-y-3 text-xs md:text-sm text-text-tertiary font-medium pl-0 list-none">
                         <li className="flex gap-2">
-                            <span className="text-action-cta">•</span>
+                            <span className="text-brand-accent">•</span>
                             <span><strong className="font-bold text-text-primary">Esenciales (Técnicas):</strong> Estrictamente necesarias para el correcto funcionamiento del sitio. Permiten mantener tu sesión abierta y gestionar el carrito de compras. No pueden desactivarse.</span>
                         </li>
                         <li className="flex gap-2">
-                            <span className="text-action-cta">•</span>
+                            <span className="text-brand-accent">•</span>
                             <span><strong className="font-bold text-text-primary">Analíticas (Google Analytics):</strong> Nos permiten cuantificar el número de usuarios y medir estadísticamente el uso de nuestra web para realizar mejoras.</span>
                         </li>
                         <li className="flex gap-2">
-                            <span className="text-action-cta">•</span>
+                            <span className="text-brand-accent">•</span>
                             <span><strong className="font-bold text-text-primary">Marketing y Personalización:</strong> Recopilan información sobre tus preferencias en nuestra tienda para ofrecerte anuncios y ofertas relevantes dentro y fuera de nuestro sitio.</span>
                         </li>
                     </ul>
@@ -76,10 +89,10 @@ export default function CookiesPage() {
                     <P className="text-xs md:text-sm text-text-tertiary leading-relaxed font-medium">
                         Al navegar por nuestro sitio web tras haber sido informado sobre el uso de cookies, entendemos que das tu consentimiento 
                         para su uso según los términos establecidos en esta política, salvo que las hayas desactivado expresamente. 
-                        GoPhone se reserva el derecho de actualizar esta política para cumplir con cambios legislativos.
+                        {storeName} se reserva el derecho de actualizar esta política para cumplir con cambios legislativos.
                     </P>
                 </section>
             </div>
-        </div>
+        </article>
     );
 }

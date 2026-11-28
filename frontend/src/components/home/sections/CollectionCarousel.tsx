@@ -63,13 +63,13 @@ export default function CollectionCarousel({ products }: Props) {
   return (
     <div className="relative w-full">
       {/* Controles de navegación estilo Apple: discretos, en desktop y sin montarse sobre las tarjetas */}
-      <div className="mb-3 hidden items-center justify-end gap-1.5 md:flex">
+      <div className="mb-4 hidden items-center justify-end gap-2 md:flex">
         <button
           type="button"
           onClick={scrollPrev}
           disabled={!canScrollPrev}
           aria-label="Anterior"
-          className="flex size-8 items-center justify-center rounded-full border border-border-primary bg-surface-primary text-text-secondary transition-colors duration-fast hover:border-border-strong hover:text-text-primary active:scale-95 disabled:pointer-events-none disabled:opacity-30"
+          className="flex size-10 items-center justify-center rounded-full border border-border-primary bg-surface-primary text-text-primary transition-colors duration-fast hover:border-text-primary disabled:pointer-events-none disabled:opacity-30"
         >
           <ChevronLeft size={16} strokeWidth={2} />
         </button>
@@ -78,7 +78,7 @@ export default function CollectionCarousel({ products }: Props) {
           onClick={scrollNext}
           disabled={!canScrollNext}
           aria-label="Siguiente"
-          className="flex size-8 items-center justify-center rounded-full border border-border-primary bg-surface-primary text-text-secondary transition-colors duration-fast hover:border-border-strong hover:text-text-primary active:scale-95 disabled:pointer-events-none disabled:opacity-30"
+          className="flex size-10 items-center justify-center rounded-full border border-border-primary bg-surface-primary text-text-primary transition-colors duration-fast hover:border-text-primary disabled:pointer-events-none disabled:opacity-30"
         >
           <ChevronRight size={16} strokeWidth={2} />
         </button>
@@ -90,7 +90,7 @@ export default function CollectionCarousel({ products }: Props) {
           {products.map((product) => (
             <div
               key={product._id}
-              className="min-w-0 shrink-0 grow-0 pl-3 sm:pl-4 basis-[48%] sm:basis-[33.33%] lg:basis-[25%]"
+              className="min-w-0 shrink-0 grow-0 pl-3 sm:pl-4 basis-[46%] sm:basis-[31%] lg:basis-[22%]"
             >
               <ProductCard product={toApiProduct(product)} />
             </div>

@@ -141,7 +141,7 @@ export default function MediaLibraryDialog({
                     <div
                         {...getRootProps()}
                         className={`border border-dashed rounded-sm p-6 text-center transition-colors cursor-pointer outline-none
-                        ${isDragActive ? "border-action-cta bg-surface-secondary/40" : "border-border-primary/60 bg-surface-secondary/20 hover:border-border-strong/60"}
+                        ${isDragActive ? "border-brand-accent bg-surface-secondary/40" : "border-border-primary/60 bg-surface-secondary/20 hover:border-border-strong/60"}
                         ${isUploading ? "opacity-40 pointer-events-none" : ""}`}
                     >
                         <input {...getInputProps()} />
@@ -173,7 +173,7 @@ export default function MediaLibraryDialog({
                                             key={url}
                                             onClick={() => toggleSelection(url)}
                                             className={`group relative aspect-square cursor-pointer rounded-sm overflow-hidden border transition-all p-1 flex items-center justify-center bg-surface-primary
-                                            ${isSelected ? "border-action-cta ring-1 ring-action-cta/20" : "border-border-primary/40 hover:border-border-strong/50"}`}
+                                            ${isSelected ? "border-brand-accent ring-1 ring-brand-accent/20" : "border-border-primary/40 hover:border-border-strong/50"}`}
                                         >
                                             <Image
                                                 src={url}
@@ -183,8 +183,8 @@ export default function MediaLibraryDialog({
                                                 unoptimized
                                             />
                                             {isSelected && (
-                                                <div className="absolute top-1 right-1 text-action-cta bg-surface-primary rounded-full p-0.5 shadow-sm">
-                                                    <CheckCircle2 size={14} className="fill-current text-action-cta stroke-background" />
+                                                <div className="absolute top-1 right-1 text-brand-accent bg-surface-primary rounded-full p-0.5 shadow-sm">
+                                                    <CheckCircle2 size={14} className="fill-current text-brand-accent stroke-background" />
                                                 </div>
                                             )}
                                             <div className="absolute inset-0 bg-brand-primary/3 layer opacity-0 group-hover:opacity-100 transition-opacity" />
@@ -209,7 +209,7 @@ export default function MediaLibraryDialog({
                                 onClick={handleConfirm}
                                 disabled={tempSelection.length === 0}
                                 type="button"
-                                className="bg-brand-primary text-text-inverse text-xs font-bold px-5 h-9 rounded-full hover:bg-action-cta hover:text-text-inverse transition-colors cursor-pointer"
+                                className="bg-brand-primary text-text-inverse text-xs font-bold px-5 h-9 rounded-full hover:bg-brand-accent hover:text-text-inverse transition-colors cursor-pointer"
                             >
                                 Aplicar Selección
                             </Button>

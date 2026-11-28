@@ -4,323 +4,143 @@
 import { useMemo } from "react";
 import { useCatalogNav } from "./hooks/useCatalogNav";
 import type { CatalogFilters } from "@/features/product/schemas/product.schema";
-import { cn } from "@/lib/utils";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
-import { Checkbox } from "@/components/ui/checkbox";
-import { H4 } from "@/components/ui/typography";
+import { Accordion } from "@/components/ui/accordion";
 import PriceRangeFilter from "./PriceRangeFilter";
 import ActiveFiltersSidebar from "./ActiveFiltersSidebar";
 import ColorCircle from "../shared/ColorCircle";
+import { FilterGroup, FilterOptionList, FilterChipGrid, type FilterOption } from "./FilterGroup";
 
 interface Props {
   filters: CatalogFilters;
 }
 
+/** "talla-calzado" → "Talla calzado". */
+function formatAttrName(name: string) {
+  const text = name.replace(/[-_]/g, " ");
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/** Las tallas van en mayúsculas (xs → XS); el resto con guiones convertidos en espacios. */
+function formatAttrValue(name: string, value: string) {
+  if (name.toLowerCase().includes("talla")) return value.toUpperCase();
+  const text = value.replace(/-/g, " ");
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/** Orden fijo de los atributos de moda; el resto va después, en orden alfabético. */
+const ATTRIBUTE_PRIORITY: Record<string, number> = {
+  talla: 1,
+  "talla-calzado": 2,
+  color: 3,
+  material: 4,
+};
+
 export default function CatalogSidebar({ filters }: Props) {
-  const {
-    setCategory,
-    setBrand,
-    setLine,
-    updateFilter,
-    isCategoryActive,
-    isBrandActive,
-    isLineActive,
-    searchParams,
-  } = useCatalogNav();
+  const { setCategory, setBrand, setLine, updateFilter, isCategoryActive, isBrandActive, isLineActive, searchParams } =
+    useCatalogNav();
 
-  const sortedFilters = useMemo(() => {
-    const priorityOrder: Record<string, number> = {
-      color: 1,
-      compatibilidad: 2,
-      "modelo compatible": 3,
-      ram: 4,
-    };
-
+  const sorted = useMemo(() => {
+    const byName = (a: { nombre: string }, b: { nombre: string }) => a.nombre.localeCompare(b.nombre);
     return {
-      categories: [...filters.categories].sort((a, b) =>
-        a.nombre.localeCompare(b.nombre)
-      ),
-      brands: [...filters.brands].sort((a, b) =>
-        a.nombre.localeCompare(b.nombre)
-      ),
-      lines: [...filters.lines].sort((a, b) =>
-        a.nombre.localeCompare(b.nombre)
-      ),
+      categories: [...filters.categories].sort(byName),
+      brands: [...filters.brands].sort(byName),
+      lines: [...filters.lines].sort(byName),
       atributos: [...filters.atributos]
         .sort((a, b) => {
-          const nameA = a.name.toLowerCase();
-          const nameB = b.name.toLowerCase();
-          const priorityA = priorityOrder[nameA] ?? 999;
-          const priorityB = priorityOrder[nameB] ?? 999;
-          if (priorityA !== priorityB) return priorityA - priorityB;
-          return nameA.localeCompare(nameB);
+          const pa = ATTRIBUTE_PRIORITY[a.name.toLowerCase()] ?? 999;
+          const pb = ATTRIBUTE_PRIORITY[b.name.toLowerCase()] ?? 999;
+          return pa !== pb ? pa - pb : a.name.localeCompare(b.name);
         })
         .map((attr) => ({
           ...attr,
-          values: [...attr.values].sort((a, b) => {
-            const va = typeof a === "string" ? a : a.value;
-            const vb = typeof b === "string" ? b : b.value;
-            return va.localeCompare(vb);
-          }),
+          values:
+            attr.type === "size"
+              ? attr.values
+              : [...attr.values].sort((a, b) => {
+                  const va = typeof a === "string" ? a : a.value;
+                  const vb = typeof b === "string" ? b : b.value;
+                  return va.localeCompare(vb);
+                }),
         })),
     };
   }, [filters]);
 
-  const triggerClass =
-    "group flex w-full items-center justify-between py-3.5 outline-none transition-opacity duration-fast hover:no-underline";
+  const categoryOptions: FilterOption[] = sorted.categories.map((c) => ({
+    key: c.slug,
+    label: c.nombre,
+    count: c.count,
+    active: isCategoryActive(c.slug),
+  }));
+  const brandOptions: FilterOption[] = sorted.brands.map((b) => ({
+    key: b.slug,
+    label: b.nombre,
+    count: b.count,
+    active: isBrandActive(b.slug),
+  }));
+  const lineOptions: FilterOption[] = sorted.lines.map((l) => ({
+    key: l.slug,
+    label: l.nombre,
+    count: l.count,
+    active: isLineActive(l.slug),
+  }));
 
-  const rowClass =
-    "group flex w-full cursor-pointer items-center gap-2.5 rounded-radius-md px-2.5 py-1.5 outline-none transition-colors duration-fast hover:bg-surface-secondary";
-
-  const badgeClass =
-    "rounded-radius-sm bg-surface-secondary px-1.5 py-0.5 font-mono text-[10px] font-medium tabular-nums text-text-secondary transition-colors duration-fast group-hover:bg-surface-primary group-hover:border-border-primary/60 group-hover:shadow-sm";
-
-  const checkboxClass =
-    "size-4 cursor-pointer rounded-radius-sm border-border-strong text-text-inverse transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-brand-accent focus-visible:ring-offset-1 data-[state=checked]:border-brand-primary data-[state=checked]:bg-brand-primary";
+  const defaultOpen = [
+    "categories",
+    "price",
+    ...sorted.atributos.filter((a) => a.type === "size").map((a) => `attr-${a.name}`),
+  ];
 
   return (
-    <div className="w-full select-none bg-surface-primary pb-8 px-1">
+    <div className="w-full select-none bg-surface-primary px-1 pb-8">
       <ActiveFiltersSidebar />
 
-      <Accordion
-        type="multiple"
-        className="w-full space-y-1"
-        defaultValue={["item-categories", "item-price"]}
-      >
-        {/* PRECIO */}
+      <Accordion type="multiple" className="w-full" defaultValue={defaultOpen}>
         <PriceRangeFilter filters={filters} />
 
-        {/* CATEGORÍAS */}
-        {sortedFilters.categories.length > 0 && (
-          <AccordionItem
-            value="item-categories"
-            className="border-b border-border-primary/50 py-0.5"
-          >
-            <AccordionTrigger className={triggerClass}>
-              <H4 className="text-[11px] font-semibold tracking-wider uppercase text-text-tertiary transition-colors duration-fast group-hover:text-brand-primary">
-                Categorías
-              </H4>
-            </AccordionTrigger>
-            <AccordionContent className="pt-1 pb-3">
-              <ul className="space-y-0.5">
-                {sortedFilters.categories.map((cat) => {
-                  const active = isCategoryActive(cat.slug);
-                  return (
-                    <li key={cat.id}>
-                      <button
-                        onClick={() => setCategory(cat.slug)}
-                        className={cn(
-                          rowClass,
-                          "justify-between",
-                          active && "bg-surface-secondary font-medium text-text-primary"
-                        )}
-                      >
-                        <span
-                          className={cn(
-                            "cursor-pointer text-xs transition-colors duration-fast",
-                            active
-                              ? "font-semibold text-brand-primary"
-                              : "font-normal text-text-secondary group-hover:text-text-primary"
-                          )}
-                        >
-                          {cat.nombre}
-                        </span>
-                        {cat.count !== undefined && (
-                          <span
-                            className={cn(
-                              badgeClass,
-                              active &&
-                                "bg-surface-primary border border-border-primary/60 shadow-sm font-semibold text-brand-primary"
-                            )}
-                          >
-                            {cat.count}
-                          </span>
-                        )}
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            </AccordionContent>
-          </AccordionItem>
+        {categoryOptions.length > 0 && (
+          <FilterGroup value="categories" title="Categorías" activeCount={categoryOptions.filter((o) => o.active).length}>
+            <FilterOptionList options={categoryOptions} onToggle={setCategory} />
+          </FilterGroup>
         )}
 
-        {/* MARCAS */}
-        {sortedFilters.brands.length > 0 && (
-          <AccordionItem
-            value="item-brands"
-            className="border-b border-border-primary/50 py-0.5"
-          >
-            <AccordionTrigger className={triggerClass}>
-              <H4 className="text-[11px] font-semibold tracking-wider uppercase text-text-tertiary transition-colors duration-fast group-hover:text-brand-primary">
-                Marcas
-              </H4>
-            </AccordionTrigger>
-            <AccordionContent className="pt-1 pb-3">
-              <div className="max-h-[240px] space-y-0.5 overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-border-primary">
-                {sortedFilters.brands.map((brand) => {
-                  const active = isBrandActive(brand.slug);
-                  return (
-                    <div
-                      key={brand.id}
-                      onClick={() => setBrand(brand.slug)}
-                      className={cn(rowClass, active && "bg-surface-secondary")}
-                    >
-                      <Checkbox checked={active} className={checkboxClass} />
-                      <span
-                        className={cn(
-                          "flex-1 cursor-pointer text-xs transition-colors duration-fast",
-                          active
-                            ? "font-semibold text-brand-primary"
-                            : "font-normal text-text-secondary group-hover:text-text-primary"
-                        )}
-                      >
-                        {brand.nombre}
-                      </span>
-                      {brand.count !== undefined && (
-                        <span
-                          className={cn(
-                            badgeClass,
-                            active &&
-                              "bg-surface-primary border border-border-primary/60 shadow-sm font-semibold text-brand-primary"
-                          )}
-                        >
-                          {brand.count}
-                        </span>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </AccordionContent>
-          </AccordionItem>
+        {brandOptions.length > 0 && (
+          <FilterGroup value="brands" title="Marcas" activeCount={brandOptions.filter((o) => o.active).length}>
+            <FilterOptionList options={brandOptions} onToggle={setBrand} emptyText="No hay marcas" />
+          </FilterGroup>
         )}
 
-        {/* LÍNEAS / MODELOS */}
-        {sortedFilters.lines.length > 0 && (
-          <AccordionItem
-            value="item-lines"
-            className="border-b border-border-primary/50 py-0.5"
-          >
-            <AccordionTrigger className={triggerClass}>
-              <H4 className="text-[11px] font-semibold tracking-wider uppercase text-text-tertiary transition-colors duration-fast group-hover:text-brand-primary">
-                Modelos
-              </H4>
-            </AccordionTrigger>
-            <AccordionContent className="pt-1 pb-3">
-              <div className="max-h-[240px] space-y-0.5 overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-border-primary">
-                {sortedFilters.lines.map((line) => {
-                  const active = isLineActive(line.slug);
-                  return (
-                    <div
-                      key={line.id}
-                      onClick={() => setLine(line.slug)}
-                      className={cn(rowClass, active && "bg-surface-secondary")}
-                    >
-                      <Checkbox checked={active} className={checkboxClass} />
-                      <span
-                        className={cn(
-                          "flex-1 cursor-pointer text-xs transition-colors duration-fast",
-                          active
-                            ? "font-semibold text-brand-primary"
-                            : "font-normal text-text-secondary group-hover:text-text-primary"
-                        )}
-                      >
-                        {line.nombre}
-                      </span>
-                      {line.count !== undefined && (
-                        <span
-                          className={cn(
-                            badgeClass,
-                            active &&
-                              "bg-surface-primary border border-border-primary/60 shadow-sm font-semibold text-brand-primary"
-                          )}
-                        >
-                          {line.count}
-                        </span>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </AccordionContent>
-          </AccordionItem>
+        {lineOptions.length > 0 && (
+          <FilterGroup value="lines" title="Modelos" activeCount={lineOptions.filter((o) => o.active).length}>
+            <FilterOptionList options={lineOptions} onToggle={setLine} emptyText="No hay modelos" />
+          </FilterGroup>
         )}
 
-        {/* ATRIBUTOS DINÁMICOS */}
-        {sortedFilters.atributos.map((attr, idx) => {
-          const isColorAttr = attr.name.toLowerCase().includes("color");
+        {sorted.atributos.map((attr) => {
+          const title = formatAttrName(attr.name);
+          const selected = searchParams.getAll(attr.name);
+          const isSize = attr.type === "size";
+          const isColor = attr.type === "color" || attr.name.toLowerCase().includes("color");
+
+          const options: FilterOption[] = attr.values.map((val) => {
+            const key = typeof val === "string" ? val : val.value;
+            const count = typeof val === "string" ? undefined : val.count;
+            return {
+              key,
+              label: formatAttrValue(attr.name, key),
+              count,
+              active: selected.includes(key),
+              swatch: isColor && !isSize ? <ColorCircle color={key} size={12} /> : undefined,
+            };
+          });
+
           return (
-            <AccordionItem
-              key={idx}
-              value={`attr-${idx}`}
-              className="border-b border-border-primary/50 py-0.5"
-            >
-              <AccordionTrigger className={triggerClass}>
-                <H4 className="text-[11px] font-semibold tracking-wider uppercase text-text-tertiary transition-colors duration-fast group-hover:text-brand-primary">
-                  {attr.name}
-                </H4>
-              </AccordionTrigger>
-              <AccordionContent className="pt-1 pb-3">
-                <div className="max-h-[240px] space-y-0.5 overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-border-primary">
-                  {attr.values.map((val) => {
-                    const strVal = typeof val === "string" ? val : val.value;
-                    const count =
-                      typeof val === "string" ? undefined : val.count;
-                    const isChecked = searchParams
-                      .getAll(attr.name)
-                      .includes(strVal);
-
-                    return (
-                      <div
-                        key={strVal}
-                        onClick={() => updateFilter(attr.name, strVal)}
-                        className={cn(
-                          rowClass,
-                          isChecked && "bg-surface-secondary"
-                        )}
-                      >
-                        <Checkbox
-                          checked={isChecked}
-                          className={checkboxClass}
-                        />
-                        <div className="flex flex-1 items-center gap-2">
-                          {isColorAttr && (
-                            <ColorCircle color={strVal} size={12} />
-                          )}
-                          <span
-                            className={cn(
-                              "cursor-pointer text-xs capitalize transition-colors duration-fast",
-                              isChecked
-                                ? "font-semibold text-brand-primary"
-                                : "font-normal text-text-secondary group-hover:text-text-primary"
-                            )}
-                          >
-                            {strVal}
-                          </span>
-                        </div>
-                        {count !== undefined && (
-                          <span
-                            className={cn(
-                              badgeClass,
-                              isChecked &&
-                                "bg-surface-primary border border-border-primary/60 shadow-sm font-semibold text-brand-primary"
-                            )}
-                          >
-                            {count}
-                          </span>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              </AccordionContent>
-            </AccordionItem>
+            <FilterGroup key={attr.name} value={`attr-${attr.name}`} title={title} activeCount={selected.length}>
+              {isSize ? (
+                <FilterChipGrid options={options} onToggle={(k) => updateFilter(attr.name, k)} label={title} />
+              ) : (
+                <FilterOptionList options={options} onToggle={(k) => updateFilter(attr.name, k)} />
+              )}
+            </FilterGroup>
           );
         })}
       </Accordion>

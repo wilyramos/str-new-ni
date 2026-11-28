@@ -105,9 +105,9 @@ function FileProgressItem({ state }: { state: FileUploadState }) {
         },
         success: {
             label: 'Completado',
-            color: 'text-success font-medium',
-            barColor: 'bg-success',
-            icon: <CheckCircle2 className="h-4 w-4 text-success shrink-0" />
+            color: 'text-status-success-text font-medium',
+            barColor: 'bg-status-success',
+            icon: <CheckCircle2 className="h-4 w-4 text-status-success-text shrink-0" />
         },
         error: {
             label: 'Error',

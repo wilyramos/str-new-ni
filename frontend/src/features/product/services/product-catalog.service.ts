@@ -2,11 +2,10 @@ import "server-only";
 import { cache } from "react";
 import getToken from "@/auth/token";
 import { ProductSchema, ProductsSchema, ProductsPageSchema, AdminProductSearchResponseSchema, type ProductSearchResult, ProductsPageWithFiltersSchema, ProductSlugListSchema, CatalogResponseSchema, type CatalogResponse } from "@/features/product/schemas/product.schema";
+import { catalogFetchOptions } from "@/features/product/catalog-cache";
 
 // Lecturas públicas de catálogo, tienda y colecciones (consumen /products/v3 y /catalog/v3).
 // new
-
-
 
 export const getProduct = async (id: string) => {
     const token = await getToken();
@@ -44,113 +43,11 @@ export const GetProductsBySlug = async (slug: string) => {
     return product;
 };
 
-type GetProductsByFilterParams = {
-    page: number;
-    limit: number;
-    category?: string;
-    priceRange?: string;
-    query?: string;
-    sort?: string;
-    compatibilidad?: string;
-    atributos?: Record<string, string[]>; // Nuevos filtros dinámicos
-};
-
-export const getProductsByFilter = async ({
-    page,
-    limit,
-    category = "",
-    priceRange = "",
-    query = "",
-    sort = "",
-    atributos = {}
-}: GetProductsByFilterParams) => {
-    const params = new URLSearchParams({
-        page: page.toString(),
-        limit: limit.toString(),
-        category,
-        priceRange,
-        query,
-        sort,
-    });
-
-    // Agregar los atributos dinámicos al query string
-    for (const [key, value] of Object.entries(atributos)) {
-        if (value) {
-            // Asegura que sea string[]
-            const valuesArray = Array.isArray(value) ? value : [value];
-            params.append(`atributos[${key}]`, valuesArray.join(","));
-        }
-    }
-
-
-    const url = `${process.env.API_URL}/products/v3/filter?${params.toString()}`;
-
-    const req = await fetch(url, {
-        method: "GET",
-    });
-
-    if (!req.ok) {
-        return null;
-    }
-
-    const json = await req.json();
-    const products = ProductsPageSchema.parse(json);
-    return products;
-};
 
 type GetProductListParams = {
     q?: string;
 };
 
-type GetProductsMainPageParams = {
-    page: number;
-    limit?: number;
-    query?: string;
-    category?: string;
-    priceRange?: string;
-    sort?: string;
-    [key: string]: string | number | undefined; // Para atributos dinámicos
-};
-
-export const getProductsMainPage = async ({
-    page,
-    limit,
-    query,
-    category,
-    priceRange,
-    sort,
-    ...rest // Atributos dinámicos
-}: GetProductsMainPageParams) => {
-    const params = new URLSearchParams({
-        page: page.toString(),
-        limit: limit?.toString() || "24",
-        query: query || "",
-        category: category || "",
-        priceRange: priceRange || "",
-        sort: sort || "",
-        ...rest as Record<string, string> // Asegura que rest sea del tipo correcto
-    });
-
-    const url = `${process.env.API_URL}/products/v3/mainpage?${params.toString()}`;
-    const req = await fetch(url, {
-        method: 'GET',
-    });
-
-    if (!req.ok) {
-        return null;
-    }
-
-    // timeout de 10 segundos
-    const timeout = new Promise((_, reject) =>
-        setTimeout(() => reject(new Error("Request timed out")), 10000)
-    );
-    await Promise.race([req, timeout]);
-
-    const json = await req.json();
-
-    const products = ProductsPageWithFiltersSchema.parse(json);
-    return products;
-};
 
 type GetOffersParams = {
     page?: number;
@@ -169,10 +66,7 @@ export const getOffers = cache(async ({ page = 1, limit = 12 }: GetOffersParams 
 
         const req = await fetch(url, {
             method: 'GET',
-            // Estrategia de Caché:
-            // next: { revalidate: 3600 } -> Actualiza las ofertas cada 1 hora.
-            // cache: 'no-store' -> Úsalo si el stock vuela muy rápido y necesitas tiempo real absoluto.
-            next: { revalidate: 3600 }
+            ...catalogFetchOptions,
         });
 
         if (!req.ok) {
@@ -214,47 +108,12 @@ export const getAllProductsSlug = async ({ q }: GetProductListParams): Promise<P
     }
 };
 
-export const getNewProducts = async () => {
-    const url = `${process.env.API_URL}/products/v3/new?limit=4`;
-
-    const req = await fetch(url, {
-        method: 'GET',
-        next: { revalidate: 86400 } // Revalida cada dia
-    });
-
-    if (!req.ok) {
-        return null;
-    }
-
-    const json = await req.json();
-
-    const products = ProductsPageSchema.parse(json);
-
-    return products;
-};
-
 export const getDestacadosProducts = async () => {
     const url = `${process.env.API_URL}/products/v3/destacados/all?limit=4`;
 
     const req = await fetch(url, {
         method: 'GET',
-        next: { revalidate: 86400 }
-    });
-
-    if (!req.ok) {
-        return null;
-    }
-
-    const json = await req.json();
-    const products = ProductsPageSchema.parse(json);
-    return products;
-};
-
-export const getFrontPageProducts = async () => {
-    const url = `${process.env.API_URL}/products/v3/frontpage/all`;
-    const req = await fetch(url, {
-        method: 'GET',
-        // next: { revalidate: 86400 }
+        ...catalogFetchOptions,
     });
 
     if (!req.ok) {
@@ -323,7 +182,6 @@ export const getProductsByAdmin = async (filters: GetProductsByAdminParams = {})
     return ProductsPageSchema.parse(json);
 };
 
-
 export const GetAllProductsSlug = async () => {
     const url = `${process.env.API_URL}/products/v3/all/slug`;
     const req = await fetch(url, {
@@ -341,22 +199,6 @@ export const GetAllProductsSlug = async () => {
     }
     return parsed.data;
 }
-
-export const getProductsByBrandSlug = async (brandSlug: string) => {
-    const url = `${process.env.API_URL}/products/v3/brand/${brandSlug}`;
-    const req = await fetch(url, {
-        method: 'GET',
-    });
-    if (!req.ok) {
-        return null;
-    }
-
-    const json = await req.json();
-    const products = ProductsPageWithFiltersSchema.parse(json);
-    return products;
-}
-
-
 
 // ... imports existentes
 
@@ -394,9 +236,7 @@ export const getProductsForCatalog = async (
 
         const req = await fetch(url, {
             method: "GET",
-            // Revalidación inteligente: El catálogo no cambia cada segundo, 1 hora está bien.
-            // Si necesitas realtime en stock, baja esto o usa dynamic en el componente.
-            next: { revalidate: 3600 },
+            ...catalogFetchOptions,
         });
 
         if (!req.ok) return null;
@@ -439,8 +279,6 @@ export const getProductsForCatalog = async (
         return null;
     }
 };
-
-
 
 export const getCatalogData = async (
     slugs: string[],
@@ -534,8 +372,6 @@ export const getCatalogDataOffers = async (
         return null;
     }
 };
-
-
 
 export const getCatalogDataNewArrivals = async (
     searchParams: { [key: string]: string | string[] | undefined }

@@ -1,10 +1,9 @@
 "use client";
 
 import { useEffect, useActionState, startTransition } from "react";
-import { useForm, Controller } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
-// IMPORTANTE: Importamos ActionState
 import {
     lineFormSchema,
     LineFormValues,
@@ -12,17 +11,15 @@ import {
     initialState,
     ActionState
 } from "@/features/line/schemas/line.schema";
-
 import { createLineAction, updateLineAction } from "@/features/line/actions/line/lines.actions";
-
 import type { Brand } from "@/features/brand/schemas/brand.schema";
 
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
-import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { DialogFooter } from "@/components/ui/dialog";
+import { AdminForm, FormField, FormItem, FormLabel, FormControl, FormMessage, FormDescription } from "@/components/admin/ui/form/FormRoot";
+import { AdminTextInput } from "@/components/admin/ui/form/FormInputs";
+import { FormSection } from "@/components/admin/ui/form/FormLayouts";
+import { FormActions } from "@/components/admin/ui/form/FormActions";
 
 interface LineFormProps {
     initialData: ProductLine | null;
@@ -32,38 +29,20 @@ interface LineFormProps {
 }
 
 export function LineForm({ initialData, brands, categories, onSuccess }: LineFormProps) {
-
-    // 1. Configurar useActionState (Server Actions)
-    // CORRECCIÓN: Tipamos prevState como ActionState en lugar de any
     const handleServerAction = async (prevState: ActionState, formData: LineFormValues): Promise<ActionState> => {
         if (initialData) {
             return await updateLineAction(prevState, { id: initialData._id, data: formData });
-        } else {
-            return await createLineAction(prevState, formData);
         }
+        return await createLineAction(prevState, formData);
     };
 
     const [state, formAction, isPending] = useActionState(handleServerAction, initialState);
 
-    // 2. React Hook Form (SIN zodResolver)
-    const {
-        register,
-        handleSubmit,
-        control,
-        reset,
-        setError, // Necesario para setear errores manuales
-        formState: { errors },
-    } = useForm<LineFormValues>({
-        defaultValues: {
-            nombre: "",
-            slug: "",
-            brand: "",
-            category: "",
-            isActive: true,
-        },
+    const methods = useForm<LineFormValues>({
+        defaultValues: { nombre: "", slug: "", brand: "", category: "", isActive: true },
     });
+    const { handleSubmit, reset, setError, control } = methods;
 
-    // 3. Hidratación
     useEffect(() => {
         if (initialData) {
             reset({
@@ -78,7 +57,6 @@ export function LineForm({ initialData, brands, categories, onSuccess }: LineFor
         }
     }, [initialData, reset]);
 
-    // 4. Feedback visual (Toast)
     useEffect(() => {
         if (state.timestamp) {
             if (state.success) {
@@ -90,127 +68,128 @@ export function LineForm({ initialData, brands, categories, onSuccess }: LineFor
         }
     }, [state, onSuccess]);
 
-    // 5. Submit Handler con VALIDACIÓN MANUAL
     const onSubmit = (data: LineFormValues) => {
-
-        // A. Limpieza de datos (Strings vacíos a undefined)
         const cleanData = {
             ...data,
             slug: data.slug === "" ? undefined : data.slug,
             category: data.category === "" ? undefined : data.category,
         };
 
-        // B. Validación Manual con Zod
         const validation = lineFormSchema.safeParse(cleanData);
-
         if (!validation.success) {
-            // Si falla, mapeamos los errores de Zod a React Hook Form
             let firstErrorMessage = "";
-
             validation.error.issues.forEach((issue, index) => {
                 const fieldName = issue.path[0] as keyof LineFormValues;
                 setError(fieldName, { message: issue.message });
-
                 if (index === 0) firstErrorMessage = issue.message;
             });
-
-            toast.error(firstErrorMessage || "Por favor revisa los campos");
-            return; // DETENEMOS EL ENVÍO AQUÍ
+            toast.error(firstErrorMessage || "Revisa los campos del formulario");
+            return;
         }
 
-        // C. Si es válido, disparamos la Server Action
         startTransition(() => {
             formAction(cleanData);
         });
     };
 
     return (
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 py-2">
+        <AdminForm {...methods}>
+            <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+                <FormSection title="Datos de la línea" description="Agrupación de productos dentro de una marca.">
+                    <FormField
+                        control={control}
+                        name="nombre"
+                        render={({ field }) => (
+                            <FormItem className="md:col-span-2">
+                                <FormLabel required>Nombre</FormLabel>
+                                <FormControl>
+                                    <AdminTextInput placeholder="ej. Línea Premium" disabled={isPending} {...field} />
+                                </FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                    />
 
-            {/* Nombre */}
-            <div className="grid gap-2">
-                <Label htmlFor="nombre" className={errors.nombre ? "text-status-error" : ""}>Nombre</Label>
-                <Input
-                    id="nombre"
-                    placeholder="Ej. Galaxy S24"
-                    {...register("nombre")}
-                    className={errors.nombre ? "border-status-error focus-visible:ring-status-error" : ""}
-                    disabled={isPending}
-                />
-                {errors.nombre && <p className="text-sm text-status-error">{errors.nombre.message}</p>}
-            </div>
+                    <FormField
+                        control={control}
+                        name="slug"
+                        render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>Slug</FormLabel>
+                                <FormControl>
+                                    <AdminTextInput placeholder="linea-premium" disabled={isPending} {...field} />
+                                </FormControl>
+                                <FormDescription>Opcional. Se genera a partir del nombre.</FormDescription>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                    />
 
-            {/* Slug */}
-            <div className="grid gap-2">
-                <Label htmlFor="slug">Slug (Opcional)</Label>
-                <Input id="slug" placeholder="galaxy-s24" {...register("slug")} disabled={isPending} />
-                <p className="text-[0.8rem] text-text-tertiary">Se generará automáticamente.</p>
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
-                {/* Marca */}
-                <div className="grid gap-2">
-                    <Label className={errors.brand ? "text-status-error" : ""}>Marca</Label>
-                    <Controller
+                    <FormField
+                        control={control}
                         name="brand"
-                        control={control}
                         render={({ field }) => (
-                            <Select onValueChange={field.onChange} value={field.value} disabled={isPending}>
-                                <SelectTrigger className={errors.brand ? "border-status-error" : ""}>
-                                    <SelectValue placeholder="Seleccionar" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    {brands.map((b) => (
-                                        <SelectItem key={b._id} value={b._id}>{b.nombre}</SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
+                            <FormItem>
+                                <FormLabel required>Marca</FormLabel>
+                                <Select onValueChange={field.onChange} value={field.value} disabled={isPending}>
+                                    <FormControl>
+                                        <SelectTrigger>
+                                            <SelectValue placeholder="Seleccionar marca" />
+                                        </SelectTrigger>
+                                    </FormControl>
+                                    <SelectContent>
+                                        {brands.map((b) => (
+                                            <SelectItem key={b._id} value={b._id}>{b.nombre}</SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                                <FormMessage />
+                            </FormItem>
                         )}
                     />
-                    {errors.brand && <p className="text-sm text-status-error">{errors.brand.message}</p>}
-                </div>
 
-                {/* Categoría */}
-                <div className="grid gap-2">
-                    <Label>Categoría</Label>
-                    <Controller
+                    <FormField
+                        control={control}
                         name="category"
-                        control={control}
                         render={({ field }) => (
-                            <Select onValueChange={field.onChange} value={field.value || ""} disabled={isPending}>
-                                <SelectTrigger>
-                                    <SelectValue placeholder="Opcional" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    {categories.map((c) => (
-                                        <SelectItem key={c._id} value={c._id}>{c.nombre}</SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
+                            <FormItem>
+                                <FormLabel>Categoría</FormLabel>
+                                <Select onValueChange={field.onChange} value={field.value || ""} disabled={isPending}>
+                                    <FormControl>
+                                        <SelectTrigger>
+                                            <SelectValue placeholder="Sin categoría" />
+                                        </SelectTrigger>
+                                    </FormControl>
+                                    <SelectContent>
+                                        {categories.map((c) => (
+                                            <SelectItem key={c._id} value={c._id}>{c.nombre}</SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                                <FormMessage />
+                            </FormItem>
                         )}
                     />
-                </div>
-            </div>
 
-            {/* Activo */}
-            <div className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
-                <div className="space-y-0.5">
-                    <Label>Activo</Label>
-                </div>
-                <Controller
-                    name="isActive"
-                    control={control}
-                    render={({ field }) => (
-                        <Switch checked={field.value} onCheckedChange={field.onChange} disabled={isPending} />
-                    )}
-                />
-            </div>
+                    <FormField
+                        control={control}
+                        name="isActive"
+                        render={({ field }) => (
+                            <FormItem className="flex items-center justify-between rounded-md border border-border-primary p-3 md:col-span-2">
+                                <div>
+                                    <FormLabel>Activa</FormLabel>
+                                    <FormDescription>Las líneas inactivas no aparecen en la tienda.</FormDescription>
+                                </div>
+                                <FormControl>
+                                    <Switch checked={field.value} onCheckedChange={field.onChange} disabled={isPending} />
+                                </FormControl>
+                            </FormItem>
+                        )}
+                    />
+                </FormSection>
 
-            <DialogFooter>
-                <Button type="submit" disabled={isPending}>
-                    {isPending ? "Guardando..." : initialData ? "Actualizar" : "Crear"}
-                </Button>
-            </DialogFooter>
-        </form>
+                <FormActions isPending={isPending} saveLabel={initialData ? "Guardar cambios" : "Crear línea"} />
+            </form>
+        </AdminForm>
     );
 }

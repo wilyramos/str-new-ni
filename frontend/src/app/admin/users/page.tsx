@@ -2,12 +2,12 @@
 
 import { verifySession } from "@/auth/dal";
 import { userService } from "@/features/user/services/user-v3.service";
-import AdminPageWrapper from "@/components/admin/AdminPageWrapper";
+import AdminListPage from "@/components/admin/ui/page/AdminListPage";
+import AdminPaginationFooter from "@/components/admin/ui/page/AdminPaginationFooter";
 import NuevoClienteModal from "@/features/user/components/admin/users/NuevoClienteModal";
-import UserFilters from "@/features/user/components/admin/users/UserFilters";
+import AdminFilters from "@/components/admin/ui/filters/AdminFilters";
+import { TipoDocumentoSchema } from "@/features/user/schemas/user.schema";
 import UserTable from "@/features/user/components/admin/users/UserTable";
-import Pagination from "@/components/ui/pagination";
-import { Muted } from "@/components/ui/typography";
 
 interface SearchParams {
     page?: string;
@@ -16,6 +16,7 @@ interface SearchParams {
     email?: string;
     telefono?: string;
     numeroDocumento?: string;
+    tipoDocumento?: string;
 }
 
 interface PageProps {
@@ -44,39 +45,41 @@ export default async function UsersPage({ searchParams }: PageProps) {
     );
 
     return (
-        <AdminPageWrapper
-            title="Gestión de Usuarios"
-            breadcrumbItems={[{ label: "Dashboard", href: "/admin" }]}
+        <AdminListPage
+            title="Usuarios"
+            description="Clientes y personal con acceso a la tienda y al panel."
+            count={totalUsers}
             breadcrumbCurrent="Usuarios"
-            showBackButton={false}
             actions={<NuevoClienteModal />}
-        >
-            <div className="space-y-5">
-                <UserFilters
-                    filters={{
-                        nombre: params.nombre,
-                        email: params.email,
-                        telefono: params.telefono,
-                        numeroDocumento: params.numeroDocumento,
-                    }}
+            filters={
+                <AdminFilters
+                    fields={[
+                        { kind: "search", param: "nombre", placeholder: "Buscar por nombre", initial: params.nombre },
+                        { kind: "search", param: "email", placeholder: "Buscar por correo", initial: params.email },
+                        {
+                            kind: "select",
+                            param: "tipoDocumento",
+                            label: "Documento",
+                            allLabel: "Todos los documentos",
+                            options: TipoDocumentoSchema.options.map((t) => ({ value: t, label: t })),
+                            initial: params.tipoDocumento,
+                        },
+                    ]}
                 />
-
-                <UserTable users={users} />
-
-                {totalUsers > 0 && (
-                    <div className="flex flex-col items-center gap-3 pt-4">
-                        <Muted className="uppercase tracking-wider font-bold">
-                            Mostrando {users.length} de {totalUsers} usuarios activos
-                        </Muted>
-                        <Pagination
-                            currentPage={page}
-                            totalPages={totalPages}
-                            limit={limit}
-                            pathname="/admin/users"
-                        />
-                    </div>
-                )}
-            </div>
-        </AdminPageWrapper>
+            }
+            pagination={
+                <AdminPaginationFooter
+                    shown={users.length}
+                    total={totalUsers}
+                    noun="usuarios"
+                    currentPage={page}
+                    totalPages={totalPages}
+                    limit={limit}
+                    pathname="/admin/users"
+                />
+            }
+        >
+            <UserTable users={users} />
+        </AdminListPage>
     );
 }

@@ -29,7 +29,7 @@ export default function ColorCircle({
         title={color}
         style={{ width: size, height: size }}
         className={cn(
-          "shrink-0 rounded-full border border-black/10 shadow-[inset_0_2px_4px_rgba(0,0,0,0.15)] transition-transform duration-300",
+          "shrink-0 rounded-full border border-border-primary shadow-[inset_0_2px_4px_rgba(0,0,0,0.15)] transition-transform duration-300",
           bgClass
         )}
       />

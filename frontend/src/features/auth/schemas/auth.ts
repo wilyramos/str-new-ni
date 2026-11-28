@@ -8,9 +8,13 @@ import { z } from 'zod';
 
 // ---------- Registro ----------
 export const RegisterSchema = z.object({
-    email: z.string().email({ message: 'Email no válido' }),
-    nombre: z.string().min(1, { message: 'El nombre es obligatorio' }),
-    password: z.string().min(6, { message: 'La contraseña debe tener al menos 6 caracteres' }),
+    nombre: z.string().trim().min(2, { message: 'Escribe tu nombre' }).max(80, { message: 'Máximo 80 caracteres' }),
+    email: z.string().trim().toLowerCase().email({ message: 'Introduce un correo electrónico válido' }),
+    password: z.string().min(6, { message: 'Usa al menos 6 caracteres' }),
+    password_confirmation: z.string(),
+}).refine((data) => data.password === data.password_confirmation, {
+    message: 'Las contraseñas no coinciden',
+    path: ['password_confirmation'],
 });
 
 // ---------- Registro en Checkout ----------
@@ -24,12 +28,12 @@ export const CheckoutRegisterSchema = z.object({
         .min(1, { message: 'El teléfono es obligatorio' })
         .regex(/^[0-9]{9}$/, { message: 'Debe contener 9 dígitos numéricos' }),
 });
-export type CheckoutRegister = z.infer<typeof CheckoutRegisterSchema>;
 
 // ---------- Login ----------
+// El login no exige longitud mínima: solo que haya contraseña (la regla aplica al crearla).
 export const LoginSchema = z.object({
-    email: z.string().email({ message: 'Email no válido' }),
-    password: z.string().min(6, { message: 'La contraseña debe tener al menos 6 caracteres' }),
+    email: z.string().trim().toLowerCase().email({ message: 'Introduce un correo electrónico válido' }),
+    password: z.string().min(1, { message: 'Escribe tu contraseña' }),
 });
 
 // ---------- Respuestas de éxito ----------
@@ -51,23 +55,33 @@ export const SuccessSchemaForgotPassword = z.object({
     message: z.string(),
 });
 
-export const SuccessSchemaTokenValidation = z.object({
-    message: z.string(),
-});
-
-// ---------- Validación de token ----------
-export const TokenSchema = z.string({ message: 'Token inválido' })
-    .length(6, { message: 'Token inválido' });
-
 // ---------- Reset password ----------
 export const resetPasswordSchema = z.object({
-    password: z.string().min(6, { message: 'La contraseña debe tener al menos 6 caracteres' }),
+    password: z.string().min(6, { message: 'Usa al menos 6 caracteres' }),
     password_confirmation: z.string(),
 }).refine((data) => data.password === data.password_confirmation, {
     message: 'Las contraseñas no coinciden',
     path: ['password_confirmation'],
 });
 
+/** Estado común de los formularios de acceso: error general, errores por campo y valores enviados. */
+export interface AuthFormState {
+    error?: string;
+    success?: string;
+    fieldErrors?: Record<string, string>;
+    values?: Record<string, string>;
+}
+
+/** Primer mensaje de cada campo de un ZodError. */
+export function toFieldErrors(error: z.ZodError): Record<string, string> {
+    const out: Record<string, string> = {};
+    for (const issue of error.issues) {
+        const key = String(issue.path[0] ?? 'form');
+        out[key] ??= issue.message;
+    }
+    return out;
+}
+
 export const ForgotPasswordSchema = z.object({
-    email: z.string().email({ message: 'Email no válido' }),
+    email: z.string().trim().toLowerCase().email({ message: 'Introduce un correo electrónico válido' }),
 });

@@ -27,7 +27,7 @@ export default function CustomDatePicker({
         'px-3 py-2 w-36 border border-border-primary rounded-lg text-sm focus:ring-2 focus:ring-status-info focus:border-status-info bg-brand-secondary-light placeholder:text-text-tertiary'
 
     const calendarClass =
-        '!bg-white !border !border-border-primary !rounded-lg !shadow-md p-3 font-sans text-sm'
+        '!bg-surface-primary !border !border-border-primary !rounded-lg !shadow-md p-3 font-sans text-sm'
 
     const customDayClass = (selectedDate: Date | null) => (date: Date) =>
         `w-8 h-8 flex items-center justify-center rounded-md cursor-pointer transition-colors
@@ -37,7 +37,7 @@ export default function CustomDatePicker({
         }`
 
     return (
-        <div className="flex items-center bg-white border border-border-primary rounded-lg shadow-sm px-2">
+        <div className="flex items-center bg-surface-primary border border-border-primary rounded-lg shadow-sm px-2">
             <Calendar className="w-4 h-4 text-text-tertiary ml-1" />
             <DatePicker
                 selected={selected}

@@ -22,8 +22,6 @@ export const UserAddressSchema = z.object({
   referencia: z.string().trim().optional(),
 });
 
-export type UserAddress = z.infer<typeof UserAddressSchema>;
-
 // ── Modelo de usuario (respuesta de la API) ───────────────────────────────────
 
 export const UserSchema = z.object({
@@ -89,8 +87,6 @@ export const UpdateProfileFormSchema = z.object({
   numeroDocumento: z.string().optional().or(z.literal("")),
 });
 
-export type UpdateProfileFormData = z.infer<typeof UpdateProfileFormSchema>;
-
 export const CreateClientFormSchema = z.object({
   nombre: z.string().min(1, "El nombre es requerido"),
   apellidos: z.string().optional().or(z.literal("")),
@@ -106,8 +102,6 @@ export const UpdateRoleFormSchema = z.object({
   rol: UserRoleSchema,
 });
 
-export type UpdateRoleFormData = z.infer<typeof UpdateRoleFormSchema>;
-
 export const UpdatePasswordFormSchema = z
   .object({
     currentPassword: z.string().min(1, "La contraseña actual es requerida"),
@@ -118,5 +112,3 @@ export const UpdatePasswordFormSchema = z
     message: "Las nuevas contraseñas no coinciden",
     path: ["confirmPassword"],
   });
-
-export type UpdatePasswordFormData = z.infer<typeof UpdatePasswordFormSchema>;

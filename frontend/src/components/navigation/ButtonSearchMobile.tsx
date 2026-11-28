@@ -1,4 +1,5 @@
 // frontend/components/navigation/ButtonSearchMobile.tsx
+// Lupa que despliega el buscador bajo la barra. Se usa en todos los tamaños de pantalla.
 "use client";
 
 import { Search, X } from "lucide-react";
@@ -27,7 +28,7 @@ export default function ButtonSearchMobile() {
     <>
       <button
         onClick={() => setOpenSearch(!openSearch)}
-        className="rounded-radius-full p-2 text-text-secondary transition-colors duration-fast hover:bg-surface-secondary hover:text-text-primary md:hidden"
+        className="flex size-9 items-center justify-center rounded-full text-text-primary transition-colors duration-fast hover:bg-surface-secondary"
         aria-label="Buscar productos"
       >
         {openSearch ? <X className="h-5 w-5" /> : <Search className="h-5 w-5" />}
@@ -36,18 +37,20 @@ export default function ButtonSearchMobile() {
       {openSearch && (
         <div
           ref={containerRef}
-          className="absolute inset-x-0 top-full z-dropdown border-b border-border-primary bg-surface-primary px-4 py-3 shadow-md md:hidden"
+          className="absolute inset-x-0 top-full z-dropdown border-b border-border-primary bg-surface-primary px-4 py-4 md:px-8"
         >
-          <ButtonSearchFormStore
-            isMobile={true}
-            onSearchComplete={() => setOpenSearch(false)}
-          />
+          <div className="mx-auto max-w-3xl">
+            <ButtonSearchFormStore
+              isMobile={true}
+              onSearchComplete={() => setOpenSearch(false)}
+            />
+          </div>
         </div>
       )}
 
       {openSearch && (
         <div
-          className="fixed inset-x-0 bottom-0 top-12 z-modal bg-surface-inverse/40 backdrop-blur-xs md:hidden"
+          className="fixed inset-x-0 bottom-0 top-14 z-modal bg-surface-inverse/40 backdrop-blur-xs md:top-24"
           onClick={() => setOpenSearch(false)}
         />
       )}

@@ -9,7 +9,6 @@ import { useRouter } from "next/navigation";
 import { ShoppingCart, Tag, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
-    H1,
     H2,
     H3,
     H4,
@@ -68,15 +67,13 @@ export default function ResumenCarrito() {
     }
 
     return (
-        <div className="w-full py-4 md:py-8 text-text-primary">
+        <div className="w-full text-text-primary">
             <AutomaticDiscountEvaluator />
 
-            <div className="flex flex-col gap-1 mb-8">
-                <H1>Carrito de Compras</H1>
-                <Muted>
-                    {totalUnidades} {totalUnidades === 1 ? "producto" : "productos"} seleccionados
-                </Muted>
-            </div>
+            {/* El título "Carrito" lo pone la página (PageHeader). */}
+            <Muted className="mb-6 block">
+                {totalUnidades} {totalUnidades === 1 ? "producto" : "productos"} seleccionados
+            </Muted>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
                 {/* Lista de Productos */}

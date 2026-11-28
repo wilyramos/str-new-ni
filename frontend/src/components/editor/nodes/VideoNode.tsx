@@ -7,7 +7,6 @@ import {
   Spread,
   DOMConversionMap,
   DOMConversionOutput,
-  LexicalNode,
 } from "lexical";
 import { Play } from "lucide-react";
 
@@ -124,8 +123,4 @@ export function $createVideoNode(
   height: string = "auto"
 ): VideoNode {
   return new VideoNode(src, alt, width, height);
-}
-
-export function $isVideoNode(node: LexicalNode | null | undefined): node is VideoNode {
-  return node instanceof VideoNode;
 }

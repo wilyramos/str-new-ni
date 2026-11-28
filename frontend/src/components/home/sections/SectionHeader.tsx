@@ -1,10 +1,8 @@
 // File: frontend/components/home/sections/SectionHeader.tsx
-"use client";
+// Encabezado de bloque de la portada: título sobrio y enlace subrayado a la derecha.
 
 import React from "react";
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
-import { H2, Small } from "@/components/ui/typography";
 
 interface SectionHeaderProps {
   title: React.ReactNode;
@@ -17,45 +15,21 @@ export default function SectionHeader({
   title,
   subtitle,
   viewAllHref,
-  viewAllLabel = "Ver todo",
+  viewAllLabel = "Comprar todo",
 }: SectionHeaderProps) {
-  const formatTitle = (node: React.ReactNode): React.ReactNode => {
-    if (typeof node !== "string") return node;
-
-    const words = node.trim().split(/\s+/);
-    if (words.length < 2) return node;
-
-    return (
-      <>
-        {words[0]}{" "}
-        <span className="font-light text-text-secondary">
-          {words[1]}
-        </span>
-        {words.length > 2 && " " + words.slice(2).join(" ")}
-      </>
-    );
-  };
-
   return (
-    <div className="mb-6 flex w-full select-none items-end justify-between pb-3">
-      <div className="flex flex-col gap-0.5">
-        {subtitle && (
-          <Small className="text-[11px] font-semibold uppercase   text-text-tertiary">
-            {subtitle}
-          </Small>
-        )}
-        <H2 className="text-xl sm:text-2xl">
-          {formatTitle(title)}
-        </H2>
+    <div className="mb-6 flex w-full select-none items-end justify-between gap-4">
+      <div className="flex flex-col gap-1">
+        <h2 className="text-xl font-semibold tracking-tight text-text-primary sm:text-2xl">{title}</h2>
+        {subtitle && <p className="text-sm text-text-secondary">{subtitle}</p>}
       </div>
 
       {viewAllHref && (
         <Link
           href={viewAllHref}
-          className="group mb-0.5 inline-flex shrink-0 items-center gap-1 text-xs font-medium text-brand-accent transition-colors duration-fast hover:underline focus-visible:outline-none"
+          className="mb-0.5 shrink-0 text-sm font-medium text-text-primary underline underline-offset-4 transition-opacity hover:opacity-70 focus-visible:outline-none"
         >
-          <span>{viewAllLabel}</span>
-          <ChevronRight size={14} strokeWidth={2} className="transition-transform duration-fast group-hover:translate-x-0.5" />
+          {viewAllLabel}
         </Link>
       )}
     </div>

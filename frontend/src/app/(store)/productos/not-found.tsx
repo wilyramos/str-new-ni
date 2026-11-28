@@ -12,13 +12,13 @@ export default function NotFound() {
             <nav aria-label="Breadcrumb" className="flex items-center text-xs text-text-tertiary/80 font-medium pb-6 px-2">
                 <ol className="flex items-center whitespace-nowrap overflow-hidden">
                     <li className="flex items-center shrink-0">
-                        <Link href="/" className="hover:text-action-cta transition-colors">
+                        <Link href="/" className="hover:text-brand-accent transition-colors">
                             Inicio
                         </Link>
                     </li>
                     <li className="flex items-center min-w-0">
                         <span className="mx-2 text-text-tertiary/40 select-none">/</span>
-                        <Link href={routes.catalog()} className="hover:text-action-cta transition-colors">
+                        <Link href={routes.catalog()} className="hover:text-brand-accent transition-colors">
                             Catálogo
                         </Link>
                     </li>
@@ -32,12 +32,12 @@ export default function NotFound() {
             </nav>
 
             <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-stretch min-h-[50vh]">
-                {/* Contenedor Visual Izquierdo con Logo de GoPhone */}
+                {/* Contenedor Visual Izquierdo con Logo de Ereni */}
                 <div className="md:col-span-7 flex flex-col items-center justify-center bg-surface-secondary/20 border border-border-primary/40 rounded-lg p-8 relative overflow-hidden group min-h-[300px] md:min-h-auto">
                     <div className="relative w-32 h-32 ">
                         <Image
                             src="/logoapp.svg"
-                            alt="GoPhone Logo"
+                            alt="Ereni Logo"
                             fill
                             className="object-contain"
                             priority
@@ -51,10 +51,10 @@ export default function NotFound() {
 
                 {/* Contenedor de Información Derecho */}
                 <div className="md:col-span-5">
-                    <div className="bg-surface-primary p-6 rounded-lg border border-border-primary h-full flex flex-col justify-between shadow-xs">
+                    <div className="bg-surface-primary p-6 rounded-lg border border-border-primary h-full flex flex-col justify-between ">
                         <header className="space-y-4">
                             <div className="flex justify-between items-center text-[10px] uppercase tracking-wider font-bold">
-                                <span className="text-text-tertiary">GOPHONE</span>
+                                <span className="text-text-tertiary">ERENI</span>
                                 <span className="text-status-error px-2 py-0.5 bg-status-error/10 rounded-xs">RECURSO 404</span>
                             </div>
 

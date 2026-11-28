@@ -3,7 +3,7 @@
 import Carousel from "react-multi-carousel";
 import "react-multi-carousel/lib/styles.css";
 import { motion } from "framer-motion";
-import { SliderBannerSlide } from "./SliderBannerSlide";
+import BannerSlide from "./BannerSlide";
 import type { SliderBanner } from "@/features/slider/schemas/slider.schema";
 import { CarouselArrow } from "./CarouselArrow";
 
@@ -48,7 +48,7 @@ export default function SliderBannerCarousel({ banners }: Props) {
         dotListClass="absolute bottom-6 md:bottom-10 flex justify-center w-full z-20"
       >
         {banners.map((banner, index) => (
-          <SliderBannerSlide key={banner._id || index} banner={banner} />
+          <BannerSlide key={banner._id || index} banner={banner} />
         ))}
       </Carousel>
     </motion.div>

@@ -199,7 +199,7 @@ export default function OrderInvoiceCard({ orderId, invoice, creditNote, voidInf
                                             className="w-full text-xs p-1.5 rounded border bg-surface-primary"
                                         />
                                         <div className="flex gap-2">
-                                            <Button size="sm" className="h-7 text-xs" onClick={handleCreditNote} disabled={isPending}>
+                                            <Button size="xs" onClick={handleCreditNote} disabled={isPending}>
                                                 {isPending ? <Loader2 className="w-3 h-3 animate-spin" /> : "Emitir NC"}
                                             </Button>
                                             <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => setShowNcForm(false)}>

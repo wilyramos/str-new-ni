@@ -35,12 +35,12 @@ export default function ModalPopupAd({ ad }: ModalPopupAdProps) {
             <DialogTitle className="sr-only">{ad.title}</DialogTitle>
 
             <DialogContent
-                className="w-[90vw] max-w-[340px] p-0 overflow-hidden rounded-2xl bg-surface-primary shadow-xl z-9999 border-border-primary border [&>button]:focus:ring-0 [&>button]:focus:ring-offset-0 [&>button]:focus:outline-none [&>button]:outline-none [&>button]:border-0 [&>button]:focus-visible:outline-none"
+                className="w-[90vw] max-w-[340px] p-0 overflow-hidden rounded-2xl bg-surface-primary z-9999 border-border-primary border [&>button]:focus:ring-0 [&>button]:focus:ring-offset-0 [&>button]:focus:outline-none [&>button]:outline-none [&>button]:border-0 [&>button]:focus-visible:outline-none"
             >
                 <div className="flex flex-col p-2 md:p-5 gap-2">
                     {/* ── 1. TÍTULO EN LA PARTE SUPERIOR ── */}
                     <div className="text-center space-y-1 shrink-0">
-                        <h3 className="text-2xl md:text-3xl font-bold tracking-tight text-fg-muted leading-snug">
+                        <h3 className="text-2xl md:text-3xl font-bold tracking-tight text-text-tertiary leading-snug">
                             {ad.title}
                         </h3>
                         {ad.subtitle && (
@@ -52,7 +52,7 @@ export default function ModalPopupAd({ ad }: ModalPopupAdProps) {
 
                     {/* ── 2. IMAGEN AL MEDIO RESPONSIVE ── */}
                     {ad.imageUrl && (
-                        <div className="relative w-full aspect-square rounded-xl overflow-hidden shadow-2xs border border-border-primary/10">
+                        <div className="relative w-full aspect-square rounded-xl overflow-hidden border border-border-primary/10">
                             <Image
                                 src={ad.imageUrl}
                                 alt={ad.title}

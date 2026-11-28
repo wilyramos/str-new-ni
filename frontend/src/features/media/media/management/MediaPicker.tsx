@@ -204,7 +204,7 @@ export function MediaPicker({
                                 'rounded-md px-4 py-2 text-sm font-semibold outline-none',
                                 'bg-brand-primary text-text-inverse',
                                 'hover:bg-brand-primary/90 disabled:opacity-50 disabled:cursor-not-allowed',
-                                'transition-colors focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2',
+                                'transition-colors focus-visible:ring-2 focus-visible:ring-brand-primary focus-visible:ring-offset-2',
                             ].join(' ')}
                         >
                             Confirmar

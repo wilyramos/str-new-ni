@@ -1,5 +1,6 @@
 // File: backend/src/modules/attribute/attribute.schema.ts
 import { z } from 'zod';
+import { ATTRIBUTE_TYPES } from './attribute.model';
 
 const objectId = z.string().regex(/^[0-9a-fA-F]{24}$/, 'ID inválido');
 export const ATTRIBUTE_KEY_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -10,13 +11,26 @@ export const AttributeValueInputSchema = z.object({
     colorHex: z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Color hexadecimal inválido').nullable().optional(),
 });
 
+const cell = z.string().trim().max(40, 'Cada celda admite 40 caracteres');
+
+export const SizeGuideInputSchema = z
+    .object({
+        columns: z.array(z.string().trim().min(1, 'Las columnas necesitan un nombre').max(40)).max(10, 'Máximo 10 columnas'),
+        rows: z.array(z.object({ value: z.string().trim().min(1), cells: z.array(cell) })).max(60),
+        howToMeasure: z.string().trim().max(2000).optional().default(''),
+    })
+    .refine((g) => g.rows.every((r) => r.cells.length === g.columns.length), {
+        message: 'Cada fila de la guía debe tener una celda por columna',
+    });
+
 const attributeBody = z.object({
     label: z.string().trim().min(2, 'El nombre debe tener al menos 2 caracteres').max(100),
-    type: z.enum(['select', 'color']).optional().default('select'),
+    type: z.enum(ATTRIBUTE_TYPES).optional().default('select'),
     isFilterable: z.boolean().optional().default(true),
     isVariant: z.boolean().optional().default(false),
     icon: z.string().nullable().optional(),
     values: z.array(AttributeValueInputSchema).min(1, 'Debe proveer al menos un valor'),
+    sizeGuide: SizeGuideInputSchema.nullable().optional(),
 });
 
 export const CreateAttributeSchema = z.object({

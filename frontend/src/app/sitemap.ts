@@ -4,8 +4,6 @@ import { getCategories } from "@/features/category/services/category-v3.service"
 import { getActiveBrands } from "@/features/brand/services/brands";
 import { linesService } from "@/features/line/services/lines.service";
 import { collectionService } from "@/features/collection/services/collection-service";
-import { comparisonService } from "@/features/comparison/services/comparison-service";
-import type { ComparisonResponse } from "@/features/comparison/schemas/comparison.schema";
 import type { Collection } from "@/features/collection/schemas/collection.schema";
 import type { ProductLine } from "@/features/line/schemas/line.schema";
 import type { Brand } from "@/features/brand/schemas/brand.schema";
@@ -32,17 +30,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         brands,
         lines,
         collections,
-        comparisonsData,
     ] = await Promise.all([
         GetAllProductsSlug().catch(() => [] as ProductSlug[]),
         getCategories().catch(() => [] as CategoryItem[]),
         getActiveBrands().catch(() => [] as Brand[]),
         linesService.getAllActive().catch(() => [] as ProductLine[]),
         collectionService.getAll({ active: true }).catch(() => [] as Collection[]),
-        comparisonService.getAllPublic({ limit: 1000 }).catch(() => ({ items: [] as ComparisonResponse[], meta: {} })),
     ]);
 
-    const comparisons = comparisonsData.items || [];
     const now = new Date();
     const activeCollections = collections.filter((c) => {
         const hasStarted = !c.startsAt || new Date(c.startsAt) <= now;
@@ -90,17 +85,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         priority: 0.85,
     }));
 
-    // 6. Comparativas
-    const comparisonUrls: MetadataRoute.Sitemap = comparisons
-        .filter((c) => c.isActive)
-        .map((c) => ({
-            url: `${baseUrl}/comparativas/${c.slug}`,
-            lastModified: c.updatedAt ? new Date(c.updatedAt) : new Date(),
-            changeFrequency: "monthly",
-            priority: 0.6,
-        }));
-
-    // 7. Páginas Estáticas
+    // 6. Páginas estáticas
     const staticPages = [
         { url: "", priority: 1.0, changefreq: "weekly" as ChangeFreq },
         { url: "/catalogo", priority: 0.9, changefreq: "weekly" as ChangeFreq },
@@ -108,15 +93,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         { url: "/novedades", priority: 0.85, changefreq: "daily" as ChangeFreq },
         { url: "/colecciones", priority: 0.8, changefreq: "weekly" as ChangeFreq },
         { url: "/categorias", priority: 0.8, changefreq: "weekly" as ChangeFreq },
-        { url: "/comparativas", priority: 0.7, changefreq: "weekly" as ChangeFreq },
+        { url: "/marcas", priority: 0.7, changefreq: "weekly" as ChangeFreq },
         { url: "/hc/preguntas-frecuentes", priority: 0.5, changefreq: "monthly" as ChangeFreq },
         { url: "/hc/contacto-y-soporte", priority: 0.5, changefreq: "monthly" as ChangeFreq },
         { url: "/hc/garantias-y-devoluciones", priority: 0.5, changefreq: "monthly" as ChangeFreq },
         { url: "/hc/proceso-de-compra", priority: 0.5, changefreq: "monthly" as ChangeFreq },
-        { url: "/store/legal/terminos-y-condiciones", priority: 0.3, changefreq: "yearly" as ChangeFreq },
-        { url: "/store/legal/politicas-de-privacidad", priority: 0.3, changefreq: "yearly" as ChangeFreq },
-        { url: "/store/legal/politicas-de-cambios-y-devoluciones", priority: 0.3, changefreq: "yearly" as ChangeFreq },
-        { url: "/store/legal/libro-de-reclamaciones", priority: 0.3, changefreq: "yearly" as ChangeFreq },
+        { url: "/terminos-y-condiciones", priority: 0.3, changefreq: "yearly" as ChangeFreq },
+        { url: "/politicas-de-privacidad", priority: 0.3, changefreq: "yearly" as ChangeFreq },
+        { url: "/politicas-de-cambios-y-devoluciones", priority: 0.3, changefreq: "yearly" as ChangeFreq },
+        { url: "/libro-de-reclamaciones", priority: 0.3, changefreq: "yearly" as ChangeFreq },
     ];
 
     const staticSitemapUrls: MetadataRoute.Sitemap = staticPages.map((page) => ({
@@ -133,6 +118,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         ...brandUrls,
         ...lineUrls,
         ...productUrls,
-        ...comparisonUrls,
     ];
 }

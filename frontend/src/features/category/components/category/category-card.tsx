@@ -9,7 +9,7 @@ export default function CategoryCard({ category }: { category: CategoryResponse 
     return (
         <Link
             href={routes.catalog({ category: category.slug })}
-            className="group flex flex-col items-center p-6 bg-surface-primary border border-border-primary rounded-2xl transition-all duration-300 hover:shadow-[0_8px_30px_rgba(0,0,0,0.02)] hover:border-brand-primary"
+            className="group flex flex-col items-center p-6 bg-surface-primary border border-border-primary rounded-2xl transition-all duration-300 hover:border-brand-primary"
         >
             <div className="relative w-24 h-24 mb-4 overflow-hidden rounded-full bg-surface-secondary flex items-center justify-center transition-transform duration-300 group-hover:scale-105">
                 {category.image ? (

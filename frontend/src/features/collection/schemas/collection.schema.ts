@@ -138,7 +138,6 @@ export const updateCollectionPayloadSchema = updatePayloadObject.superRefine(dat
 
 export const collectionsArraySchema = z.array(collectionSchema);
 export const promotionsArraySchema = z.array(collectionSchema);
-export const homepageLayoutArraySchema = z.array(homepageSectionSchema);
 
 // ─── TIPOS INFERIDOS ──────────────────────────────────────────────────────────
 

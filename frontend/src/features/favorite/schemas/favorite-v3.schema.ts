@@ -5,7 +5,6 @@ export const FavoriteToggleResponseSchema = z.object({
   action: z.enum(["added", "removed"]),
   productId: z.string()
 });
-export type FavoriteToggleResponse = z.infer<typeof FavoriteToggleResponseSchema>;
 
 export const FavoriteSyncResponseSchema = z.array(z.string());
 

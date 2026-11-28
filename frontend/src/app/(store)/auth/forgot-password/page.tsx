@@ -1,49 +1,23 @@
-// frontend/app/(store)/auth/forgot-password/page.tsx
-import type { Metadata } from "next"
-import ForgotPasswordForm from "@/features/auth/components/auth/ForgotPasswordForm"
-import { H1, Muted, Small } from "@/components/ui/typography"
-import Link from "next/link"
+// File: frontend/src/app/(store)/auth/forgot-password/page.tsx
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
+import ForgotPasswordForm from "@/features/auth/components/auth/ForgotPasswordForm";
+import { AuthHeading } from "@/features/auth/components/auth/AuthUI";
 
 export const metadata: Metadata = {
-  title: "Recuperar Contraseña | GoPhone",
-  description: "Ingresa tu correo para recibir el enlace de recuperación de tu cuenta.",
-}
+    title: "Recuperar contraseña",
+    description: "Recibe un enlace en tu correo para restablecer la contraseña de tu cuenta.",
+};
 
 export default function PageForgotPassword() {
-  return (
-    <div className="w-full space-y-6">
-      <div className="space-y-1.5 text-center">
-        <H1 className="text-xl sm:text-2xl">Recuperar Contraseña</H1>
-        <Muted>Ingresa tu correo electrónico para recibir el enlace.</Muted>
-      </div>
-
-      <ForgotPasswordForm />
-
-      <nav className="space-y-2 border-t border-border-primary pt-4 text-center">
-        <div>
-          <Small className="text-text-secondary lowercase first-letter:uppercase">
-            ¿Ya tienes una cuenta?{" "}
-            <Link
-              href="/auth/login"
-              className="font-semibold text-brand-primary hover:underline"
-            >
-              Inicia sesión
+    return (
+        <>
+            <Link href="/auth/login" className="inline-flex items-center gap-1.5 text-sm text-text-secondary hover:text-text-primary">
+                <ArrowLeft className="size-4" /> Volver
             </Link>
-          </Small>
-        </div>
-
-        <div>
-          <Small className="text-text-secondary lowercase first-letter:uppercase">
-            ¿No tienes una cuenta?{" "}
-            <Link
-              href="/auth/registro"
-              className="font-semibold text-brand-primary hover:underline"
-            >
-              Regístrate
-            </Link>
-          </Small>
-        </div>
-      </nav>
-    </div>
-  )
+            <AuthHeading title="¿Olvidaste tu contraseña?" subtitle="Escribe el correo de tu cuenta y te enviaremos un enlace para crear una nueva." />
+            <ForgotPasswordForm />
+        </>
+    );
 }

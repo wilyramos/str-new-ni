@@ -12,6 +12,7 @@ import {
     CreateAttributeDTOSchema,
     UpdateAttributeDTOSchema,
 } from "@/features/attribute/schemas/attribute.schema";
+import { revalidateCatalog } from "@/features/product/catalog-cache";
 
 export type AttributeActionState<T = unknown> = {
     ok: boolean;
@@ -38,10 +39,13 @@ const readAttributeFields = (formData: FormData) => ({
     isVariant: formData.get("isVariant") === "true",
     icon: ((formData.get("icon") as string | null) ?? "").trim() || null,
     values: parseJsonField<unknown[]>(formData, "values", []),
+    // Solo se envía en atributos de tipo talla; null la elimina.
+    sizeGuide: parseJsonField<unknown>(formData, "sizeGuide", null),
 });
 
 function revalidateAttributes(id?: string) {
     revalidateTag(ATTRIBUTES_CACHE_TAG);
+    revalidateCatalog();
     if (id) {
         revalidateTag(getAttributeItemTag(id));
         revalidatePath(`/admin/attributes/${id}`);

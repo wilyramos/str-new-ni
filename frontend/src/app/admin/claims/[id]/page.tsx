@@ -15,7 +15,7 @@ export default async function ClaimDetailPage({ params }: DetailProps) {
     if (!claim) notFound();
 
     const breadcrumbs = [
-        { label: "Dashboard", href: "/admin" },
+        { label: "Panel", href: "/admin" },
         { label: "Reclamaciones", href: "/admin/claims" },
     ];
 
@@ -23,9 +23,9 @@ export default async function ClaimDetailPage({ params }: DetailProps) {
     const getBadgeStyles = (estado: string) => {
         switch (estado) {
             case "Resuelto":
-                return "text-success border-success bg-surface-secondary";
+                return "text-status-success-text border-status-success bg-surface-secondary";
             case "En Proceso":
-                return "text-warning border-warning bg-surface-secondary";
+                return "text-status-warning-text border-status-warning bg-surface-secondary";
             default:
                 return "text-[var(--destructivered)] border-[var(--destructivered)] bg-surface-secondary";
         }
@@ -76,7 +76,7 @@ export default async function ClaimDetailPage({ params }: DetailProps) {
                     <h3 className="font-semibold text-text-primary border-b border-border-primary pb-1">3. Detalle del Suceso e Incidencia</h3>
                     <p>
                         <span className="text-text-tertiary font-medium">Tipo de Incidencia:</span>{" "}
-                        <span className={`font-bold uppercase ${claim.detail.tipoReclamo === "Queja" ? "text-brand-primary" : "text-action-cta"}`}>
+                        <span className={`font-bold uppercase ${claim.detail.tipoReclamo === "Queja" ? "text-brand-primary" : "text-brand-accent"}`}>
                             {claim.detail.tipoReclamo}
                         </span>
                     </p>

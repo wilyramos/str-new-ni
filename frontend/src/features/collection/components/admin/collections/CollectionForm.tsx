@@ -5,9 +5,9 @@ import { useRouter } from "next/navigation";
 import { createCollectionAction, updateCollectionAction } from "@/features/collection/actions/collection-action";
 import { Collection, COLLECTION_TYPES, CollectionType, HOMEPAGE_LAYOUT_TYPES, HomepageLayoutType } from "@/features/collection/schemas/collection.schema";
 
-import { Input } from "@/components/ui/input";
+import { AdminInput } from "@/components/admin/ui/form/AdminInput";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
+import { AdminTextarea } from "@/components/admin/ui/form/AdminTextarea";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -76,7 +76,7 @@ export function CollectionForm({ collectionToEdit }: Props) {
                     <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-2">
                             <Label required>Nombre</Label>
-                            <Input
+                            <AdminInput
                                 name="name"
                                 defaultValue={collectionToEdit?.name}
                                 required
@@ -107,7 +107,7 @@ export function CollectionForm({ collectionToEdit }: Props) {
 
                     <div className="space-y-2">
                         <Label>Descripción</Label>
-                        <Textarea
+                        <AdminTextarea
                             name="description"
                             defaultValue={collectionToEdit?.description ?? ""}
                             rows={3}
@@ -119,7 +119,7 @@ export function CollectionForm({ collectionToEdit }: Props) {
                         <div className="space-y-2">
                             <Label>Color hex</Label>
                             <div className="flex gap-2">
-                                <Input
+                                <AdminInput
                                     type="color"
                                     name="color"
                                     value={color}
@@ -127,7 +127,7 @@ export function CollectionForm({ collectionToEdit }: Props) {
                                     disabled={isPending}
                                     className="w-12 h-10 p-1 cursor-pointer shrink-0 border border-border-primary bg-transparent"
                                 />
-                                <Input
+                                <AdminInput
                                     type="text"
                                     value={color}
                                     onChange={(e) => setColor(e.target.value)}
@@ -140,15 +140,15 @@ export function CollectionForm({ collectionToEdit }: Props) {
 
                         <div className="space-y-2">
                             <Label>Orden en Catálogo</Label>
-                            <Input
+                            <AdminInput
                                 type="text"
                                 value={isEditing ? `# ${collectionToEdit?.order}` : "Se asignará automáticamente"}
                                 readOnly
                                 disabled
-                                className="bg-muted-neutral text-muted-neutral-foreground font-semibold font-mono border-border-primary select-none"
+                                className="bg-surface-secondary text-text-secondary font-semibold font-mono border-border-primary select-none"
                             />
                             <p className="text-[11px] text-text-tertiary select-none">
-                                Modifica este value arrastrando la colección en el listado general.
+                                Cambia el orden arrastrando la colección en el listado general.
                             </p>
                         </div>
                     </div>
@@ -176,17 +176,17 @@ export function CollectionForm({ collectionToEdit }: Props) {
                         <div className="grid grid-cols-3 gap-4 pt-4 border-t border-border-primary animate-in fade-in duration-200">
                             <div className="space-y-2">
                                 <Label>Posición en Home</Label>
-                                <Input
+                                <AdminInput
                                     type="text"
                                     value={isEditing ? `# ${collectionToEdit?.homepageOrder}` : "Se asignará al ordenar"}
                                     readOnly
                                     disabled
-                                    className="bg-muted-neutral text-muted-neutral-foreground font-semibold font-mono border-border-primary select-none"
+                                    className="bg-surface-secondary text-text-secondary font-semibold font-mono border-border-primary select-none"
                                 />
                             </div>
                             <div className="space-y-2">
                                 <Label>Límite productos</Label>
-                                <Input
+                                <AdminInput
                                     name="maxHomepageItems"
                                     type="number"
                                     min={1}
@@ -256,7 +256,7 @@ export function CollectionForm({ collectionToEdit }: Props) {
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
                                 <Label>Fecha de inicio</Label>
-                                <Input
+                                <AdminInput
                                     name="startsAt"
                                     type="datetime-local"
                                     defaultValue={toDatetimeLocal(collectionToEdit?.startsAt)}
@@ -265,7 +265,7 @@ export function CollectionForm({ collectionToEdit }: Props) {
                             </div>
                             <div className="space-y-2">
                                 <Label>Fecha de fin</Label>
-                                <Input
+                                <AdminInput
                                     name="endsAt"
                                     type="datetime-local"
                                     defaultValue={toDatetimeLocal(collectionToEdit?.endsAt)}
@@ -277,7 +277,7 @@ export function CollectionForm({ collectionToEdit }: Props) {
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
                                 <Label>Etiqueta badge <span className="text-text-tertiary text-xs select-none">Ej: 20% OFF</span></Label>
-                                <Input
+                                <AdminInput
                                     name="badgeLabel"
                                     defaultValue={collectionToEdit?.badgeLabel ?? ""}
                                     placeholder="20% OFF"
@@ -287,7 +287,7 @@ export function CollectionForm({ collectionToEdit }: Props) {
                             <div className="space-y-2">
                                 <Label>Color badge</Label>
                                 <div className="flex gap-2">
-                                    <Input
+                                    <AdminInput
                                         type="color"
                                         name="badgeColor"
                                         value={badgeColor}
@@ -295,7 +295,7 @@ export function CollectionForm({ collectionToEdit }: Props) {
                                         disabled={isPending}
                                         className="w-12 h-10 p-1 cursor-pointer shrink-0 border border-border-primary bg-transparent"
                                     />
-                                    <Input
+                                    <AdminInput
                                         type="text"
                                         value={badgeColor}
                                         onChange={(e) => setBadgeColor(e.target.value)}
@@ -315,7 +315,7 @@ export function CollectionForm({ collectionToEdit }: Props) {
 
                     <div className="space-y-2">
                         <Label>Título SEO <span className="text-text-tertiary text-xs select-none">(máx. 60 caracteres)</span></Label>
-                        <Input
+                        <AdminInput
                             name="seoTitle"
                             defaultValue={collectionToEdit?.seoTitle ?? ""}
                             maxLength={60}
@@ -325,7 +325,7 @@ export function CollectionForm({ collectionToEdit }: Props) {
 
                     <div className="space-y-2">
                         <Label>Descripción SEO <span className="text-text-tertiary text-xs select-none">(máx. 160 caracteres)</span></Label>
-                        <Textarea
+                        <AdminTextarea
                             name="seoDescription"
                             defaultValue={collectionToEdit?.seoDescription ?? ""}
                             maxLength={160}
@@ -373,7 +373,6 @@ export function CollectionForm({ collectionToEdit }: Props) {
                     <Button
                         type="submit"
                         disabled={isPending}
-                        className="bg-action-cta hover:bg-action-cta-hover text-action-cta-foreground font-bold px-6"
                     >
                         {isPending
                             ? "Guardando..."

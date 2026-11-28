@@ -44,7 +44,7 @@ export default function ProductResultsPurchase({ dataProducts }: ProductResultsP
 
     return (
         <div ref={containerRef} className="relative mt-1 w-full max-w-3xl mx-auto">
-            <ul className="absolute z-10 w-full bg-white border border-border-primary rounded-md shadow-lg max-h-80 overflow-auto">
+            <ul className="absolute z-10 w-full bg-surface-primary border border-border-primary rounded-md shadow-lg max-h-80 overflow-auto">
                 {dataProducts.map((product) => (
                     <li
                         key={product._id}

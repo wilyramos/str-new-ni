@@ -291,7 +291,7 @@ export default function ClaimForm() {
                     <Button
                         type="submit"
                         disabled={isPending}
-                        className="w-full sm:w-auto bg-action-cta hover:bg-action-cta-hover text-action-cta-foreground font-bold px-8 h-11 rounded-[var(--radius-sm)]"
+                        className="w-full sm:w-auto bg-brand-accent hover:bg-brand-accent-dark text-text-inverse font-bold px-8 h-11 rounded-[var(--radius-sm)]"
                     >
                         {isPending ? "Registrando Reclamación..." : "Enviar Reclamación Oficial"}
                     </Button>

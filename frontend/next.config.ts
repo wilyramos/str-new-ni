@@ -11,7 +11,12 @@ const nextConfig: NextConfig = {
       {
         protocol: "https",
         hostname: "www.gophone.pe",
-      }
+      },
+      // Fotos del catálogo de demostración (backend/src/seeds/demo-catalog.data.ts)
+      {
+        protocol: "https",
+        hostname: "images.unsplash.com",
+      },
     ]
   },
 

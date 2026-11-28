@@ -23,13 +23,6 @@ export const routes = {
 
     // Para un producto específico
     product: (slug: string) => `/producto/${slug}`,
-    
-    // Para contacto
-    whatsapp: (productName?: string) => {
-        const phone = "51927870159"; // Tu número
-        const text = productName 
-            ? `Hola, estoy interesado en el producto: ${productName}`
-            : `Hola, tengo una consulta sobre la tienda.`;
-        return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
-    }
+
+    // WhatsApp: usar whatsappLink() de features/store-settings (número configurable en el panel).
 };

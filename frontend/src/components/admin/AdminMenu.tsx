@@ -12,7 +12,7 @@ import type { User } from "@/features/user/schemas/user.schema";
 
 export default function AdminMenu({ user }: { user: User }) {
     return (
-        <Popover className="relative rounded-2xl">
+        <Popover className="relative rounded-lg">
             <PopoverButton className="inline-flex items-center justify-center p-2  transition duration-150 rounded-lg">
                 <SlOptionsVertical className="w-4 h-4 text-text-tertiary" />
             </PopoverButton>
@@ -28,7 +28,7 @@ export default function AdminMenu({ user }: { user: User }) {
                 leaveTo="opacity-0 scale-95"
             >
                 <PopoverPanel
-                    className="fixed bottom-15 left-5 mb-3  bg-white rounded-2xl ring-1 ring-black/10 p-4"
+                    className="fixed bottom-15 left-5 mb-3  bg-surface-primary rounded-lg ring-1 ring-black/10 p-4"
                 >
                     <div className="text-sm text-text-secondary">
                         <ul className="space-y-2">

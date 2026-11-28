@@ -59,7 +59,6 @@ export const updatePageSchema = createPageSchema.extend({
 // Inferencia de tipos nativos a partir de los Schemas de Zod
 export type CreatePageInput = z.infer<typeof createPageSchema>;
 export type UpdatePageInput = z.infer<typeof updatePageSchema>;
-export type SeoInput = z.infer<typeof seoSchema>;
 
 /**
  * Estructura estándar para el manejo del estado del formulario (Server Actions + useActionState)

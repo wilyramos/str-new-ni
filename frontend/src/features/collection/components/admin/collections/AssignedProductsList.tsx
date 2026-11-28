@@ -108,7 +108,7 @@ export default function AssignedProductsList({
                                     {product.stock !== undefined && (
                                         <span className={cn(
                                             "font-semibold",
-                                            product.stock === 0 ? "text-status-error" : "text-success"
+                                            product.stock === 0 ? "text-status-error" : "text-status-success-text"
                                         )}>
                                             {product.stock === 0 ? "Sin stock" : `${product.stock} uds`}
                                         </span>

@@ -1,7 +1,7 @@
 // File: frontend/components/admin/products/ProductVariantsForm.tsx
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import type { Variant, ProductWithCategory } from "@/features/product/schemas/product.schema";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -35,11 +35,14 @@ interface CategoryAttr {
 interface Props {
     product?: ProductWithCategory;
     categoryAttributes: CategoryAttr[];
+    /** Recibe la suma de stock de todas las variantes (el stock del producto se calcula así). */
+    onStockTotalChange?: (total: number) => void;
 }
 
 export default function ProductVariantsForm({
     product,
-    categoryAttributes
+    categoryAttributes,
+    onStockTotalChange,
 }: Props) {
     const variantAttributes = categoryAttributes.filter((attr) => attr.isVariant);
 
@@ -47,6 +50,11 @@ export default function ProductVariantsForm({
     const [errors, setErrors] = useState<string[]>([]);
     const [openItems, setOpenItems] = useState<string[]>([]);
     const [sortMethod, setSortMethod] = useState<string>("default");
+
+    useEffect(() => {
+        onStockTotalChange?.(variants.reduce((sum, v) => sum + (Number(v.stock) || 0), 0));
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- solo cuando cambian las variantes
+    }, [variants]);
 
     const getValidationErrors = (currentVariants: Variant[]) => {
         const newErrors: string[] = [];
@@ -214,7 +222,7 @@ export default function ProductVariantsForm({
                             value={variant._id!}
                             className={`border rounded-sm px-3 overflow-hidden transition-colors outline-none ${isIncomplete ? "bg-status-error/3 border-status-error/20" : "bg-surface-primary border-border-primary/60"}`}
                         >
-                            <AccordionTrigger className="hover:no-underline py-3.5 outline-none focus-visible:text-action-cta">
+                            <AccordionTrigger className="hover:no-underline py-3.5 outline-none focus-visible:text-brand-accent">
                                 <div className="flex w-full items-center justify-between gap-4">
                                     <div className="flex items-center gap-3">
                                         <div className="w-8 h-8 rounded-sm bg-surface-secondary flex items-center justify-center border border-border-primary/40 overflow-hidden relative">
@@ -351,7 +359,7 @@ export default function ProductVariantsForm({
                     variant="outline"
                     className="flex-1 h-10 gap-1.5 border-dashed border border-border-primary/80 font-bold uppercase text-xs rounded-sm cursor-pointer hover:bg-surface-secondary/40"
                 >
-                    <Plus className="w-4 h-4 text-action-cta" /> <span>Añadir Nueva Variante</span>
+                    <Plus className="w-4 h-4 text-brand-accent" /> <span>Añadir Nueva Variante</span>
                 </Button>
             </div>
 

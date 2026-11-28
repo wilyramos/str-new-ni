@@ -11,8 +11,8 @@ import {
     type ValidateCouponItem,
     type ValidateCouponResponse,
     type EvaluateAutomaticResponse,
-    type DiscountAnalyticsResponse,
 } from "@/features/discount/schemas/discount.schema";
+import { revalidateCatalog } from "@/features/product/catalog-cache";
 
 export type ActionState<T = unknown> = {
     ok: boolean;
@@ -103,6 +103,7 @@ export async function createDiscountAction(
     try {
         await discountService.createDiscount(validation.data, token);
         revalidatePath("/admin/discounts");
+        revalidateCatalog();
         return { ok: true, message: "Promoción creada exitosamente." };
     } catch (err) {
         const msg = err instanceof Error ? err.message : "Error al guardar la promoción.";
@@ -117,6 +118,7 @@ export async function toggleDiscountStatusAction(id: string): Promise<ActionStat
     try {
         const updated = await discountService.toggleStatus(id, token);
         revalidatePath("/admin/discounts");
+        revalidateCatalog();
         return {
             ok: true,
             message: `Promoción '${updated.title}' ${updated.isActive ? "activada" : "desactivada"} correctamente.`,
@@ -134,6 +136,7 @@ export async function deleteDiscountAction(id: string): Promise<ActionState<null
     try {
         await discountService.deleteDiscount(id, token);
         revalidatePath("/admin/discounts");
+        revalidateCatalog();
         return { ok: true, message: "Descuento eliminado correctamente." };
     } catch (err) {
         const msg = err instanceof Error ? err.message : "Error al eliminar descuento.";
@@ -165,21 +168,6 @@ export async function validateCouponAction(
         return { ok: true, data: result };
     } catch (err) {
         const message = err instanceof Error ? err.message : "Error al validar el cupón.";
-        return { ok: false, error: message };
-    }
-}
-
-export async function getDiscountAnalyticsAction(
-    code: string
-): Promise<ActionState<DiscountAnalyticsResponse>> {
-    const token = await getTokenOptional();
-    if (!token) return { ok: false, error: "No autorizado." };
-
-    try {
-        const analytics = await discountService.getDiscountAnalytics(code, token);
-        return { ok: true, data: analytics };
-    } catch (err) {
-        const message = err instanceof Error ? err.message : "Error al obtener reporte del cupón.";
         return { ok: false, error: message };
     }
 }

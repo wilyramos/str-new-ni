@@ -26,7 +26,7 @@ export default function ResolveForm({ claim }: ResolveFormProps) {
     const [state, formAction, isPending] = useActionState(resolveActionWithId, initialState);
 
     return (
-        <form action={formAction} className="space-y-4 bg-white border p-4 rounded-lg">
+        <form action={formAction} className="space-y-4 bg-surface-primary border p-4 rounded-lg">
             {state.message && (
                 <ErrorMessage variant={state.success ? "success" : "error"} mode="banner">
                     {state.message}

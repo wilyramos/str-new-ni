@@ -4,9 +4,9 @@ import { getProductsByAdmin } from "@/features/product/services/product-catalog.
 import { getAllSubcategories } from "@/features/category/services/category-v3.service";
 import { getBrands } from "@/features/brand/services/brands";
 
-import AdminPageWrapper from "@/components/admin/AdminPageWrapper";
+import AdminListPage from "@/components/admin/ui/page/AdminListPage";
 import AddProductButton from "@/features/product/components/admin/products/list/AddProductButton";
-import ProductsFilters from "@/features/product/components/admin/products/list/ProductsFilters";
+import AdminFilters from "@/components/admin/ui/filters/AdminFilters";
 import ProductsTable from "@/features/product/components/admin/products/list/ProductsTable";
 import PaginationBanner from "@/components/shared/PaginationBanner";
 
@@ -101,31 +101,59 @@ export default async function ProductsPage({ searchParams }: PageProps) {
      * ────────────────────────────────────────────────────────────────
      */
     return (
-        <AdminPageWrapper
+        <AdminListPage
             title="Productos"
-            showBackButton={false}
+            description="Catálogo completo: precios, stock y estado de publicación."
+            count={totalProducts}
             actions={<AddProductButton />}
-        >
-            <div className="space-y-5">
-                {/* Componente de Filtros */}
-                <ProductsFilters
-                    filters={{
-                        nombre: params.nombre,
-                        sku: params.sku,
-                        barcode: params.barcode,
-                        sort: params.sort,
-                        brand: params.brand,
-                        isActive: params.isActive,
-                        category: params.category,
-                    }}
-                    brands={brands}
-                    categories={categories}
+            filters={
+                <AdminFilters
+                    fields={[
+                        { kind: "search", param: "nombre", placeholder: "Buscar por nombre", initial: params.nombre },
+                        {
+                            kind: "select",
+                            param: "category",
+                            label: "Categoría",
+                            allLabel: "Todas las categorías",
+                            options: categories.map((c) => ({ value: c._id, label: c.nombre })),
+                            initial: params.category,
+                        },
+                        {
+                            kind: "select",
+                            param: "brand",
+                            label: "Marca",
+                            allLabel: "Todas las marcas",
+                            options: brands.map((b) => ({ value: b._id, label: b.nombre })),
+                            initial: params.brand,
+                        },
+                        {
+                            kind: "select",
+                            param: "isActive",
+                            label: "Estado",
+                            allLabel: "Todos los estados",
+                            options: [
+                                { value: "true", label: "Activos" },
+                                { value: "false", label: "Inactivos" },
+                            ],
+                            initial: params.isActive,
+                        },
+                        {
+                            kind: "select",
+                            param: "sort",
+                            label: "Ordenar",
+                            allLabel: "Más recientes",
+                            options: [
+                                { value: "precio-asc", label: "Precio: menor a mayor" },
+                                { value: "precio-desc", label: "Precio: mayor a menor" },
+                                { value: "stock-asc", label: "Stock: menor a mayor" },
+                                { value: "stock-desc", label: "Stock: mayor a menor" },
+                            ],
+                            initial: params.sort,
+                        },
+                    ]}
                 />
-
-                {/* Tabla de Productos */}
-                <ProductsTable products={productsToShow} />
-
-                {/* Banner de Paginación Avanzada */}
+            }
+            pagination={
                 <PaginationBanner
                     currentPage={page}
                     totalPages={totalPages}
@@ -135,7 +163,9 @@ export default async function ProductsPage({ searchParams }: PageProps) {
                     pathname="/admin/products"
                     limitOptions={[10, 25, 50, 100]}
                 />
-            </div>
-        </AdminPageWrapper>
+            }
+        >
+            <ProductsTable products={productsToShow} />
+        </AdminListPage>
     );
 }

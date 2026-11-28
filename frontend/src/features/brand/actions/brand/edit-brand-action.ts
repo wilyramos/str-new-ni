@@ -5,6 +5,7 @@ import getToken from "@/auth/token";
 import { ErrorResponse } from "@/schemas/common";
 import { updateBrandSchema } from "@/features/brand/schemas/brands";
 import { revalidatePath, revalidateTag } from "next/cache"; // Agrupado en una sola línea
+import { revalidateCatalog } from "@/features/product/catalog-cache";
 
 export type ActionStateType = { errors: string[]; success: string };
 
@@ -42,7 +43,8 @@ export async function editBrandAction(
 
         // 1. Limpia la vista en el panel de control
         revalidatePath("/admin/brands");
-                revalidateTag("brands-storefront"); 
+        revalidateTag("brands-storefront");
+        revalidateCatalog();
 
         return { errors: [], success: "Marca actualizada correctamente" };
     } catch {

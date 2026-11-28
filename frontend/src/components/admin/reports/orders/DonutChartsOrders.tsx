@@ -14,7 +14,7 @@ export default function DonutChartsOrders({ data }: { data: TOrdersByStatus[] })
     }));
 
     return (
-        <div className="p-4 bg-white ">
+        <div className="p-4 bg-surface-primary ">
             <h3 className="text-sm font-semibold text-text-secondary mb-1">
                 Órdenes por Estado
             </h3>

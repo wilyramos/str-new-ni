@@ -54,7 +54,7 @@ export default function CollectionSidebar({ filters }: Props) {
         "flex items-center gap-3 px-3 py-2.5 rounded-xl cursor-pointer transition-all duration-300 ease-out hover:bg-surface-secondary";
 
     const checkboxClass =
-        "w-4 h-4 rounded-[4px] border-border-strong/50 data-[state=checked]:bg-brand-primary data-[state=checked]:border-brand-primary text-white focus-visible:ring-offset-0 focus-visible:ring-0 transition-all duration-300 shadow-sm";
+        "w-4 h-4 rounded-[4px] border-border-strong/50 data-[state=checked]:bg-brand-primary data-[state=checked]:border-brand-primary text-white focus-visible:ring-offset-0 focus-visible:ring-0 transition-all duration-300 ";
 
     return (
         <div className="w-full pb-20 select-none bg-surface-primary text-text-primary pr-2">

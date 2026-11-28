@@ -7,7 +7,6 @@ import {
   Spread,
   DOMConversionMap,
   DOMConversionOutput,
-  LexicalNode,
 } from "lexical";
 
 export type SerializedImageNode = Spread<
@@ -94,8 +93,4 @@ export class ImageNode extends DecoratorNode<React.ReactElement> {
 
 export function $createImageNode(src: string, alt: string): ImageNode {
   return new ImageNode(src, alt);
-}
-
-export function $isImageNode(node: LexicalNode | null | undefined): node is ImageNode {
-  return node instanceof ImageNode;
 }

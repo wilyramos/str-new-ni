@@ -1,36 +1,37 @@
 import { ShieldCheck, Undo2, PackageCheck, AlertCircle } from "lucide-react";
 import { FaWhatsapp, FaEnvelope } from "react-icons/fa";
 import type { Metadata } from "next";
-import { H1, H2, H3, Lead, Muted } from "@/components/ui/typography";
+import { H2, H3, Muted } from "@/components/ui/typography";
+import { getStoreSettings } from "@/features/store-settings/services/store-settings.service";
+import { displayPhone, supportEmail, whatsappLink } from "@/features/store-settings/utils/store-settings.utils";
+import { getPublicPage } from "@/features/page/public/public-page.service";
+import { CmsSection, cmsPageMetadata } from "@/features/page/public/CmsPage";
+import PageHeader from "@/components/layout/PageHeader";
 
-export const metadata: Metadata = {
-    title: "Garantías y Devoluciones | Gophone",
-    description: "Consulta las políticas de garantías y devoluciones de Gophone. Conoce los plazos y requisitos.",
-    alternates: { canonical: "https://gophone.pe/hc/garantias-y-devoluciones" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+    const cmsPage = await getPublicPage("garantias-y-devoluciones");
+    if (cmsPage) return cmsPageMetadata(cmsPage);
+    const storeName = (await getStoreSettings()).identity.storeName;
+    return {
+        title: "Garantías y Devoluciones",
+        description: `Consulta las políticas de garantías y devoluciones de ${storeName}. Conoce los plazos y requisitos.`,
+        alternates: { canonical: "/hc/garantias-y-devoluciones" },
+    };
+}
 
-export default function GarantiasDevolucionesPage() {
+export default async function GarantiasDevolucionesPage() {
+    // Contenido editable en Panel → Páginas (slug "garantias-y-devoluciones"). Sin página activa: texto por defecto.
+    const cmsPage = await getPublicPage("garantias-y-devoluciones");
+    if (cmsPage) return <CmsSection page={cmsPage} breadcrumbs={[{ label: "Centro de ayuda", href: "/hc" }]} />;
+
+    const settings = await getStoreSettings();
+    const waHref = whatsappLink(settings);
+    const email = supportEmail(settings);
     return (
-        <section className="max-w-4xl mx-auto px-4 py-12 md:py-16 select-none bg-surface-primary text-text-primary">
+        <section className="max-w-4xl">
             
             {/* --- CABECERA EDITORIAL --- */}
-            <header className="mb-14 text-start">
-                <div className="inline-flex items-center gap-2 border-l-2 border-action-cta pl-2.5 py-0.5 mb-5">
-                    <ShieldCheck size={12} className="text-action-cta" />
-                    <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-action-cta">
-                        Compromiso de Calidad
-                    </span>
-                </div>
-                <H1 className="text-3xl md:text-5xl font-black tracking-tight leading-[1.1] mb-2">
-                    Garantía y Devoluciones.
-                </H1>
-                <Lead className="text-lg md:text-2xl font-medium text-text-tertiary mb-4">
-                    Transparencia en cada paso.
-                </Lead>
-                <Muted className="text-sm md:text-base text-text-tertiary max-w-2xl font-medium leading-relaxed mt-4">
-                    En GoPhone, tu tranquilidad es lo primero. Hemos diseñado nuestras políticas para proteger tu inversión y asegurar que siempre recibas lo mejor de la tecnología.
-                </Muted>
-            </header>
+            <PageHeader title="Garantías y devoluciones" subtitle="Transparencia en cada paso: plazos, condiciones y cómo solicitarlo." breadcrumbs={[{ label: "Centro de ayuda", href: "/hc" }]} />
 
             <div className="grid gap-6">
                 
@@ -59,20 +60,20 @@ export default function GarantiasDevolucionesPage() {
                 <div className="grid md:grid-cols-2 gap-4">
                     <div className="bg-surface-primary border border-border-primary/60 rounded-sm p-6 md:p-8">
                         <H3 className="text-sm font-bold mb-4 flex items-center gap-2 tracking-tight">
-                            <PackageCheck className="text-action-cta" size={16} />
+                            <PackageCheck className="text-brand-accent" size={16} />
                             Requisitos básicos
                         </H3>
                         <ul className="space-y-3 text-xs md:text-sm text-text-tertiary font-medium">
                             <li className="flex gap-2">
-                                <span className="text-action-cta">•</span>
+                                <span className="text-brand-accent">•</span>
                                 Producto sin señales de uso o manipulación.
                             </li>
                             <li className="flex gap-2">
-                                <span className="text-action-cta">•</span>
+                                <span className="text-brand-accent">•</span>
                                 Caja, sellos y accesorios originales al 100%.
                             </li>
                             <li className="flex gap-2">
-                                <span className="text-action-cta">•</span>
+                                <span className="text-brand-accent">•</span>
                                 Presentar comprobante de pago.
                             </li>
                         </ul>
@@ -112,7 +113,7 @@ export default function GarantiasDevolucionesPage() {
                             "Tras la validación, procesamos tu cambio o reembolso."
                         ].map((text, i) => (
                             <div key={i} className="space-y-1.5">
-                                <span className="text-action-cta font-bold text-base">0{i + 1}</span>
+                                <span className="text-brand-accent font-bold text-base">0{i + 1}</span>
                                 <Muted className="text-xs text-text-tertiary leading-relaxed font-medium">{text}</Muted>
                             </div>
                         ))}
@@ -127,14 +128,18 @@ export default function GarantiasDevolucionesPage() {
                     </div>
                     
                     <div className="flex flex-wrap gap-2.5">
-                        <a href="https://wa.me/51927870159" className="flex items-center gap-2 px-4 py-2 bg-surface-primary border border-border-primary/80 rounded-full text-[11px] font-bold text-text-primary hover:bg-surface-secondary transition-colors outline-none">
-                            <FaWhatsapp className="text-status-success-text" size={14} />
-                            +51 925 054 636
-                        </a>
-                        <a href="mailto:contacto@gophone.pe" className="flex items-center gap-2 px-4 py-2 bg-surface-primary border border-border-primary/80 rounded-full text-[11px] font-bold text-text-primary hover:bg-surface-secondary transition-colors outline-none">
-                            <FaEnvelope className="text-text-tertiary" size={12} />
-                            ventas@gophone.pe
-                        </a>
+                        {waHref && (
+                            <a href={waHref} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-4 py-2 bg-surface-primary border border-border-primary/80 rounded-full text-[11px] font-bold text-text-primary hover:bg-surface-secondary transition-colors outline-none">
+                                <FaWhatsapp className="text-status-success-text" size={14} />
+                                {displayPhone(settings)}
+                            </a>
+                        )}
+                        {email && (
+                            <a href={`mailto:${email}`} className="flex items-center gap-2 px-4 py-2 bg-surface-primary border border-border-primary/80 rounded-full text-[11px] font-bold text-text-primary hover:bg-surface-secondary transition-colors outline-none">
+                                <FaEnvelope className="text-text-tertiary" size={12} />
+                                {email}
+                            </a>
+                        )}
                     </div>
                 </section>
             </div>

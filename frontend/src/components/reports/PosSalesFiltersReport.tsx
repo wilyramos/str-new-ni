@@ -15,7 +15,7 @@ export default function PosSalesFiltersReport() {
     const pathname = usePathname();
 
     return (
-        <div className="p-4 bg-white border-b">
+        <div className="p-4 bg-surface-primary border-b">
            
             <header className="flex flex-col sm:flex-row sm:items-end justify-end mb-4 gap-4">
                 {/* <HeadingH2>Reportes de Ventas</HeadingH2> */}

@@ -60,7 +60,7 @@ export default function BarcodeInput({
                     <button
                         type="button"
                         onClick={() => setIsScannerOpen(true)}
-                        className="absolute right-2 text-action-cta hover:text-action-cta/80 transition-colors cursor-pointer"
+                        className="absolute right-2 text-brand-accent hover:text-brand-accent/80 transition-colors cursor-pointer"
                         title="Escanear con cámara"
                     >
                         <Camera className="w-4 h-4" />
@@ -93,11 +93,11 @@ export default function BarcodeInput({
                     <button
                         type="button"
                         onClick={() => setIsScannerOpen(true)}
-                        className="h-10 px-3 bg-action-cta/10 hover:bg-action-cta/20 border border-action-cta/30 rounded transition-colors flex items-center gap-2"
+                        className="h-10 px-3 bg-brand-accent/10 hover:bg-brand-accent/20 border border-brand-accent/30 rounded transition-colors flex items-center gap-2"
                         title="Escanear código de barras con cámara"
                         aria-label="Escanear código de barras"
                     >
-                        <Camera className="w-4 h-4 text-action-cta" />
+                        <Camera className="w-4 h-4 text-brand-accent" />
                     </button>
                 </div>
             </div>

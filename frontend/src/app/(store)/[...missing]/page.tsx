@@ -1,18 +1,21 @@
+// File: frontend/src/app/(store)/[...missing]/page.tsx
 import Link from "next/link";
+import PageContainer from "@/components/layout/PageContainer";
 
 export default function NotFoundPage() {
     return (
-        <div className="flex flex-col items-center justify-center text-center px-6 pt-10">
-            <h1 className="text-4xl font-bold text-text-secondary">404 - Página no encontrada</h1>
-            <p className="text-text-tertiary mt-3 max-w-md">
-                Lo sentimos, no pudimos encontrar la página que estás buscando.
-            </p>
-            <Link
-                href="/"
-                className="mt-6 inline-block bg-brand-primary text-white px-5 py-2 rounded-md hover:bg-surface-inverse transition-colors"
-            >
-                Volver al inicio
-            </Link>
-        </div>
+        <PageContainer className="flex flex-col items-center py-20 text-center">
+            <p className="text-sm font-medium text-text-tertiary">Error 404</p>
+            <h1 className="mt-2 text-2xl font-semibold tracking-tight text-text-primary md:text-[32px]">No encontramos esta página</h1>
+            <p className="mt-3 max-w-md text-sm text-text-secondary">Puede que el enlace sea antiguo o que la página se haya movido.</p>
+            <div className="mt-8 flex flex-wrap justify-center gap-2">
+                <Link href="/" className="inline-flex h-11 items-center rounded-lg bg-button-primary-bg px-6 text-sm font-medium text-button-primary-text hover:bg-button-primary-hover">
+                    Volver al inicio
+                </Link>
+                <Link href="/catalogo" className="inline-flex h-11 items-center rounded-lg border border-border-primary px-6 text-sm font-medium text-text-primary hover:border-text-primary">
+                    Ver catálogo
+                </Link>
+            </div>
+        </PageContainer>
     );
 }

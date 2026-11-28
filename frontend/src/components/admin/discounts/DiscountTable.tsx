@@ -2,169 +2,125 @@
 
 "use client";
 
-import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
+import { Eye } from "lucide-react";
 import { type DiscountResponse } from "@/features/discount/schemas/discount.schema";
 import DiscountToggleStatusButton from "./DiscountToggleStatusButton";
 import DiscountDeleteButton from "./DiscountDeleteButton";
-import { Button } from "@/components/ui/button";
-import { Eye } from "lucide-react";
-import Link from "next/link";
+import AdminTable, { type AdminTableColumn } from "@/components/admin/ui/table/AdminTable";
+import AdminRowActions from "@/components/admin/ui/table/AdminRowActions";
+import AdminStatusBadge from "@/components/admin/ui/table/AdminStatusBadge";
 
 interface Props {
     discounts: DiscountResponse[];
 }
 
-export default function DiscountTable({ discounts }: Props) {
-    const formatValor = (disc: DiscountResponse) => {
-        if (disc.type === "BUY_X_GET_Y") {
-            const buy = disc.bxgyConfig?.buyQuantity ?? "X";
-            const get = disc.bxgyConfig?.getQuantity ?? "Y";
-            return `Compra ${buy} Obtén ${get}`;
-        }
-        if (disc.type === "FREE_SHIPPING") {
-            return "Envío Gratis";
-        }
-        if (disc.type === "PERCENTAGE") {
-            return `${disc.value}%`;
-        }
-        return `S/ ${disc.value.toFixed(2)}`;
-    };
-
-    if (discounts.length === 0) {
-        return (
-            <div className="py-12 text-center text-text-tertiary text-sm">
-                No se encontraron cupones o promociones registradas.
-            </div>
-        );
+function formatValor(disc: DiscountResponse) {
+    if (disc.type === "BUY_X_GET_Y") {
+        const buy = disc.bxgyConfig?.buyQuantity ?? "X";
+        const get = disc.bxgyConfig?.getQuantity ?? "Y";
+        return `Compra ${buy} · obtén ${get}`;
     }
+    if (disc.type === "FREE_SHIPPING") return "Envío gratis";
+    if (disc.type === "PERCENTAGE") return `${disc.value}%`;
+    return `S/ ${disc.value.toFixed(2)}`;
+}
+
+export default function DiscountTable({ discounts }: Props) {
+    const columns: AdminTableColumn<DiscountResponse>[] = [
+        {
+            key: "promocion",
+            header: "Promoción",
+            cell: (disc) => (
+                <div className="flex min-w-0 flex-col gap-1">
+                    <span className="font-semibold text-text-primary">{disc.title}</span>
+                    <div className="flex items-center gap-2">
+                        {disc.appliesVia === "AUTOMATIC" ? (
+                            <AdminStatusBadge label="Automático" tone="info" />
+                        ) : (
+                            <code className="select-all rounded bg-surface-secondary px-1.5 py-0.5 font-mono text-xs font-bold text-text-primary">
+                                {disc.code}
+                            </code>
+                        )}
+                        {disc.description && (
+                            <span className="line-clamp-1 text-xs text-text-tertiary">{disc.description}</span>
+                        )}
+                    </div>
+                </div>
+            ),
+        },
+        {
+            key: "valor",
+            header: "Valor",
+            hideBelow: "md",
+            cell: (disc) => <span className="font-mono text-xs font-bold">{formatValor(disc)}</span>,
+        },
+        {
+            key: "minimo",
+            header: "Monto mínimo",
+            hideBelow: "lg",
+            cell: (disc) => (
+                <span className="font-mono text-xs">
+                    {disc.minPurchaseAmount > 0 ? `S/ ${disc.minPurchaseAmount.toFixed(2)}` : "Sin mínimo"}
+                </span>
+            ),
+        },
+        {
+            key: "usos",
+            header: "Usos",
+            align: "center",
+            hideBelow: "md",
+            cell: (disc) => (
+                <span className="font-mono text-xs">
+                    {disc.currentUsageCount} / {disc.usageLimitTotal ?? "∞"}
+                </span>
+            ),
+        },
+        {
+            key: "vigencia",
+            header: "Vigencia",
+            hideBelow: "lg",
+            cell: (disc) => (
+                <div className="flex flex-col font-mono text-[11px] text-text-tertiary">
+                    <span>Desde {new Date(disc.startDate).toLocaleDateString("es-PE")}</span>
+                    <span>
+                        Hasta{" "}
+                        {disc.endDate ? new Date(disc.endDate).toLocaleDateString("es-PE") : "sin expiración"}
+                    </span>
+                </div>
+            ),
+        },
+        {
+            key: "estado",
+            header: "Estado",
+            align: "center",
+            cell: (disc) => (
+                <AdminStatusBadge label={disc.isActive ? "Activo" : "Inactivo"} tone={disc.isActive ? "success" : "muted"} />
+            ),
+        },
+        {
+            key: "acciones",
+            header: "Acciones",
+            align: "right",
+            cell: (disc) => (
+                <div className="flex items-center justify-end gap-1">
+                    <AdminRowActions
+                        actions={[
+                            { kind: "link", label: "Ver detalle", icon: <Eye size={16} />, href: `/admin/discounts/${disc._id}` },
+                        ]}
+                    />
+                    <DiscountToggleStatusButton id={disc._id} isActive={disc.isActive} />
+                    <DiscountDeleteButton id={disc._id} title={disc.title} />
+                </div>
+            ),
+        },
+    ];
 
     return (
-        <Table>
-            <TableHeader>
-                <TableRow>
-                    <TableHead>Promoción / Aplicación</TableHead>
-                    <TableHead>Tipo / Valor</TableHead>
-                    <TableHead>Monto Mínimo</TableHead>
-                    <TableHead>Usos</TableHead>
-                    <TableHead>Vigencia</TableHead>
-                    <TableHead>Estado</TableHead>
-                    <TableHead className="text-right">Acciones</TableHead>
-                </TableRow>
-            </TableHeader>
-            <TableBody>
-                {discounts.map((disc) => {
-                    const isAutomatic = disc.appliesVia === "AUTOMATIC";
-
-                    return (
-                        <TableRow key={disc._id}>
-                            {/* Promoción y Método de aplicación */}
-                            <TableCell>
-                                <div className="flex flex-col space-y-1">
-                                    <span className="font-semibold text-sm text-text-primary">
-                                        {disc.title}
-                                    </span>
-
-                                    <div className="flex items-center gap-2">
-                                        {isAutomatic ? (
-                                            <Badge variant="secondary" className="text-[10px]">
-                                                Automático
-                                            </Badge>
-                                        ) : (
-                                            <code className="font-mono text-xs font-bold bg-surface-secondary px-1.5 py-0.5 rounded text-text-primary select-all">
-                                                {disc.code}
-                                            </code>
-                                        )}
-                                        {disc.description && (
-                                            <span className="text-xs text-text-tertiary line-clamp-1">
-                                                {disc.description}
-                                            </span>
-                                        )}
-                                    </div>
-                                </div>
-                            </TableCell>
-
-                            {/* Valor del descuento */}
-                            <TableCell>
-                                <span className="font-mono font-bold text-xs">
-                                    {formatValor(disc)}
-                                </span>
-                            </TableCell>
-
-                            {/* Condición mínima de compra */}
-                            <TableCell>
-                                <span className="text-xs font-mono">
-                                    {disc.minPurchaseAmount > 0
-                                        ? `Min S/ ${disc.minPurchaseAmount.toFixed(2)}`
-                                        : "Sin mínimo"}
-                                </span>
-                            </TableCell>
-
-                            {/* Contador de usos */}
-                            <TableCell>
-                                <span className="font-mono text-xs">
-                                    {disc.currentUsageCount} / {disc.usageLimitTotal ?? "∞"}
-                                </span>
-                            </TableCell>
-
-                            {/* Fechas de vigencia */}
-                            <TableCell>
-                                <div className="flex flex-col text-[11px] font-mono text-text-tertiary">
-                                    <span>
-                                        Desde: {new Date(disc.startDate).toLocaleDateString("es-PE")}
-                                    </span>
-                                    <span>
-                                        Hasta:{" "}
-                                        {disc.endDate
-                                            ? new Date(disc.endDate).toLocaleDateString("es-PE")
-                                            : "Sin expiración"}
-                                    </span>
-                                </div>
-                            </TableCell>
-
-                            {/* Estado activo/inactivo */}
-                            <TableCell>
-                                <Badge variant={disc.isActive ? "default" : "outline"}>
-                                    {disc.isActive ? "Activo" : "Inactivo"}
-                                </Badge>
-                            </TableCell>
-
-
-                            <TableCell className="text-right">
-                                <div className="flex items-center justify-end gap-1.5">
-                                    {/* Navegación a la página de detalle propia */}
-                                    <Link href={`/admin/discounts/${disc._id}`}>
-                                        <Button
-                                            variant="outline"
-                                            size="icon"
-                                            className="h-8 w-8 text-text-tertiary hover:text-text-primary"
-                                            title="Ver detalle de la promoción"
-                                        >
-                                            <Eye className="w-3.5 h-3.5" />
-                                        </Button>
-                                    </Link>
-
-                                    <DiscountToggleStatusButton
-                                        id={disc._id}
-                                        isActive={disc.isActive}
-                                    />
-                                    <DiscountDeleteButton
-                                        id={disc._id}
-                                        title={disc.title}
-                                    />
-                                </div>
-                            </TableCell>
-                        </TableRow>
-                    );
-                })}
-            </TableBody>
-        </Table>
+        <AdminTable
+            columns={columns}
+            rows={discounts}
+            getRowKey={(disc) => disc._id}
+            empty={{ title: "No hay cupones ni promociones", description: "Crea una promoción para empezar a aplicarla." }}
+        />
     );
 }

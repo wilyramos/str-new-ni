@@ -28,10 +28,3 @@ export const CartItemSchema = ProductSchema.pick({
 });
 
 export type CartItem = z.infer<typeof CartItemSchema>;
-
-export const CartSchema = z.object({
-    cart: z.array(CartItemSchema),
-    total: z.number(),
-});
-
-export type Cart = z.infer<typeof CartSchema>;

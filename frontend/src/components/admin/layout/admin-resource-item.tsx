@@ -26,7 +26,7 @@ export function AdminResourceItem({
   return (
     <div
       className={cn(
-        "group relative flex items-center gap-2.5 bg-white border border-border-primary/80 p-1.5 px-2 rounded-md transition-all duration-150 hover:border-border-primary hover:shadow-2xs",
+        "group relative flex items-center gap-2.5 bg-surface-primary border border-border-primary/80 p-1.5 px-2 rounded-md transition-all duration-150 hover:border-border-primary hover:shadow-2xs",
         className
       )}
     >

@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { getSession } from "@/auth/dal";
 import { inventoryService } from "@/features/inventory/services/inventory-service";
 import { AdjustStockDTOSchema, type AdjustStockDTO, type InventoryLog } from "@/features/inventory/schemas/inventory.schema";
+import { revalidateCatalog } from "@/features/product/catalog-cache";
 
 export type ActionState<T = unknown> =
     | { ok: true; message: string; data?: T; error?: never }
@@ -22,6 +23,7 @@ export async function adjustStockAction(dto: AdjustStockDTO): Promise<ActionStat
     try {
         await inventoryService.adjustStock(validation.data);
         revalidatePath("/admin/inventory");
+        revalidateCatalog();
         return { ok: true, message: "Stock actualizado y registrado en auditoría correctamente." };
     } catch (err) {
         const msg = err instanceof Error ? err.message : "Error inesperado.";

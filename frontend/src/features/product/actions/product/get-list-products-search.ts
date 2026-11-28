@@ -7,16 +7,14 @@ export const searchProductsIndex = async (query: string) => {
         return [];
     }
     try {
-        const url = `${process.env.API_URL}/products/v3/search?query=${encodeURIComponent(query)}`;
+        const url = `${process.env.API_URL}/products/v3/searchindex?query=${encodeURIComponent(query)}`;
         const req = await fetch(url);
 
         if (!req.ok) {
             return [];
         }
-        console.log("Ressss:", req);
 
         const json = await req.json();
-        console.log("json", json)
         const products = ProductListSchema.parse(json);
         return products;
     } catch (error) {

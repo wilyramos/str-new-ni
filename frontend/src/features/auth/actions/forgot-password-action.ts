@@ -1,55 +1,23 @@
-"use server"
+// File: frontend/src/features/auth/actions/forgot-password-action.ts
+"use server";
 
+import { AuthFormState, ForgotPasswordSchema, toFieldErrors } from "@/features/auth/schemas/auth";
 
-import { ForgotPasswordSchema, SuccessSchemaForgotPassword } from "@/features/auth/schemas/auth";
-import { ErrorResponseSchema } from "@/schemas/common";
+export async function forgotPassword(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
+    const values = { email: formData.get("email")?.toString() ?? "" };
+    const parsed = ForgotPasswordSchema.safeParse(values);
+    if (!parsed.success) return { fieldErrors: toFieldErrors(parsed.error), values };
 
-
-type ActionStateType = {
-    errors: string[],
-    success: string
-}
-
- 
-
-export async function forgotPassword(prevState: ActionStateType, formData: FormData) {
-   
-    const forgotPassword = ForgotPasswordSchema.safeParse({
-        email: formData.get('email')
-    })
-
-    if(!forgotPassword.success) {
-
-        return {
-
-            errors: forgotPassword.error.errors.map(error => error.message),
-            success: ""
-        }
-    }
-
-    const url = `${process.env.API_URL}/auth/v3/forgot-password`;
-    const req = await fetch(url, {
-        method: "POST",
-        body: JSON.stringify(forgotPassword.data),
-        headers: {
-            'Content-Type': 'application/json'
-        }
-    })
-
-    console.log(req)
-    const Response = await req.json()
-
-    if(!req.ok) {
-        const errorResponse = ErrorResponseSchema.parse(Response)
-        return {
-            errors: [errorResponse.message],
-            success: ""
-        }
-    }
-
-    const successResponse = SuccessSchemaForgotPassword.parse(Response)
-    return {
-        errors: [],
-        success: successResponse.message
+    try {
+        const res = await fetch(`${process.env.API_URL}/auth/v3/forgot-password`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(parsed.data),
+        });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok) return { error: json.message || "No pudimos enviar el correo.", values };
+        return { success: parsed.data.email, values };
+    } catch {
+        return { error: "No pudimos conectar con el servidor. Inténtalo de nuevo.", values };
     }
 }

@@ -17,25 +17,6 @@ export type ActionState<T = unknown> = {
   errors?: Record<string, string[]>;
 } | null;
 
-export async function getProfileUserAction(): Promise<{
-  ok: boolean;
-  data?: UserResponse;
-  error?: string;
-}> {
-  const token = await getTokenOptional();
-  if (!token) return { ok: false, error: "No autorizado. Inicie sesión." };
-
-  try {
-    const user = await userService.getProfile(token);
-    return { ok: true, data: user };
-  } catch (error) {
-    return {
-      ok: false,
-      error: error instanceof Error ? error.message : "Error al obtener perfil.",
-    };
-  }
-}
-
 export async function updateProfileUserAction(
   _prevState: ActionState<UserResponse>,
   formData: FormData

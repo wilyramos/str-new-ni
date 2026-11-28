@@ -12,7 +12,7 @@ import SubmitButtonDiscount from "./SubmitButtonDiscount";
 import DiscountSummarySidebar from "../DiscountSummarySidebar";
 
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { AdminInput } from "@/components/admin/ui/form/AdminInput";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -100,7 +100,7 @@ export default function FreeShippingForm() {
 
                         <div className="space-y-2 pt-2">
                             <Label htmlFor="title" className="text-xs font-bold">Título Promocional (Público) *</Label>
-                            <Input
+                            <AdminInput
                                 id="title"
                                 type="text"
                                 name="title"
@@ -108,7 +108,6 @@ export default function FreeShippingForm() {
                                 onChange={(e) => setTitle(e.target.value)}
                                 placeholder="Ej. Envío Gratis en compras mayores a S/ 200"
                                 required
-                                className="text-xs"
                             />
                             {state?.errors?.title && (
                                 <p className="text-xs font-medium text-status-error">
@@ -129,12 +128,11 @@ export default function FreeShippingForm() {
                     </CardHeader>
                     <CardContent className="space-y-2">
                         <Label htmlFor="effect" className="text-xs font-bold">Efecto Aplicado en el Checkout</Label>
-                        <Input
+                        <AdminInput
                             id="effect"
                             type="text"
                             value="Costo de Envío: S/ 0.00 (100% Bonificado)"
                             disabled
-                            className="text-xs bg-surface-secondary/40 cursor-not-allowed font-medium text-text-primary"
                         />
                     </CardContent>
                 </Card>

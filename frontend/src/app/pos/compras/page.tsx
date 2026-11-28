@@ -37,7 +37,7 @@ export default async function ComprasPage({ searchParams }: { searchParams: Sear
                 <HeadingH2>Compras</HeadingH2>
 
                 <div>
-                    <Link href="/pos/compras/new" className="bg-rose-600 text-white px-4 py-2 rounded-2xl hover:bg-rose-700 transition font-bold">
+                    <Link href="/pos/compras/new" className="bg-status-error text-white px-4 py-2 rounded-2xl hover:bg-status-error transition font-bold">
                         Nueva Compra
                     </Link>
                 </div>

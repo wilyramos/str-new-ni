@@ -12,8 +12,8 @@ import SubmitButtonDiscount from "./SubmitButtonDiscount";
 import DiscountSummarySidebar from "../DiscountSummarySidebar";
 
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { AdminInput } from "@/components/admin/ui/form/AdminInput";
+import { AdminField } from "@/components/admin/ui/form/AdminField";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { type DiscountAppliesVia } from "@/features/discount/schemas/discount.schema";
@@ -99,9 +99,8 @@ export default function OrderAmountForm() {
                             </label>
                         </RadioGroup>
 
-                        <div className="space-y-2 pt-2">
-                            <Label htmlFor="title" className="text-xs font-bold">Título Promocional (Público) *</Label>
-                            <Input
+                        <AdminField label={"Título Promocional (Público)"} htmlFor="title" required error={state?.errors?.title?.[0]}>
+                            <AdminInput
                                 id="title"
                                 type="text"
                                 name="title"
@@ -109,14 +108,8 @@ export default function OrderAmountForm() {
                                 onChange={(e) => setTitle(e.target.value)}
                                 placeholder="Ej. 10% de descuento en el subtotal de tu orden"
                                 required
-                                className="text-xs"
                             />
-                            {state?.errors?.title && (
-                                <p className="text-xs font-medium text-status-error">
-                                    {state.errors.title[0]}
-                                </p>
-                            )}
-                        </div>
+                        </AdminField>
                     </CardContent>
                 </Card>
 
@@ -171,11 +164,8 @@ export default function OrderAmountForm() {
                             </label>
                         </RadioGroup>
 
-                        <div className="space-y-2 pt-2">
-                            <Label htmlFor="value" className="text-xs font-bold">
-                                Valor a Descontar ({discountType === "PERCENTAGE" ? "%" : "S/"}) *
-                            </Label>
-                            <Input
+                        <AdminField label={`Valor a Descontar (${discountType === "PERCENTAGE" ? "%" : "S/"})`} htmlFor="value" required error={state?.errors?.value?.[0]}>
+                            <AdminInput
                                 id="value"
                                 type="number"
                                 name="value"
@@ -185,14 +175,8 @@ export default function OrderAmountForm() {
                                 onChange={(e) => setValue(e.target.value === "" ? 0 : Number(e.target.value))}
                                 placeholder={discountType === "PERCENTAGE" ? "Ej. 10" : "Ej. 30"}
                                 required
-                                className="text-xs font-mono"
                             />
-                            {state?.errors?.value && (
-                                <p className="text-xs font-medium text-status-error">
-                                    {state.errors.value[0]}
-                                </p>
-                            )}
-                        </div>
+                        </AdminField>
                     </CardContent>
                 </Card>
 

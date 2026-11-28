@@ -2,13 +2,16 @@ import ResumenCarrito from "@/features/checkout/components/cart/ResumenCarrito";
 import { getDestacadosProducts } from "@/features/product/services/product-catalog.service";
 import ProductGridMini from "@/features/product/components/product/ProductGridMini";
 import { H2 } from "@/components/ui/typography";
+import PageContainer from "@/components/layout/PageContainer";
+import PageHeader from "@/components/layout/PageHeader";
 
 export default async function CarritoPage() {
     const [destacadosData] = await Promise.all([getDestacadosProducts()]);
     const sugerencias = destacadosData?.products || [];
 
     return (
-        <div className="w-full max-w-screen-2xl mx-auto px-4 md:px-6">
+        <PageContainer>
+            <PageHeader title="Carrito" />
             <section>
                 <ResumenCarrito />
             </section>
@@ -19,6 +22,6 @@ export default async function CarritoPage() {
                     <ProductGridMini products={sugerencias.slice(0, 4)} />
                 </section>
             )}
-        </div>
+        </PageContainer>
     );
 }

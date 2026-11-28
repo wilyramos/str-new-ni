@@ -88,7 +88,7 @@ export function AdminEntitySearchInput<T>({
                         return (
                             <div 
                                 key={keyExtractor(item)} 
-                                className="flex items-center gap-3 bg-white border border-border-primary p-2 rounded-lg pr-3 group"
+                                className="flex items-center gap-3 bg-surface-primary border border-border-primary p-2 rounded-lg pr-3 group"
                             >
                                 {/* Imagen Miniatura */}
                                 <div className="h-10 w-10 flex-shrink-0 bg-surface-secondary rounded border border-border-primary overflow-hidden flex items-center justify-center">

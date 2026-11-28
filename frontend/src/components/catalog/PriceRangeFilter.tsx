@@ -88,18 +88,18 @@ export default function PriceRangeFilter({
     return (
         <AccordionItem
             value="item-price"
-            className="border-b border-border-primary/50 py-0.5"
+            className="border-b border-border-primary"
         >
-            <AccordionTrigger className="group flex w-full items-center justify-between py-3.5 outline-none transition-opacity duration-fast hover:no-underline">
+            <AccordionTrigger className="group flex w-full items-center justify-between gap-2 py-4 outline-none hover:no-underline">
                 <div className="flex items-center gap-2">
-                    <H4 className="text-[11px] font-semibold tracking-wider uppercase text-text-tertiary transition-colors duration-fast group-hover:text-brand-primary">
+                    <H4 className="text-sm font-medium text-text-primary">
                         Precio
                     </H4>
                  
                 </div>
             </AccordionTrigger>
 
-            <AccordionContent className="px-1.5 pt-1 pb-5">
+            <AccordionContent className="pb-4 pt-0">
                 <div className="relative flex items-center px-1">
                     <SliderPrimitive.Root
                         className="relative flex w-full touch-none select-none items-center py-3"
@@ -124,11 +124,11 @@ export default function PriceRangeFilter({
 
                         <SliderPrimitive.Thumb
                             aria-label="Precio mínimo"
-                            className="block size-4 cursor-grab rounded-full border-2 border-surface-primary bg-brand-primary shadow-[0_2px_6px_rgba(23,23,23,0.35)] outline-none transition-transform duration-fast hover:scale-115 focus-visible:ring-2 focus-visible:ring-brand-primary/40 active:cursor-grabbing active:scale-95 disabled:pointer-events-none"
+                            className="block size-4 cursor-grab rounded-full border-2 border-surface-primary bg-brand-primary outline-none transition-transform duration-fast hover:scale-115 focus-visible:ring-2 focus-visible:ring-brand-primary/40 active:cursor-grabbing active:scale-95 disabled:pointer-events-none"
                         />
                         <SliderPrimitive.Thumb
                             aria-label="Precio máximo"
-                            className="block size-4 cursor-grab rounded-full border-2 border-surface-primary bg-brand-primary shadow-[0_2px_6px_rgba(23,23,23,0.35)] outline-none transition-transform duration-fast hover:scale-115 focus-visible:ring-2 focus-visible:ring-brand-primary/40 active:cursor-grabbing active:scale-95 disabled:pointer-events-none"
+                            className="block size-4 cursor-grab rounded-full border-2 border-surface-primary bg-brand-primary outline-none transition-transform duration-fast hover:scale-115 focus-visible:ring-2 focus-visible:ring-brand-primary/40 active:cursor-grabbing active:scale-95 disabled:pointer-events-none"
                         />
                     </SliderPrimitive.Root>
                 </div>

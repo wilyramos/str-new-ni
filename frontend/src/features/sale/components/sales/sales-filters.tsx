@@ -89,14 +89,14 @@ export function SalesFilters() {
     const hasFilters = !!(searchParams.get("search") || searchParams.get("startDate"));
 
     return (
-        <div className="flex flex-col gap-4 bg-bg-secondary p-4 rounded-xs border border-border-primary sm:flex-row sm:items-center">
+        <div className="flex flex-col gap-4 bg-surface-secondary p-4 rounded-xs border border-border-primary sm:flex-row sm:items-center">
 
             {/* Grupo de Búsqueda */}
             <div className="relative flex-1 group">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-text-tertiary group-focus-within:text-accent-warm transition-colors" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-text-tertiary group-focus-within:text-brand-accent transition-colors" />
                 <Input
                     placeholder="Buscar por ticket, cliente o DNI..."
-                    className="pl-10 h-11 bg-bg-primary border-border-primary focus-visible:ring-accent-warm text-text-primary placeholder:text-text-tertiary"
+                    className="pl-10 h-11 bg-surface-primary border-border-primary focus-visible:ring-brand-accent text-text-primary placeholder:text-text-tertiary"
                     defaultValue={searchParams.get("search") ?? ""}
                     onChange={(e) => handleSearch(e.target.value)}
                 />
@@ -108,9 +108,9 @@ export function SalesFilters() {
                     <PopoverTrigger asChild>
                         <Button
                             variant="outline"
-                            className="h-11 justify-start text-left font-normal px-4 border-border-primary bg-bg-primary hover:bg-bg-tertiary text-text-primary min-w-[240px]"
+                            className="h-11 justify-start text-left font-normal px-4 border-border-primary bg-surface-primary hover:bg-surface-tertiary text-text-primary min-w-[240px]"
                         >
-                            <CalendarIcon className="mr-2 size-4 text-accent-warm" />
+                            <CalendarIcon className="mr-2 size-4 text-brand-accent" />
                             {searchParams.get("startDate") ? (
                                 <span className="text-sm">
                                     {format(dateRange[0].startDate!, "dd MMM", { locale: es })} -{" "}
@@ -140,7 +140,7 @@ export function SalesFilters() {
                     <Button
                         variant="ghost"
                         onClick={handleClear}
-                        className="h-11 px-3 text-accent-warm hover:bg-accent-warm-light"
+                        className="h-11 px-3 text-brand-accent hover:bg-brand-accent-light"
                     >
                         <X className="size-4 mr-2" />
                         Limpiar

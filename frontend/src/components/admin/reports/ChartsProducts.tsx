@@ -25,7 +25,7 @@ export default function ChartsProducts({ data }: { data: ProductData }) {
     return (
         <div className="flex flex-col gap-8 lg:flex-row">
             {/* Product Sales Chart - Minimalist Design */}
-            <div className="flex-1 rounded-lg bg-white p-6">
+            <div className="flex-1 rounded-lg bg-surface-primary p-6">
                 <h2 className="mb-6 text-sm font-extrabold text-text-secondary">
                     Total Sales by Product:
                 </h2>
@@ -87,7 +87,7 @@ export default function ChartsProducts({ data }: { data: ProductData }) {
             </div>
 
             {/* Product Details Table */}
-            <div className="flex-1 overflow-x-auto rounded-lg bg-white p-6">
+            <div className="flex-1 overflow-x-auto rounded-lg bg-surface-primary p-6">
                 <h2 className="mb-6 text-sm font-extrabold text-text-secondary">
                     Product Details:
                 </h2>

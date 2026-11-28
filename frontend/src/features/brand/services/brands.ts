@@ -21,14 +21,3 @@ export const getActiveBrands = cache(async (): Promise<Brand[]> => {
     const { data } = await res.json();
     return data ?? [];
 });
-
-export const getBrandBySlug = async (slug: string): Promise<Brand | null> => {
-    const url = `${process.env.API_URL}/brands/v3/slug/${slug}`;
-    const res = await fetch(url, {
-        next: { tags: [`brand-slug-${slug}`] },
-    });
-
-    if (!res.ok) return null;
-    const { data } = await res.json();
-    return data ?? null;
-};

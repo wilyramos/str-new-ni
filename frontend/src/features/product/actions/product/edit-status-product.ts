@@ -4,6 +4,7 @@ import getToken from "@/auth/token";
 import { ErrorResponse } from "@/schemas/common";
 import { revalidatePath } from "next/cache";
 import { SuccessResponse } from "@/schemas/common";
+import { revalidateCatalog } from "@/features/product/catalog-cache";
 
 type ActionStateType = {
     errors: string[],
@@ -46,6 +47,7 @@ export async function UpdateStatusProduct(productId: string, prevState: ActionSt
     // Revalidate
 
     revalidatePath(`/admin/products/${productId}`)
+    revalidateCatalog();
 
     return {
         errors: [],

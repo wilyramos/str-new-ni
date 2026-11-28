@@ -79,13 +79,13 @@ export const CartSidebar = ({ onClose }: CartSidebarProps) => {
     };
 
     return (
-        <div className="flex flex-col h-full bg-bg-primary shadow-2xl border-l border-border-primary overflow-hidden">
+        <div className="flex flex-col h-full bg-surface-primary shadow-2xl border-l border-border-primary overflow-hidden">
 
             {/* --- HEADER: OPERADOR Y ESTADO DE CAJA --- */}
-            <header className="p-6 border-b border-border-secondary bg-bg-secondary">
+            <header className="p-6 border-b border-border-secondary bg-surface-secondary">
                 <div className="flex items-center justify-between mb-4">
                     <div className="flex items-center gap-3">
-                        <div className="bg-bg-inverse text-text-inverse p-2.5 rounded-2xl shadow-lg">
+                        <div className="bg-surface-inverse text-text-inverse p-2.5 rounded-2xl shadow-lg">
                             <ShoppingBag size={20} />
                         </div>
                         <div>
@@ -96,7 +96,7 @@ export const CartSidebar = ({ onClose }: CartSidebarProps) => {
                         </div>
                     </div>
                     {onClose && (
-                        <button onClick={onClose} className="lg:hidden p-2 hover:bg-accent-warm-light rounded-full transition-colors text-text-tertiary cursor-pointer">
+                        <button onClick={onClose} className="lg:hidden p-2 hover:bg-brand-accent-light rounded-full transition-colors text-text-tertiary cursor-pointer">
                             <X size={20} />
                         </button>
                     )}
@@ -104,7 +104,7 @@ export const CartSidebar = ({ onClose }: CartSidebarProps) => {
             </header>
 
             {/* --- LISTADO: PRODUCTOS Y VARIANTES --- */}
-            <div className="flex-1 overflow-y-auto p-6 space-y-6 bg-bg-primary">
+            <div className="flex-1 overflow-y-auto p-6 space-y-6 bg-surface-primary">
                 {cart.length > 0 ? (
                     cart.map((item) => (
                         <div key={`${item.productId}-${item.variantId}`} className="flex flex-col gap-3 group animate-in slide-in-from-right-4 duration-300">
@@ -117,7 +117,7 @@ export const CartSidebar = ({ onClose }: CartSidebarProps) => {
                                     {item.atributos && Object.entries(item.atributos).length > 0 && (
                                         <div className="flex flex-wrap gap-1.5 mt-1.5">
                                             {Object.entries(item.atributos).map(([key, value]) => (
-                                                <span key={key} className="flex items-center gap-1 px-2 py-0.5 bg-bg-secondary text-[8px] font-bold text-text-secondary rounded-md border border-border-secondary uppercase">
+                                                <span key={key} className="flex items-center gap-1 px-2 py-0.5 bg-surface-secondary text-[8px] font-bold text-text-secondary rounded-md border border-border-secondary uppercase">
                                                     <Tag size={8} />
                                                     {key}: {value}
                                                 </span>
@@ -127,25 +127,25 @@ export const CartSidebar = ({ onClose }: CartSidebarProps) => {
                                 </div>
                                 <button
                                     onClick={() => removeFromCart(item.productId, item.variantId)}
-                                    className="p-1.5 text-text-tertiary hover:text-accent-warm-hover hover:bg-accent-warm-light rounded-lg transition-all cursor-pointer"
+                                    className="p-1.5 text-text-tertiary hover:text-brand-accent-dark hover:bg-brand-accent-light rounded-lg transition-all cursor-pointer"
                                 >
                                     <Trash2 size={16} />
                                 </button>
                             </div>
 
-                            <div className="flex items-center justify-between bg-bg-secondary p-2 rounded-2xl border border-dashed border-border-primary">
-                                <div className="flex items-center gap-1 bg-bg-primary rounded-xl p-1 border border-border-secondary shadow-sm">
+                            <div className="flex items-center justify-between bg-surface-secondary p-2 rounded-2xl border border-dashed border-border-primary">
+                                <div className="flex items-center gap-1 bg-surface-primary rounded-xl p-1 border border-border-secondary shadow-sm">
                                     <button
                                         disabled={item.quantity <= 1}
                                         onClick={() => updateQuantity(item.productId, item.quantity - 1, item.variantId)}
-                                        className="p-1.5 hover:bg-bg-tertiary rounded-lg text-text-tertiary hover:text-text-primary transition-all disabled:opacity-20 cursor-pointer"
+                                        className="p-1.5 hover:bg-surface-tertiary rounded-lg text-text-tertiary hover:text-text-primary transition-all disabled:opacity-20 cursor-pointer"
                                     >
                                         <Minus size={12} strokeWidth={3} />
                                     </button>
                                     <span className="w-8 text-center text-[11px] font-black font-mono text-text-primary">{item.quantity}</span>
                                     <button
                                         onClick={() => updateQuantity(item.productId, item.quantity + 1, item.variantId)}
-                                        className="p-1.5 hover:bg-bg-tertiary rounded-lg text-text-tertiary hover:text-text-primary transition-all cursor-pointer"
+                                        className="p-1.5 hover:bg-surface-tertiary rounded-lg text-text-tertiary hover:text-text-primary transition-all cursor-pointer"
                                     >
                                         <Plus size={12} strokeWidth={3} />
                                     </button>
@@ -167,7 +167,7 @@ export const CartSidebar = ({ onClose }: CartSidebarProps) => {
             </div>
 
             {/* --- FOOTER: FINANZAS Y EJECUCIÓN --- */}
-            <footer className="p-6 bg-bg-inverse text-text-inverse rounded-t-[2.5rem] shadow-2xl space-y-4">
+            <footer className="p-6 bg-surface-inverse text-text-inverse rounded-t-[2.5rem] shadow-2xl space-y-4">
 
                 <div className="space-y-3">
                     <div className="grid grid-cols-2 gap-2">
@@ -181,7 +181,7 @@ export const CartSidebar = ({ onClose }: CartSidebarProps) => {
                                 className={cn(
                                     "flex items-center justify-center gap-2 py-3.5 rounded-2xl border-2 transition-all duration-300 cursor-pointer",
                                     paymentMethod === method.id
-                                        ? "border-accent-warm bg-accent-warm text-text-inverse shadow-lg"
+                                        ? "border-brand-accent bg-brand-accent text-text-inverse shadow-lg"
                                         : "border-text-secondary bg-transparent text-text-secondary hover:border-text-tertiary"
                                 )}
                             >
@@ -198,7 +198,7 @@ export const CartSidebar = ({ onClose }: CartSidebarProps) => {
                         <span className="text-xs font-bold font-mono text-text-inverse">S/ {subtotal.toFixed(2)}</span>
                     </div>
                     {totalDiscountAmount > 0 && (
-                        <div className="flex justify-between items-center text-accent-warm">
+                        <div className="flex justify-between items-center text-brand-accent">
                             <span className="text-[10px] font-bold uppercase tracking-widest">Descuento Global</span>
                             <span className="text-xs font-bold font-mono">- S/ {totalDiscountAmount.toFixed(2)}</span>
                         </div>
@@ -218,8 +218,8 @@ export const CartSidebar = ({ onClose }: CartSidebarProps) => {
                         className={cn(
                             "py-4 rounded-2xl flex items-center justify-center gap-2 transition-all active:scale-[0.98] font-black uppercase tracking-tighter text-[10px] shadow-xl cursor-pointer",
                             cart.length > 0 && !isPending && isOpen && currentShiftId
-                                ? "bg-text-inverse text-text-primary hover:bg-bg-tertiary"
-                                : "bg-bg-tertiary text-text-tertiary cursor-not-allowed opacity-30"
+                                ? "bg-text-inverse text-text-primary hover:bg-surface-tertiary"
+                                : "bg-surface-tertiary text-text-tertiary cursor-not-allowed opacity-30"
                         )}
                     >
                         {isPending ? (
@@ -245,7 +245,7 @@ export const CartSidebar = ({ onClose }: CartSidebarProps) => {
                 {cart.length > 0 && !isPending && (
                     <button
                         onClick={clearCart}
-                        className="w-full text-[9px] font-black uppercase text-text-tertiary hover:text-accent-warm transition-colors pt-2 cursor-pointer"
+                        className="w-full text-[9px] font-black uppercase text-text-tertiary hover:text-brand-accent transition-colors pt-2 cursor-pointer"
                     >
                         Anular Carrito
                     </button>

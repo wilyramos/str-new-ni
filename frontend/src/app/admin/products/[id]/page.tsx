@@ -28,15 +28,21 @@ export default async function ProductDetailsPage({ params }: { params: Params })
 
     if (!product) {
         return (
-            <div className="p-6 flex flex-col items-center gap-4">
-                <h1 className="text-xl text-text-tertiary">Producto no encontrado</h1>
+            <AdminPageWrapper
+                title="Producto no encontrado"
+                breadcrumbItems={[{ label: "Catálogo", href: "/admin/products" }]}
+                breadcrumbCurrent="Producto"
+                showBackButton={false}
+            >
+                <div className="flex flex-col items-center gap-4 py-12">
                 <Link
                     href="/admin/products"
-                    className="bg-surface-inverse hover:bg-brand-primary text-white px-4 py-2 rounded"
+                    className="rounded-md bg-brand-primary px-4 py-2 text-sm font-semibold text-text-inverse hover:bg-brand-primary-light"
                 >
                     Volver a productos
                 </Link>
-            </div>
+                </div>
+            </AdminPageWrapper>
         );
     }
 

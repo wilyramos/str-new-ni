@@ -26,7 +26,7 @@ export default function ProductsTablePOS({ products }: { products?: ProductsPage
                         <th className="px-4 py-2 hidden md:table-cell text-center text-xs font-medium text-text-tertiary uppercase tracking-wider">Destacado</th>
                     </tr>
                 </thead>
-                <tbody className="bg-white divide-y divide-border-secondary">
+                <tbody className="bg-surface-primary divide-y divide-border-secondary">
                     {products.products.map((product) => (
                         <tr key={product._id} className="hover:bg-brand-secondary-light transition-colors">
                             {/* Producto con imagen + nombre */}
@@ -61,7 +61,7 @@ export default function ProductsTablePOS({ products }: { products?: ProductsPage
                                 <span
                                     className={`px-2 py-1 text-xs rounded-full ${product.stock ?? 0 > 0
                                         ? "bg-status-success-light text-status-success-text"
-                                        : "bg-rose-100 text-rose-700"
+                                        : "bg-status-error-light text-status-error"
                                         }`}
                                 >
                                     {product.stock}
@@ -73,7 +73,7 @@ export default function ProductsTablePOS({ products }: { products?: ProductsPage
                                 {product.isActive ? (
                                     <span className="px-2 py-1 text-xs rounded-full bg-status-success-light text-status-success-text">Activo</span>
                                 ) : (
-                                    <span className="px-2 py-1 text-xs rounded-full bg-rose-100 text-rose-700">Inactivo</span>
+                                    <span className="px-2 py-1 text-xs rounded-full bg-status-error-light text-status-error">Inactivo</span>
                                 )}
                             </td>
 
@@ -89,7 +89,7 @@ export default function ProductsTablePOS({ products }: { products?: ProductsPage
                             {/* Destacado */}
                             <td className="px-4 py-2 hidden md:table-cell text-center">
                                 {product.esDestacado ? (
-                                    <Star className="text-status-warning-text fill-amber-500 h-4 w-4 mx-auto" />
+                                    <Star className="text-status-warning-text fill-status-warning h-4 w-4 mx-auto" />
                                 ) : (
                                     <XCircle className="text-text-tertiary h-4 w-4 mx-auto" />
                                 )}

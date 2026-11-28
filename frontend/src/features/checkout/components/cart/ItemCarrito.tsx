@@ -83,7 +83,7 @@ export default function ItemCarrito({ item, discountAmount = 0 }: ItemCarritoPro
         {/* Fila inferior: stepper y precio */}
         <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
           {/* Selector de cantidad compacto */}
-          <div className="flex h-7 items-center overflow-hidden rounded-full border border-border-primary bg-surface-primary shadow-xs">
+          <div className="flex h-7 items-center overflow-hidden rounded-full border border-border-primary bg-surface-primary ">
             <button
               type="button"
               onClick={() => updateQuantity(productId, item.cantidad - 1, variantId)}
@@ -93,7 +93,7 @@ export default function ItemCarrito({ item, discountAmount = 0 }: ItemCarritoPro
             >
               <Minus size={11} strokeWidth={2.5} />
             </button>
-            <span className="flex min-w-[26px] items-center justify-center  text-xs font-semibold tabular-nums text-text-primary">
+            <span className="flex min-w-[26px] items-center justify-center text-xs font-semibold tabular-nums text-text-primary">
               {item.cantidad}
             </span>
             <button

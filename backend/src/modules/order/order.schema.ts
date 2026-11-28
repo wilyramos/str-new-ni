@@ -116,6 +116,4 @@ export const OrderFiltersQuerySchema = z.object({
 // ============================================================================
 
 export type CreateOrderInput = z.infer<typeof CreateOrderDTOSchema>['body'];
-export type ChargeOrderInput = z.infer<typeof ChargeOrderSchema>['body'];
-export type UpdateOrderStatusInput = z.infer<typeof UpdateOrderStatusSchema>['body'];
 export type OrderFiltersQuery = z.infer<typeof OrderFiltersQuerySchema>['query'];

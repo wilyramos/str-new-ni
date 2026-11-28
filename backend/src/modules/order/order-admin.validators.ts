@@ -4,22 +4,6 @@ import { body, param } from 'express-validator';
 
 export const validateMongoId = param('id').isMongoId().withMessage('ID de orden inválido');
 
-
-export const validateStatusUpdate = [
-    validateMongoId,
-    body('status')
-        .isIn([
-            'awaiting_payment',
-            'processing',
-            'shipped',
-            'delivered',
-            'canceled',
-            'paid_but_out_of_stock',
-        ])
-        .withMessage('Estado inválido'),
-    body('reason').trim().notEmpty().withMessage('El motivo de auditoría es obligatorio para actualizar el estado')
-];
-
 export const validateTrackingUpdate = [
     validateMongoId,
     body('trackingNumber').trim().notEmpty().withMessage('El número de tracking es requerido'),

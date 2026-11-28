@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { LineFormValues, ActionState } from "@/features/line/schemas/line.schema";
+import { revalidateCatalog } from "@/features/product/catalog-cache";
 
 const API_URL = process.env.API_URL;
 
@@ -55,6 +56,7 @@ export async function createLineAction(prevState: ActionState, data: LineFormVal
         });
 
         revalidatePath("/admin/lines");
+        revalidateCatalog();
         return { success: true, message: "Línea creada correctamente", timestamp: Date.now() };
     } catch (error) {
         return { success: false, message: (error as Error).message, timestamp: Date.now() };
@@ -77,6 +79,7 @@ export async function updateLineAction(prevState: ActionState, payload: { id: st
         });
 
         revalidatePath("/admin/lines");
+        revalidateCatalog();
         return { success: true, message: "Línea actualizada correctamente", timestamp: Date.now() };
     } catch (error) {
         return { success: false, message: (error as Error).message, timestamp: Date.now() };
@@ -90,6 +93,7 @@ export async function deleteLineAction(prevState: ActionState, id: string): Prom
         });
 
         revalidatePath("/admin/lines");
+        revalidateCatalog();
         return { success: true, message: "Línea eliminada correctamente", timestamp: Date.now() };
     } catch (error) {
         return { success: false, message: (error as Error).message, timestamp: Date.now() };

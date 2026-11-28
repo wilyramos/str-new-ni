@@ -18,7 +18,4 @@ export const ApiBrandSchema = brandBaseSchema.extend({
     createdAt: z.string().optional(),
 });
 
-export type CreateBrandInput = z.infer<typeof createBrandSchema>;
-export type UpdateBrandInput = z.infer<typeof updateBrandSchema>;
-
 export type TBrand = z.infer<typeof ApiBrandSchema>;

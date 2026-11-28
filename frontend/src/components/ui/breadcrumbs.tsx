@@ -1,13 +1,10 @@
-//File: frontend/components/ui/Breadcrumbs.tsx
+// File: frontend/src/components/ui/breadcrumbs.tsx
+// Ruta de navegación discreta ("Inicio / Mujer / Vestidos") con datos estructurados para Google.
 
-"use client";
-
-import { useState } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
-import { ChevronRight, Home } from "lucide-react";
 
-interface BreadcrumbItem {
+export interface BreadcrumbItem {
     label: string;
     href: string;
 }
@@ -15,116 +12,52 @@ interface BreadcrumbItem {
 interface Props {
     items: BreadcrumbItem[];
     current?: string;
-    currentHref?: string; 
+    currentHref?: string;
     className?: string;
 }
 
 export default function Breadcrumbs({ items, current, currentHref, className }: Props) {
-    const [isExpanded, setIsExpanded] = useState(false);
-    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://gophone.pe";
-
-    const lastItemHref = items.length > 0 ? items[items.length - 1].href : "";
-    const activeUrl = currentHref
-        ? `${baseUrl}${currentHref}`
-        : `${baseUrl}${lastItemHref}`;
-
-    const schemaItems = [
-        {
-            "@type": "ListItem",
-            "position": 1,
-            "name": "Inicio",
-            "item": baseUrl,
-        },
-        ...items.map((item, index) => ({
-            "@type": "ListItem",
-            "position": index + 2,
-            "name": item.label,
-            "item": `${baseUrl}${item.href}`,
-        })),
-    ];
-
-    if (current) {
-        schemaItems.push({
-            "@type": "ListItem",
-            "position": schemaItems.length + 1,
-            "name": current,
-            "item": activeUrl,
-        });
-    }
+    // Evita duplicar "Inicio" si la página ya lo incluye.
+    const trail = items.filter((item, i) => !(i === 0 && item.href === "/"));
+    const baseUrl = (process.env.NEXT_PUBLIC_BASE_URL ?? "").replace(/\/+$/, "");
+    const lastHref = currentHref ?? trail.at(-1)?.href ?? "/";
 
     const jsonLd = {
         "@context": "https://schema.org",
         "@type": "BreadcrumbList",
-        "itemListElement": schemaItems,
+        itemListElement: [
+            { label: "Inicio", href: "/" },
+            ...trail,
+            ...(current ? [{ label: current, href: lastHref }] : []),
+        ].map((item, index) => ({
+            "@type": "ListItem",
+            position: index + 1,
+            name: item.label,
+            item: `${baseUrl}${item.href}`,
+        })),
     };
 
-    const hasMiddleItems = items.length > 2;
-
     return (
-        <nav
-            aria-label="Breadcrumb"
-            className={cn("w-full overflow-hidden", className)}
-        >
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
-
-            <ol className="flex items-center flex-nowrap whitespace-nowrap overflow-x-auto scrollbar-none py-0.5 text-xs text-text-secondary font-medium">
-                <li className="flex items-center shrink-0">
-                    <Link
-                        href="/"
-                        className="inline-flex items-center gap-1 hover:text-brand-accent transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand-accent rounded-xs"
-                        title="Ir al inicio"
-                    >
-                        <Home className="w-3.5 h-3.5 shrink-0" />
+        <nav aria-label="Ruta de navegación" className={cn("w-full", className)}>
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+            <ol className="flex flex-nowrap items-center gap-1.5 overflow-x-auto whitespace-nowrap text-xs text-text-tertiary scrollbar-none">
+                <li>
+                    <Link href="/" className="transition-colors hover:text-text-primary">
+                        Inicio
                     </Link>
                 </li>
-
-                {items.map((item, index) => {
-                    const isFirst = index === 0;
-                    const isLast = index === items.length - 1;
-                    const isMiddle = !isFirst && !isLast;
-
-                    return (
-                        <li
-                            key={`${item.label}-${index}`}
-                            className={cn(
-                                "flex items-center shrink-0 min-w-0",
-                                isMiddle && !isExpanded && "hidden md:flex"
-                            )}
-                        >
-                            <ChevronRight className="w-3.5 h-3.5 mx-1 text-text-disabled shrink-0 select-none" />
-
-                            {isFirst && hasMiddleItems && !isExpanded && (
-                                <button
-                                    type="button"
-                                    onClick={() => setIsExpanded(true)}
-                                    className="md:hidden flex items-center px-1 py-0.5 rounded bg-surface-secondary hover:bg-surface-tertiary text-text-secondary transition-colors mr-1 text-[10px] leading-none shrink-0"
-                                    title="Mostrar ruta completa"
-                                >
-                                    ...
-                                </button>
-                            )}
-
-                            <Link
-                                href={item.href}
-                                className="hover:text-brand-accent transition-colors truncate max-w-[100px] xs:max-w-[130px] sm:max-w-[200px] md:max-w-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand-accent rounded-xs"
-                            >
-                                {item.label}
-                            </Link>
-                        </li>
-                    );
-                })}
-
+                {trail.map((item) => (
+                    <li key={`${item.href}-${item.label}`} className="flex items-center gap-1.5">
+                        <span aria-hidden="true">/</span>
+                        <Link href={item.href} className="transition-colors hover:text-text-primary">
+                            {item.label}
+                        </Link>
+                    </li>
+                ))}
                 {current && (
-                    <li className="flex items-center shrink min-w-0">
-                        <ChevronRight className="w-3.5 h-3.5 mx-1 text-text-disabled shrink-0 select-none" />
-                        <span
-                            className="font-semibold text-text-primary truncate max-w-[120px] xs:max-w-[180px] sm:max-w-[280px] md:max-w-[400px] lg:max-w-none"
-                            aria-current="page"
-                            title={current}
-                        >
+                    <li className="flex min-w-0 items-center gap-1.5">
+                        <span aria-hidden="true">/</span>
+                        <span aria-current="page" className="truncate text-text-primary">
                             {current}
                         </span>
                     </li>

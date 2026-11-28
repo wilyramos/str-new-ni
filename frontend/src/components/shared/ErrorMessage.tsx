@@ -38,7 +38,7 @@ export default function ErrorMessage({ children, variant = "error", mode = "inli
   return (
     <div 
       role="alert" 
-      className="my-4 flex items-start justify-between gap-3.5 rounded-lg border-2 px-4 py-3.5 text-xs font-medium shadow-xs transition-colors" 
+      className="my-4 flex items-start justify-between gap-3.5 rounded-lg border-2 px-4 py-3.5 text-xs font-medium transition-colors" 
       style={{ background: bg, borderColor: border, color }}
     >
       <div className="flex items-start gap-2.5">

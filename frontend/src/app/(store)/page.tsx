@@ -1,77 +1,75 @@
-import { Metadata } from "next";
-import { metadata as globalMetadata } from "@/app/layout";
 import CarruselPrincipal from "@/components/home/CarruselPrincipal";
 import FeaturesList from "@/components/home/FeaturesList";
 import CategoriasDestacadasWrapper from "@/components/home/CategoriasDestacadasWrapper";
 import HomepageSections from "@/components/home/sections/HomepageSections";
 import HomepageSectionsWrapper from "@/components/home/sections/HomepageSectionsWrapper";
 import BrandsList from "@/components/home/BrandsList";
-import RecentViewed from "@/features/product/components/product/RecentViewed";
+import RecentlyViewedSection from "@/features/recently-viewed/components/RecentlyViewedSection";
 import ScrollReveal from "@/components/shared/ScrollReveal";
 
-export const metadata: Metadata = {
-  ...globalMetadata,
-  title: {
-    default: "GoPhone - Calidad a tu alcance",
-    template: "%s | GoPhone",
-  },
-  description: "GoPhone en Cañete para la compra de celulares, accesorios y más.",
-};
+// Título, descripción y SEO de la portada: los del layout raíz (configuración de la tienda).
+
+/**
+ * Bloque de contenido de la portada.
+ * - Espaciado vertical único (py-8 / md:py-12) y ancho máximo común.
+ * - `empty:hidden`: si el componente no devuelve nada (sin datos), el bloque desaparece
+ *   y no deja huecos.
+ */
+function HomeBlock({
+  label,
+  delay = 0,
+  children,
+}: {
+  label: string;
+  delay?: number;
+  children: React.ReactNode;
+}) {
+  return (
+    <ScrollReveal delay={delay} className="w-full">
+      <section aria-label={label} className="mx-auto w-full max-w-[1600px] px-4 py-10 empty:hidden md:px-8 md:py-14">
+        {children}
+      </section>
+    </ScrollReveal>
+  );
+}
 
 export default function HomePage() {
   return (
-    <main className="flex flex-col gap-8 pb-16 md:gap-12 overflow-x-hidden">
-      
-      {/* 1. Hero Banner - TÉCNICA BREAKOUT (Full Bleed Apple Style) */}
-      {/* -mt-6 anula el py-6 del <main> para pegarse al navbar */}
-      <ScrollReveal className="relative z-0  w-full">
-        <section aria-label="Banners promocionales" className="w-full">
+    <main className="flex flex-col overflow-x-hidden pb-8 md:pb-12">
+      {/* Banner principal a sangre (sin márgenes) */}
+      <ScrollReveal className="w-full">
+        <section aria-label="Banners promocionales" className="w-full empty:hidden">
           <CarruselPrincipal />
         </section>
       </ScrollReveal>
 
-      {/* 2. Dock Flotante (Garantías) */}
-      {/* Lo subimos ligeramente para que monte sobre el banner, muy estilo Apple */}
-      <ScrollReveal className="relative z-0 -mt-14 px-2 sm:px-4 md:-mt-16 mx-auto w-full max-w-7xl">
-        <section aria-label="Beneficios y garantías">
+      {/* Beneficios y garantías */}
+      <ScrollReveal className="w-full">
+        <section aria-label="Beneficios y garantías" className="mx-auto w-full max-w-[1600px] px-4 pt-8 md:px-8 md:pt-10">
           <FeaturesList />
         </section>
       </ScrollReveal>
 
-      {/* 3. Categorías Principales */}
-      <ScrollReveal delay={0.1} className="mx-auto w-full max-w-7xl md:px-6">
-        <section aria-label="Categorías principales">
-          <CategoriasDestacadasWrapper />
-        </section>
-      </ScrollReveal>
+      {/* Orden: bloques editoriales → productos → categorías → diseñadores → historial */}
+      <HomeBlock label="Secciones editoriales" delay={0.1}>
+        <HomepageSectionsWrapper />
+      </HomeBlock>
 
-      {/* 4. Colecciones */}
-      <ScrollReveal delay={0.15}>
-        <section aria-label="Colecciones de productos">
-          <HomepageSections />
-        </section>
-      </ScrollReveal>
+      <HomeBlock label="Colecciones de productos" delay={0.15}>
+        <HomepageSections />
+      </HomeBlock>
 
-      {/* 5. Escaparates Dinámicos */}
-      <ScrollReveal delay={0.15}>
-        <section aria-label="Secciones dinámicas">
-          <HomepageSectionsWrapper />
-        </section>
-      </ScrollReveal>
+      <HomeBlock label="Categorías principales" delay={0.15}>
+        <CategoriasDestacadasWrapper />
+      </HomeBlock>
 
-      {/* 6. Historial */}
-      <ScrollReveal delay={0.2} className="mx-auto w-full max-w-7xl px-4 md:px-6">
-        <section aria-label="Historial de productos vistos">
-          <RecentViewed />
-        </section>
-      </ScrollReveal>
+      <HomeBlock label="Diseñadores" delay={0.2}>
+        <BrandsList />
+      </HomeBlock>
 
-      {/* 7. Marcas */}
-      <ScrollReveal delay={0.25} className="mx-auto w-full max-w-7xl px-4 md:px-6">
-        <section aria-label="Marcas oficiales">
-          <BrandsList />
-        </section>
-      </ScrollReveal>
+      <HomeBlock label="Historial de productos vistos" delay={0.2}>
+        <RecentlyViewedSection />
+      </HomeBlock>
     </main>
   );
 }

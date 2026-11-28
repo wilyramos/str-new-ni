@@ -43,7 +43,7 @@ function TabsTrigger({
         "inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-md border border-transparent px-2 py-1 text-sm font-medium whitespace-nowrap transition-[color,box-shadow] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         "text-text-tertiary hover:text-text-primary",
         "data-[state=active]:bg-surface-primary data-[state=active]:text-text-primary data-[state=active]:shadow-sm",
-        "focus-visible:ring-[3px] focus-visible:ring-brand-accent/30 focus-visible:border-ring focus-visible:outline-none",
+        "focus-visible:ring-[3px] focus-visible:ring-brand-accent/30 focus-visible:border-brand-accent focus-visible:outline-none",
         className
       )}
       {...props}

@@ -165,9 +165,7 @@ export const createSaleSchema = saleSchema.omit({
  * TYPES
  */
 export type Sale = z.infer<typeof saleSchema>;
-export type SaleItem = z.infer<typeof saleItemSchema>;
 export type CreateSalePayload = z.infer<typeof createSaleSchema>;
-export type CustomerSnapshot = z.infer<typeof customerSnapshotSchema>;
 // ── Recibo y listado de ventas (POS) ─────────────────────────────────────────
 
 export const receiptTypeSchema = z.enum(["TICKET", "BOLETA", "FACTURA"]).optional();

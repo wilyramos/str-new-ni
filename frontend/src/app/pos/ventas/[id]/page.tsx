@@ -31,7 +31,7 @@ export default async function PageVenta({ params }: { params: Params }) {
             <div className="flex items-center gap-3">
                 <Link
                     href="/pos/ventas"
-                    className="flex items-center gap-2 text-sm text-text-tertiary hover:text-black"
+                    className="flex items-center gap-2 text-sm text-text-tertiary hover:text-text-primary"
                 >
                     <FaArrowLeft /> Volver
                 </Link>
@@ -43,7 +43,7 @@ export default async function PageVenta({ params }: { params: Params }) {
                 {/* Empresa + acciones */}
                 <div className="flex-1 flex justify-between items-start">
                     <div>
-                        <h1 className="text-2xl font-bold">GOPHONE</h1>
+                        <h1 className="text-2xl font-bold">ERENI</h1>
                         <p className="text-sm text-text-tertiary">RUC: 1078632515</p>
                         <p className="text-sm text-text-tertiary">Jr. Comercio 123 - Lima</p>
                     </div>

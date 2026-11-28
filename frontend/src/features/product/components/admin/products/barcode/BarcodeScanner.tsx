@@ -96,7 +96,7 @@ export default function BarcodeScanner({
             <DialogContent className="max-w-md p-6 gap-4" showCloseButton={!scanned}>
                 <DialogHeader>
                     <DialogTitle className="flex items-center gap-2 text-base font-semibold">
-                        <Camera className="w-5 h-5 text-action-cta" />
+                        <Camera className="w-5 h-5 text-brand-accent" />
                         {scanned ? "Código detectado" : "Escanear código de barras"}
                     </DialogTitle>
                     <DialogDescription className="text-xs text-text-tertiary text-left">
@@ -115,8 +115,8 @@ export default function BarcodeScanner({
                     />
                 ) : (
                     <div className="flex flex-col items-center justify-center h-48 gap-3">
-                        <div className="w-16 h-16 bg-action-cta/10 rounded-full flex items-center justify-center animate-in zoom-in-50 duration-300">
-                            <Check className="w-8 h-8 text-action-cta" />
+                        <div className="w-16 h-16 bg-brand-accent/10 rounded-full flex items-center justify-center animate-in zoom-in-50 duration-300">
+                            <Check className="w-8 h-8 text-brand-accent" />
                         </div>
                         <p className="text-sm font-medium text-text-primary">
                             ¡Código detectado correctamente!

@@ -20,7 +20,7 @@ const API_URL = process.env.API_URL;
 export const CashService = {
     /**
      * Verifica si existe un turno de caja abierto actualmente.
-     * Endpoint: GET /api/cash/v2/status
+     * Endpoint: GET /api/cash/v3/status
      */
     getStatus: async (): Promise<{ isOpen: boolean; shift: CashShift | null }> => {
         const token = await getToken();
@@ -53,7 +53,7 @@ export const CashService = {
 
     /**
      * Obtiene el resumen detallado de un arqueo de caja específico.
-     * Endpoint: GET /api/cash/v2/summary/:shiftId
+     * Endpoint: GET /api/cash/v3/summary/:shiftId
      */
     getSummary: async (shiftId: string): Promise<CashSummary | null> => {
         const token = await getToken();
@@ -83,7 +83,7 @@ export const CashService = {
 
     /**
      * Obtiene los movimientos manuales (ingresos/egresos) de un turno.
-     * Endpoint: GET /api/cash/v2/movements/:shiftId
+     * Endpoint: GET /api/cash/v3/movements/:shiftId
      */
     getMovements: async (shiftId: string): Promise<CashMovement[]> => {
         const token = await getToken();

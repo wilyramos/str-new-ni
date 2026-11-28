@@ -4,7 +4,7 @@ import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 
 interface AdminFieldProps {
-    label?: string;
+    label?: React.ReactNode;
     htmlFor?: string;
     error?: string;
     description?: string;
@@ -13,37 +13,26 @@ interface AdminFieldProps {
     className?: string;
 }
 
-export function AdminField({ 
-    label, 
-    htmlFor, 
-    error, 
-    description, 
-    required, 
-    children, 
-    className 
-}: AdminFieldProps) {
+/** Campo de formulario: etiqueta clara, control, pista y error. */
+export function AdminField({ label, htmlFor, error, description, required, children, className }: AdminFieldProps) {
     return (
-        <div className={cn("space-y-1.5", className)}>
+        <div className={cn("flex flex-col gap-1.5", className)}>
             {label && (
-                <Label 
-                    htmlFor={htmlFor} 
-                    className={cn(
-                        "text-[11px] font-bold uppercase tracking-wider text-text-tertiary", 
-                        error && "text-status-error"
-                    )}
+                <Label
+                    htmlFor={htmlFor}
+                    className={cn("text-xs font-semibold text-text-primary", error && "text-status-error")}
                 >
-                    {label} {required && <span className="text-status-error">*</span>}
+                    {label}
+                    {required && <span className="ml-0.5 text-brand-accent">*</span>}
                 </Label>
             )}
-            
+
             {children}
-            
-            {description && !error && (
-                <p className="text-[10px] text-text-tertiary">{description}</p>
-            )}
-            
-            {error && (
-                <p className="text-[10px] font-medium text-status-error animate-in fade-in slide-in-from-top-1">{error}</p>
+
+            {error ? (
+                <p className="text-[11px] font-medium text-status-error">{error}</p>
+            ) : (
+                description && <p className="text-[11px] text-text-tertiary">{description}</p>
             )}
         </div>
     );

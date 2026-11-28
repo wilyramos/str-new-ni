@@ -69,7 +69,7 @@ export default function DateRangeDropdown() {
             <span className="text-xs font-semibold">Filtros:</span>
             <button
                 onClick={() => setOpen(!open)}
-                className="px-4 py-1 text-xs font-bold rounded-2xl hover:bg-surface-tertiary border cursor-pointer mx-2"
+                className="px-4 py-1 text-xs font-bold rounded-lg hover:bg-surface-tertiary border cursor-pointer mx-2"
             >
                 {startDate} - {endDate}
             </button>
@@ -77,7 +77,7 @@ export default function DateRangeDropdown() {
             {/* Calendario flotante adaptable */}
             {open && (
                 <div
-                    className="absolute mt-2 bg-white shadow-lg rounded-lg p-2 border z-50"
+                    className="absolute mt-2 bg-surface-primary shadow-lg rounded-lg p-2 border z-50"
                     style={{
                         right: 0, //
                         minWidth: isMobile ? "320px" : "600px",

@@ -6,7 +6,6 @@ import {
     Spread,
     DOMConversionMap,
     DOMConversionOutput,
-    LexicalNode,
 } from "lexical";
 
 export type SerializedCodeBlockNode = Spread<
@@ -15,17 +14,6 @@ export type SerializedCodeBlockNode = Spread<
   },
   SerializedElementNode
 >;
-
-export const SUPPORTED_LANGUAGES = [
-  "plaintext",
-  "javascript",
-  "typescript",
-  "html",
-  "css",
-  "python",
-  "sql",
-  "bash"
-];
 
 
 
@@ -103,8 +91,4 @@ export class CodeBlockNode extends ElementNode {
 
 export function $createCodeBlockNode(language: string): CodeBlockNode {
   return new CodeBlockNode(language);
-}
-
-export function $isCodeBlockNode(node: LexicalNode | null | undefined): node is CodeBlockNode {
-  return node instanceof CodeBlockNode;
 }

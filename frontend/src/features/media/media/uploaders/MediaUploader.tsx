@@ -193,11 +193,11 @@ export function MediaUploader({
 
       {/* Éxito total */}
       {showSuccess && failedCount === 0 && (
-        <div className="flex items-center justify-between rounded-lg border border-success/30 bg-success/5 px-4 py-3">
+        <div className="flex items-center justify-between rounded-lg border border-status-success/30 bg-status-success/5 px-4 py-3">
           <div className="flex items-center gap-2">
-            <CheckCircle2Icon className="h-4 w-4 text-success" />
+            <CheckCircle2Icon className="h-4 w-4 text-status-success-text" />
 
-            <p className="text-sm font-medium text-success">
+            <p className="text-sm font-medium text-status-success-text">
               {uploadedCount} archivo
               {uploadedCount > 1 ? 's' : ''} subido
               {uploadedCount > 1 ? 's' : ''} correctamente

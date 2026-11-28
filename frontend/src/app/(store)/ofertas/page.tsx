@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { getCatalogDataOffers } from "@/features/product/services/product-catalog.service";
 import CatalogLayout from "@/components/catalog/CatalogLayout";
 import type { Metadata } from "next";
-import CatalogPageWrapper from "@/components/catalog/CatalogPageWrapper";
+import { getStoreSettings } from "@/features/store-settings/services/store-settings.service";
 
 
 // Props para Next.js 15
@@ -12,19 +12,20 @@ type Props = {
 
 // --- SEO Dinámico para Ofertas ---
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+    const storeName = (await getStoreSettings()).identity.storeName;
 
     const resolvedSearchParams = await searchParams;
     console.log("Search params en metadata de ofertas: ", resolvedSearchParams);
 
     return {
-        title: "Ofertas y Liquidación | GoPhone",
-        description: "Aprovecha descuentos exclusivos en celulares, audio y accesorios. Precios rebajados por tiempo limitado en GoPhone Perú.",
+        title: "Ofertas y Liquidación",
+        description: `Aprovecha descuentos exclusivos en prendas y accesorios de moda. Precios rebajados por tiempo limitado en ${storeName}.`,
         alternates: {
             canonical: `${process.env.NEXT_PUBLIC_BASE_URL}/ofertas`,
         },
         openGraph: {
-            title: "Ofertas Exclusivas | GoPhone",
-            description: "Tecnología premium a precios de oportunidad.",
+            title: `Ofertas Exclusivas | ${storeName}`,
+            description: "Moda premium a precios de oportunidad.",
             url: `${process.env.NEXT_PUBLIC_BASE_URL}/ofertas`,
             type: "website",
         }
@@ -45,20 +46,15 @@ export default async function OffersPage({ searchParams }: Props) {
     };
 
     return (
-        <CatalogPageWrapper
-            badge="Liquidación"
-            title={
-                <>Oportunidades <span className="text-[var(--color-accent-warm)] font-light italic">únicas.</span></>
-            }
-            description="Aprovecha descuentos exclusivos y stock limitado en productos seleccionados."
-        >
-            <CatalogLayout
+        <CatalogLayout
                 products={data.products}
                 filters={data.filters}
                 pagination={data.pagination}
                 context={offersContext}
                 isFallback={data.isFallback}
+                title="Ofertas"
+                subtitle="Descuentos en una selección de piezas, por tiempo limitado."
+                breadcrumbs={[]}
             />
-        </CatalogPageWrapper>
     );
 }

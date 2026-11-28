@@ -119,7 +119,7 @@ export default function ProfileForm({ user }: { user: User }) {
                 <div className="md:col-span-2 flex justify-end pt-2">
                     <Button 
                         type="submit"
-                        className="bg-action-cta hover:bg-action-cta-hover text-action-cta-foreground font-bold px-6"
+                        className="bg-brand-accent hover:bg-brand-accent-dark text-text-inverse font-bold px-6"
                     >
                         Guardar cambios
                     </Button>

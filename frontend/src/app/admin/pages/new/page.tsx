@@ -3,10 +3,13 @@
 import AdminPageWrapper from "@/components/admin/AdminPageWrapper";
 import CreatePageForm from "@/features/page/page/admin/CreatePageForm";
 
-export default function AdminNewPage() {
+export default async function AdminNewPage({ searchParams }: { searchParams: Promise<{ slug?: string; title?: string }> }) {
+    const { slug, title } = await searchParams;
+    // Desde "Páginas de la tienda": crea la página que reemplaza una ruta fija.
+    const prefill = slug ? { slug, title: title ?? "" } : undefined;
     return (
         <AdminPageWrapper
-            title="Crear Nueva Página"
+            title="Nueva página"
             breadcrumbItems={[
                 { label: "Panel", href: "/admin" },
                 { label: "Páginas", href: "/admin/pages" }
@@ -15,7 +18,7 @@ export default function AdminNewPage() {
             showBackButton={true}
         >
             <div className="max-w-7xl mx-auto">
-                <CreatePageForm />
+                <CreatePageForm prefill={prefill} />
             </div>
         </AdminPageWrapper>
     );

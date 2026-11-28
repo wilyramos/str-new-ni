@@ -210,7 +210,7 @@ export default function BaseCategoryForm({
                   y vuelve a este formulario.
                 </p>
               ) : (
-                <ul className="divide-y divide-border-secondary border border-border-primary bg-white">
+                <ul className="divide-y divide-border-secondary border border-border-primary bg-surface-primary">
                   {availableAttributes.map((attr) => {
                     const checked = selectedIds.includes(attr._id);
                     return (
@@ -286,7 +286,7 @@ export default function BaseCategoryForm({
                       <select
                         value={field.value || ""}
                         onChange={(e) => field.onChange(e.target.value)}
-                        className="w-full border border-border-primary bg-white px-3 py-2 text-[13px] text-text-primary focus:outline-none focus:border-brand-primary"
+                        className="w-full border border-border-primary bg-surface-primary px-3 py-2 text-[13px] text-text-primary focus:outline-none focus:border-brand-primary"
                       >
                         <option value="">-- Categoría Raíz (Principal) --</option>
                         {parentOptions.map((opt) => (

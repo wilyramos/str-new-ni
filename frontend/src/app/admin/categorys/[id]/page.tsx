@@ -1,14 +1,12 @@
 // File: frontend/app/admin/categorys/[id]/page.tsx
 import React from "react";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
 
 import { categoryService } from "@/features/category/services/category-v3.service";
 import { getAttributes } from "@/features/attribute/services/attribute-v3.service";
 import EditCategoryClient from "@/features/category/components/admin/categories-v3/EditCategoryClient";
-import { AdminCompactHeader } from "@/components/admin/ui/layout/AdminCompactHeader";
-import { Button } from "@/components/ui/button";
+import AdminPageWrapper from "@/components/admin/AdminPageWrapper";
+import AdminCountBadge from "@/components/admin/ui/layout/AdminCountBadge";
 
 export const dynamic = "force-dynamic";
 
@@ -35,33 +33,17 @@ export default async function EditCategoryV3Page({ params }: EditPageProps) {
   }
 
   return (
-    <div className="flex flex-col min-h-full bg-brand-secondary-light/40">
-      {/* ── CABECERA COMPACTA ── */}
-      <AdminCompactHeader
-        breadcrumbs={[
-          { label: "Catálogo", href: "/admin/products" },
-          { label: "Categorías", href: "/admin/categorys" },
-          { label: category.nombre },
-        ]}
-        badge={
-          <span className="bg-surface-secondary text-text-tertiary border border-border-primary px-1.5 py-0.5 text-[10px] font-mono font-bold">
-            {category._id}
-          </span>
-        }
-        actions={
-          <Button asChild variant="outline" size="sm">
-            <Link href="/admin/categorys">
-              <ArrowLeft />
-              Volver al listado
-            </Link>
-          </Button>
-        }
-      />
-
-      {/* ── CONTENIDO PRINCIPAL ── */}
-      <div className="p-4 md:p-6 max-w-6xl w-full mx-auto">
-        <EditCategoryClient initialData={category} tree={tree} availableAttributes={availableAttributes} />
-      </div>
-    </div>
+    <AdminPageWrapper
+      title={category.nombre}
+      breadcrumbItems={[
+        { label: "Catálogo", href: "/admin/products" },
+        { label: "Categorías", href: "/admin/categorys" },
+      ]}
+      breadcrumbCurrent={category.nombre}
+      badge={<AdminCountBadge value={category._id} />}
+      contentWidth="xl"
+    >
+      <EditCategoryClient initialData={category} tree={tree} availableAttributes={availableAttributes} />
+    </AdminPageWrapper>
   );
 }

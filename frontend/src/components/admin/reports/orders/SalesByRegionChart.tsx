@@ -40,7 +40,7 @@ export default function SalesByRegionPeruChart({ data }: { data: TOrdersByCity[]
                         data={salesByCity}
                         margin={{ left: 20 }}
                     >
-                        <CartesianGrid strokeDasharray="3 3" className="stroke-gray-100" />
+                        <CartesianGrid strokeDasharray="3 3" className="stroke-text-tertiary" />
                         <XAxis
                             type="number"
                             tick={{ fontSize: 11, fill: "#9ca3af" }}

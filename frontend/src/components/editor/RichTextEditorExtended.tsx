@@ -234,7 +234,7 @@ export default function RichTextEditorExtended({
 
         <div style={{ display: isHTMLMode ? "block" : "none" }}>
           <textarea
-            className="w-full p-4 font-mono text-xs bg-surface-secondary/10 border-t border-border-primary/40 text-text-primary outline-none resize-none focus:ring-1 focus:ring-primary focus:border-transparent"
+            className="w-full p-4 font-mono text-xs bg-surface-secondary/10 border-t border-border-primary/40 text-text-primary outline-none resize-none focus:ring-1 focus:ring-brand-primary focus:border-transparent"
             value={html}
             onChange={(e) => handleHTMLTextareaChange(e.target.value)}
             style={{ minHeight, maxHeight }}

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getCatalogData } from "@/features/product/services/product-catalog.service";
 import CatalogLayout from "@/components/catalog/CatalogLayout";
 import type { Metadata } from "next";
+import { getStoreSettings } from "@/features/store-settings/services/store-settings.service";
 
 type Props = {
     params: Promise<{ slug?: string[] }>;
@@ -10,6 +11,7 @@ type Props = {
 };
 
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
+    const storeName = (await getStoreSettings()).identity.storeName;
     const { slug } = await params;
     const resolvedSearchParams = await searchParams;
     const slugs = slug || [];
@@ -35,7 +37,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
         }
     }
 
-    const description = `Compra ${title} al mejor precio en Perú. Envíos a todo el país y garantía oficial. Descubre ofertas en ${brandName || 'tecnología'} y más.`;
+    const description = `Compra ${title} al mejor precio en Perú. Envíos a todo el país y garantía oficial. Descubre ofertas en ${brandName || 'moda'} y más.`;
 
     // 2. URL Canónica Limpia (Sin parámetros de tracking o de filtrado)
     const canonicalPath = slugs.length > 0 ? `/catalogo/${slugs.join("/")}` : "/catalogo";
@@ -50,16 +52,16 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
     const shouldIndex = !data.isFallback && !searchQuery && !hasActiveFilters;
 
     return {
-        title: title, // Next.js automáticamente renderizará: "Nombre del Catálogo | GoPhone"
+        title: title, // La plantilla del layout raíz añade " | <nombre de la tienda>"
         description: description,
         alternates: {
             canonical: canonicalPath,
         },
         openGraph: {
-            title: `${title} | GoPhone`,
+            title: `${title} | ${storeName}`,
             description: description,
             url: canonicalPath,
-            siteName: "GoPhone",
+            siteName: storeName,
             images: [
                 {
                     url: "/images/og-main.jpg", // Resuelve de forma absoluta mediante la metadataBase global
@@ -73,7 +75,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
         },
         twitter: {
             card: "summary_large_image",
-            title: `${title} | GoPhone`,
+            title: `${title} | ${storeName}`,
             description: description,
         },
         robots: {
@@ -108,7 +110,7 @@ export default async function Page({ params, searchParams }: Props) {
         "@context": "https://schema.org",
         "@type": "CollectionPage",
         "name": data.context.searchQuery ? `Resultados para ${data.context.searchQuery}` : "Catálogo de Productos",
-        "description": "Explora nuestra variada selección de tecnología.",
+        "description": "Explora nuestra selección de moda.",
         "url": `${baseUrl}/catalogo/${slugs.join('/')}`,
         "numberOfItems": data.pagination.totalItems,
         "mainEntity": {

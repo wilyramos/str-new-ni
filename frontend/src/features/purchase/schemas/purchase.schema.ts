@@ -51,8 +51,6 @@ export const createPurchaseSchema = purchaseSchema.omit({
     _id: true
 });
 
-export const updatePurchaseSchema = purchaseSchema.partial();
-
 export const purchasesResponseSchema = z.object({
     total: z.number(),
     page: z.number(),
@@ -62,12 +60,4 @@ export const purchasesResponseSchema = z.object({
 
 export type TPurchaseItemInput = z.infer<typeof purchaseItemSchema>;
 
-export type TPurchaseInput = z.infer<typeof createPurchaseSchema>;
-
-export type TPurchaseUpdateInput = z.infer<typeof updatePurchaseSchema>;
-
 export type TPurchase = z.infer<typeof purchaseSchema>;
-
-export type TPurchasesResponse = z.infer<typeof purchasesResponseSchema>;
-
-export type TpurchaseSchemaPopulated = z.infer<typeof purchaseSchemaPopulated>;

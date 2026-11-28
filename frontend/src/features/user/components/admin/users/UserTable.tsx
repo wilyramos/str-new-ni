@@ -9,14 +9,6 @@ import { TipoDocumentoSchema } from "@/features/user/schemas/user.schema";
 import { toast } from "sonner";
 
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuSeparator,
@@ -42,9 +34,9 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Muted } from "@/components/ui/typography";
-import { Trash2, ShieldAlert, MoreHorizontal, Shield, User as UserIcon, Briefcase, Pencil } from "lucide-react";
+import AdminTable, { type AdminTableColumn } from "@/components/admin/ui/table/AdminTable";
+import AdminStatusBadge, { type AdminStatusTone } from "@/components/admin/ui/table/AdminStatusBadge";
+import { Trash2, ShieldAlert, MoreHorizontal, Pencil } from "lucide-react";
 
 interface UserTableProps {
   users: User[];
@@ -122,127 +114,110 @@ export default function UserTable({ users }: UserTableProps) {
     });
   };
 
-  if (users.length === 0) {
-    return (
-      <div className="flex flex-col items-center justify-center p-10 border border-border-primary rounded-[var(--radius-lg)] bg-surface-primary">
-        <ShieldAlert className="h-10 w-10 text-text-tertiary mb-2" />
-        <Muted className="font-bold text-center">
-          No se encontraron usuarios activos que coincidan con los filtros.
-        </Muted>
-      </div>
-    );
-  }
-
-  const getRoleBadge = (role: UserRole) => {
-    switch (role) {
-      case "administrador":
-        return <Badge className="bg-brand-primary text-text-inverse border-transparent rounded-[var(--radius-sm)] capitalize gap-1"><Shield className="w-3 h-3" /> {role}</Badge>;
-      case "vendedor":
-        return <Badge className="bg-surface-secondary text-button-secondary-text border-transparent rounded-[var(--radius-sm)] capitalize gap-1"><Briefcase className="w-3 h-3" /> {role}</Badge>;
-      default:
-        return <Badge variant="outline" className="rounded-[var(--radius-sm)] capitalize gap-1"><UserIcon className="w-3 h-3" /> {role}</Badge>;
-    }
+  const ROLE_TONE: Record<UserRole, AdminStatusTone> = {
+    administrador: "info",
+    vendedor: "warning",
+    cliente: "muted",
   };
+
+  const columns: AdminTableColumn<User>[] = [
+    {
+      key: "usuario",
+      header: "Usuario",
+      cell: (user) => (
+        <div className="flex min-w-0 flex-col">
+          <span className="truncate font-semibold text-text-primary">
+            {user.nombre} {user.apellidos || ""}
+          </span>
+          <span className="truncate text-xs text-text-tertiary">{user.email}</span>
+        </div>
+      ),
+    },
+    {
+      key: "documento",
+      header: "Documento",
+      hideBelow: "md",
+      cell: (user) =>
+        user.tipoDocumento && user.numeroDocumento ? (
+          <span className="font-mono text-xs text-text-secondary">
+            {user.tipoDocumento} {user.numeroDocumento}
+          </span>
+        ) : (
+          <span className="text-xs italic text-text-tertiary">No registrado</span>
+        ),
+    },
+    {
+      key: "telefono",
+      header: "Teléfono",
+      hideBelow: "lg",
+      cell: (user) => <span className="font-mono text-xs text-text-secondary">{user.telefono || "—"}</span>,
+    },
+    {
+      key: "rol",
+      header: "Rol",
+      cell: (user) => <AdminStatusBadge label={user.rol} tone={ROLE_TONE[user.rol] ?? "muted"} />,
+    },
+    {
+      key: "acciones",
+      header: "",
+      align: "center",
+      className: "w-12",
+      cell: (user) => (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" size="icon" className="h-8 w-8" disabled={isPending} aria-label={`Acciones de ${user.nombre}`}>
+              <MoreHorizontal className="h-4 w-4" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-[180px]">
+            <button
+              onClick={() => triggerEditDialog(user)}
+              className="flex w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm text-text-primary transition-colors hover:bg-surface-secondary"
+            >
+              <Pencil className="h-3.5 w-3.5" />
+              Editar datos
+            </button>
+
+            <DropdownMenuSeparator />
+
+            <div className="select-none px-2 py-1.5 text-[10px] font-bold uppercase tracking-wider text-text-tertiary">
+              Cambiar rol
+            </div>
+
+            <DropdownMenuRadioGroup value={user.rol} onValueChange={(value) => handleRoleChange(user._id, value, user.rol)}>
+              <DropdownMenuRadioItem value="cliente" className="cursor-pointer rounded-sm text-sm">Cliente</DropdownMenuRadioItem>
+              <DropdownMenuRadioItem value="vendedor" className="cursor-pointer rounded-sm text-sm">Vendedor</DropdownMenuRadioItem>
+              <DropdownMenuRadioItem value="administrador" className="cursor-pointer rounded-sm text-sm">Administrador</DropdownMenuRadioItem>
+            </DropdownMenuRadioGroup>
+
+            <DropdownMenuSeparator />
+
+            <button
+              onClick={() => triggerDeleteDialog(user._id)}
+              className="flex w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm font-semibold text-status-error transition-colors hover:bg-surface-secondary"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+              Dar de baja
+            </button>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      ),
+    },
+  ];
 
   return (
     <>
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Usuario / Correo</TableHead>
-            <TableHead>Documento</TableHead>
-            <TableHead>Teléfono</TableHead>
-            <TableHead>Rol Actual</TableHead>
-            <TableHead className="w-[60px] text-center">Acciones</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {users.map((user) => (
-            <TableRow key={user._id} className={isPending ? "opacity-50 pointer-events-none" : ""}>
-
-              <TableCell className="font-bold">
-                <div className="flex flex-col">
-                  <span>
-                    {user.nombre} {user.apellidos || ""}
-                  </span>
-                  <span className="text-xs text-text-tertiary font-normal">{user.email}</span>
-                </div>
-              </TableCell>
-
-              <TableCell>
-                {user.tipoDocumento && user.numeroDocumento ? (
-                  <div className="flex items-center gap-1.5">
-                    <Badge variant="outline" className="text-[10px] font-bold px-1.5 py-0 rounded-[var(--radius-sm)]">
-                      {user.tipoDocumento}
-                    </Badge>
-                    <span className="text-sm font-semibold text-text-tertiary">{user.numeroDocumento}</span>
-                  </div>
-                ) : (
-                  <span className="text-xs text-text-tertiary font-normal italic">No registrado</span>
-                )}
-              </TableCell>
-
-              <TableCell className="font-semibold text-text-tertiary">
-                {user.telefono || <span className="text-xs font-normal italic">—</span>}
-              </TableCell>
-
-              <TableCell>{getRoleBadge(user.rol)}</TableCell>
-
-              <TableCell className="text-center">
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" className="h-8 w-8 p-0" disabled={isPending}>
-                      <MoreHorizontal className="h-4 w-4" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="w-[180px]">
-
-                    <button
-                      onClick={() => triggerEditDialog(user)}
-                      className="w-full text-left px-2 py-1.5 text-sm rounded-[var(--radius-sm)] hover:bg-surface-secondary text-text-primary flex items-center gap-2 transition-colors cursor-pointer"
-                    >
-                      <Pencil className="w-3.5 h-3.5" />
-                      Editar Datos
-                    </button>
-
-                    <DropdownMenuSeparator />
-
-                    <div className="text-[10px] font-bold text-text-tertiary px-2 py-1.5 uppercase tracking-wider select-none">
-                      Cambiar Rol
-                    </div>
-
-                    <DropdownMenuRadioGroup
-                      value={user.rol}
-                      onValueChange={(value) => handleRoleChange(user._id, value, user.rol)}
-                    >
-                      <DropdownMenuRadioItem value="cliente" className="text-sm cursor-pointer rounded-[var(--radius-sm)]">
-                        Cliente
-                      </DropdownMenuRadioItem>
-                      <DropdownMenuRadioItem value="vendedor" className="text-sm cursor-pointer rounded-[var(--radius-sm)]">
-                        Vendedor
-                      </DropdownMenuRadioItem>
-                      <DropdownMenuRadioItem value="administrador" className="text-sm cursor-pointer rounded-[var(--radius-sm)]">
-                        Administrador
-                      </DropdownMenuRadioItem>
-                    </DropdownMenuRadioGroup>
-
-                    <DropdownMenuSeparator />
-
-                    <button
-                      onClick={() => triggerDeleteDialog(user._id)}
-                      className="w-full text-left px-2 py-1.5 text-sm rounded-[var(--radius-sm)] text-status-error hover:bg-surface-secondary flex items-center gap-2 font-bold transition-colors cursor-pointer"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                      Dar de baja
-                    </button>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </TableCell>
-
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+      <AdminTable
+        columns={columns}
+        rows={users}
+        getRowKey={(user) => user._id}
+        rowClassName={() => (isPending ? "pointer-events-none opacity-50" : undefined)}
+        empty={{
+          title: "No hay usuarios",
+          description: "No hay usuarios activos que coincidan con los filtros.",
+          icon: <ShieldAlert className="h-10 w-10" />,
+        }}
+      />
 
       {/* ── MODAL: EDICIÓN DE USUARIO ──────────────────────────────────────── */}
       <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
@@ -286,7 +261,7 @@ export default function UserTable({ users }: UserTableProps) {
                   type="email"
                   defaultValue={editingUser.email}
                   disabled
-                  className="bg-muted-neutral text-muted-neutral-foreground cursor-not-allowed select-none border-border-primary"
+                  className="bg-surface-secondary text-text-secondary cursor-not-allowed select-none border-border-primary"
                 />
               </div>
 
@@ -341,7 +316,7 @@ export default function UserTable({ users }: UserTableProps) {
                 >
                   Cancelar
                 </Button>
-                <Button type="submit" disabled={isPending} className="bg-action-cta hover:bg-action-cta-hover text-action-cta-foreground font-bold">
+                <Button type="submit" disabled={isPending}>
                   {isPending ? "Guardando..." : "Guardar Cambios"}
                 </Button>
               </DialogFooter>
@@ -375,7 +350,7 @@ export default function UserTable({ users }: UserTableProps) {
               type="button"
               onClick={confirmSoftDelete}
               disabled={isPending}
-              className="bg-status-error hover:bg-destructivered text-destructive-foreground font-bold"
+              variant="destructive"
             >
               Confirmar Baja
             </Button>

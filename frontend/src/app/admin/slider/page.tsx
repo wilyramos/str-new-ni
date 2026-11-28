@@ -1,16 +1,16 @@
 //File: frontend/app/admin/slider/page.tsx
 
 import { SliderService } from "@/features/slider/services/slider-service";
-import AdminPageWrapper  from "@/components/admin/AdminPageWrapper";
-import NuevoBanner       from "@/components/admin/slider/NuevoBanner";
-import SliderFilters     from "@/components/admin/slider/SliderFilters";
-import SliderTable       from "@/components/admin/slider/SliderTable";
-import Pagination        from "@/components/ui/pagination";
+import AdminListPage from "@/components/admin/ui/page/AdminListPage";
+import AdminPaginationFooter from "@/components/admin/ui/page/AdminPaginationFooter";
+import NuevoBanner from "@/components/admin/slider/NuevoBanner";
+import AdminFilters from "@/components/admin/ui/filters/AdminFilters";
+import SliderTable from "@/components/admin/slider/SliderTable";
 
 interface SearchParams {
-    page?:     string;
-    limit?:    string;
-    search?:   string;
+    page?: string;
+    limit?: string;
+    search?: string;
     isActive?: string;
 }
 
@@ -21,11 +21,11 @@ interface PageProps {
 export default async function SliderPage({ searchParams }: PageProps) {
     const params = await searchParams;
 
-    const page    = Math.max(1, Number(params.page  ?? 1));
-    const limit   = Math.max(1, Number(params.limit ?? 10));
-    const search  = params.search?.trim() || undefined;
+    const page = Math.max(1, Number(params.page ?? 1));
+    const limit = Math.max(1, Number(params.limit ?? 10));
+    const search = params.search?.trim() || undefined;
     const isActive =
-        params.isActive === "true"  ? true  :
+        params.isActive === "true" ? true :
         params.isActive === "false" ? false :
         undefined;
 
@@ -37,36 +37,43 @@ export default async function SliderPage({ searchParams }: PageProps) {
     });
 
     return (
-        <AdminPageWrapper
-            title="Slider Banners"
+        <AdminListPage
+            title="Slider principal"
+            description="Banners del carrusel de la portada, con su programación y orden."
+            count={total}
             breadcrumbCurrent="Slider"
-            showBackButton={false}
             actions={<NuevoBanner />}
-        >
-            <div className="space-y-5">
-                <SliderFilters
-                    filters={{
-                        search:   params.search,
-                        isActive: params.isActive,
-                    }}
+            filters={
+                <AdminFilters
+                    fields={[
+                        { kind: "search", param: "search", placeholder: "Buscar banner…", initial: params.search },
+                        {
+                            kind: "select",
+                            param: "isActive",
+                            label: "Estado",
+                            allLabel: "Todos los estados",
+                            initial: params.isActive,
+                            options: [
+                                { value: "true", label: "Activos" },
+                                { value: "false", label: "Inactivos" },
+                            ],
+                        },
+                    ]}
                 />
-
-                <SliderTable banners={banners} />
-
-                {total > 0 && (
-                    <div className="flex flex-col items-center gap-3 pt-4 border-t border-[var(--color-border-subtle)]">
-                        <p className="text-xs text-[var(--color-text-tertiary)] uppercase tracking-wider">
-                            Mostrando {banners.length} de {total} banners
-                        </p>
-                        <Pagination
-                            currentPage={page}
-                            totalPages={pages}
-                            limit={limit}
-                            pathname="/admin/slider"
-                        />
-                    </div>
-                )}
-            </div>
-        </AdminPageWrapper>
+            }
+            pagination={
+                <AdminPaginationFooter
+                    shown={banners.length}
+                    total={total}
+                    noun="banners"
+                    currentPage={page}
+                    totalPages={pages}
+                    limit={limit}
+                    pathname="/admin/slider"
+                />
+            }
+        >
+            <SliderTable banners={banners} />
+        </AdminListPage>
     );
 }

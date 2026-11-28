@@ -80,10 +80,10 @@ export function AdminEntitySearchModal<T>({
 
     return (
         <Dialog open={isOpen} onOpenChange={(open) => !open && handleClose()}>
-            <DialogContent className="sm:max-w-2xl p-0 gap-0 overflow-hidden bg-white rounded-xl shadow-xl border-border-primary">
+            <DialogContent className="sm:max-w-2xl p-0 gap-0 overflow-hidden bg-surface-primary rounded-xl shadow-xl border-border-primary">
                 
                 {/* Cabecera y Buscador */}
-                <DialogHeader className="p-4 border-b border-border-secondary bg-white">
+                <DialogHeader className="p-4 border-b border-border-secondary bg-surface-primary">
                     <DialogTitle className="text-base font-semibold text-text-primary">
                         {title}
                     </DialogTitle>
@@ -94,7 +94,7 @@ export function AdminEntitySearchModal<T>({
                             value={inputValue}
                             onChange={(e) => setInputValue(e.target.value)}
                             placeholder={placeholder}
-                            className="w-full pl-9 pr-9 py-2 bg-brand-secondary-light/50 border border-border-primary rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-primary focus:bg-white transition-all"
+                            className="w-full pl-9 pr-9 py-2 bg-brand-secondary-light/50 border border-border-primary rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-primary focus:bg-surface-primary transition-all"
                         />
                         {inputValue && (
                             <button
@@ -159,7 +159,7 @@ export function AdminEntitySearchModal<T>({
                                             "flex items-center gap-3 p-3 rounded-lg border transition-all cursor-pointer select-none",
                                             isSelected
                                                 ? "bg-surface-secondary border-border-primary"
-                                                : "bg-white border-transparent hover:bg-brand-secondary-light"
+                                                : "bg-surface-primary border-transparent hover:bg-brand-secondary-light"
                                         )}
                                     >
                                         {/* Solo mostramos el Checkbox visualmente en modo múltiple */}
@@ -183,7 +183,7 @@ export function AdminEntitySearchModal<T>({
 
                 {/* Footer (Solo requerido si es Múltiple, ya que el único se guarda al clickear) */}
                 {multiple && (
-                    <DialogFooter className="p-3 border-t border-border-secondary bg-white flex items-center justify-between sm:justify-between">
+                    <DialogFooter className="p-3 border-t border-border-secondary bg-surface-primary flex items-center justify-between sm:justify-between">
                         <span className="text-sm text-text-tertiary font-medium">
                             {selectedMap.size} seleccionado(s)
                         </span>

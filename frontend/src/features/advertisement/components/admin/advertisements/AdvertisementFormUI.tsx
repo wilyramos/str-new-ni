@@ -9,7 +9,9 @@ import {
 import { AdFormActionState } from "@/features/advertisement/actions/advertisement-actions";
 import { ArrowLeft, Save, AlertCircle } from "lucide-react";
 import Link from "next/link";
-import { Input } from "@/components/ui/input";
+import { AdminInput } from "@/components/admin/ui/form/AdminInput";
+import { AdminField } from "@/components/admin/ui/form/AdminField";
+import { AdminNotice } from "@/components/admin/ui/form/AdminNotice";
 import { Button } from "@/components/ui/button";
 import MediaLibraryDialog from "@/components/admin/media/MediaLibraryDialog";
 import Image from "next/image";
@@ -28,42 +30,6 @@ const AD_LAYOUT_DESCRIPTIONS: Record<AdLayout, string> = {
     top_bar:     "Barra superior fija. Útil para cupones de descuento rápidos o avisos globales de envío gratis.",
     modal_popup: "Modal emergente visual. Requiere obligatoriamente cargar una imagen de banner publicitario.",
 };
-
-function Required() {
-    return <span className="text-status-error ml-0.5">*</span>;
-}
-
-function Field({
-    label,
-    required,
-    error,
-    hint,
-    children,
-}: {
-    label: string;
-    required?: boolean;
-    error?: string;
-    hint?: string;
-    children: React.ReactNode;
-}) {
-    return (
-        <div className="flex flex-col gap-1.5">
-            <label className="text-sm font-medium text-text-primary">
-                {label}{required && <Required />}
-            </label>
-            {children}
-            {hint && !error && (
-                <p className="text-xs text-text-tertiary">{hint}</p>
-            )}
-            {error && (
-                <p className="flex items-center gap-1 text-xs text-status-error font-medium">
-                    <AlertCircle className="w-3 h-3 shrink-0" />
-                    {error}
-                </p>
-            )}
-        </div>
-    );
-}
 
 const formatDateForInput = (dateInput: unknown): string => {
     if (!dateInput) return "";
@@ -192,43 +158,38 @@ export default function AdvertisementFormUI({
                             </h3>
                         </div>
 
-                        <Field
+                        <AdminField
                             label="Título o Nombre del Aviso"
                             required
                             error={state.fields?.title}
-                            hint="Texto destacado o identificador principal del anuncio visible."
+                            description="Texto destacado o identificador principal del anuncio visible."
                         >
-                            <Input
+                            <AdminInput
                                 name="title"
                                 defaultValue={resolvedTitle}
                                 placeholder="Ej: ¡20% DE DESCUENTO EN TODA LA TIENDA!"
-                                className={`h-10 text-sm bg-surface-primary/50 border-border-primary/40 rounded-sm ${
-                                    state.fields?.title
-                                        ? "border-status-error/60 focus-visible:ring-status-error"
-                                        : ""
-                                }`}
+                                hasError={!!state.fields?.title}
                             />
-                        </Field>
+                        </AdminField>
 
-                        <Field
+                        <AdminField
                             label="Subtítulo / Texto Secundario"
                             error={state.fields?.subtitle}
-                            hint="Descripción complementaria opcional expuesta en el componente publicitario."
+                            description="Descripción complementaria opcional expuesta en el componente publicitario."
                         >
-                            <Input
+                            <AdminInput
                                 name="subtitle"
                                 defaultValue={resolvedSubtitle}
-                                placeholder="Ej: Usa el código GOPHONE20 al finalizar tu compra"
-                                className="h-10 text-sm bg-surface-primary/50 border-border-primary/40 rounded-sm"
+                                placeholder="Ej: Usa el código MODA20 al finalizar tu compra"
                             />
-                        </Field>
+                        </AdminField>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <Field
+                            <AdminField
                                 label="Formato de Renderizado (Layout)"
                                 required
                                 error={state.fields?.layout}
-                                hint={AD_LAYOUT_DESCRIPTIONS[adLayout]}
+                                description={AD_LAYOUT_DESCRIPTIONS[adLayout]}
                             >
                                 <select
                                     name="layout"
@@ -236,35 +197,38 @@ export default function AdvertisementFormUI({
                                     onChange={(e: ChangeEvent<HTMLSelectElement>) =>
                                         setAdLayout(e.target.value as AdLayout)
                                     }
-                                    className="w-full bg-surface-primary border border-border-primary rounded-sm h-10 px-3 text-sm focus:outline-none focus:ring-1 focus:ring-primary transition-colors cursor-pointer"
+                                    className="w-full bg-surface-primary border border-border-primary rounded-sm h-10 px-3 text-sm focus:outline-none focus:ring-1 focus:ring-brand-primary transition-colors cursor-pointer"
                                 >
                                     {Object.entries(AD_LAYOUT_LABELS).map(([value, label]) => (
                                         <option key={value} value={value}>{label}</option>
                                     ))}
                                 </select>
-                            </Field>
+                            </AdminField>
 
-                            <Field
+                            <AdminField
                                 label="Enlace / Ruta de Redirección"
                                 error={state.fields?.linkTo}
-                                hint="Dirección interna a donde apunta el clic (Ej: /shop/cases)."
+                                description="Dirección interna a donde apunta el clic (Ej: /catalogo/ofertas)."
                             >
-                                <Input
+                                <AdminInput
                                     name="linkTo"
                                     defaultValue={resolvedLinkTo}
-                                    placeholder="Ej: /productos/iphone-15-pro"
-                                    className="h-10 text-sm bg-surface-primary/50 border-border-primary/40 rounded-sm"
+                                    placeholder="Ej: /productos/chaqueta-de-cuero"
                                 />
-                            </Field>
+                            </AdminField>
                         </div>
 
-                        <Field
+                        <AdminField
                             label="Imagen Publicitaria Multimedia"
                             error={state.fields?.imageUrl}
                             required={adLayout === "modal_popup"}
-                            hint="Obligatoria para ventanas emergentes, opcional para barras horizontales superiores."
                         >
                             <div className="flex flex-col gap-2">
+                                <AdminNotice tone={adLayout === "modal_popup" ? "warning" : "info"}>
+                                    {adLayout === "modal_popup"
+                                        ? "La imagen es obligatoria para ventanas emergentes."
+                                        : "La imagen es opcional en barras superiores."}
+                                </AdminNotice>
                                 {imageUrl && (
                                     <div className="relative w-full aspect-video max-w-sm rounded-md overflow-hidden border border-border-primary bg-surface-secondary/20">
                                         <Image
@@ -288,7 +252,7 @@ export default function AdvertisementFormUI({
                                     }
                                 />
                             </div>
-                        </Field>
+                        </AdminField>
                     </section>
                 </div>
 
@@ -334,39 +298,37 @@ export default function AdvertisementFormUI({
                                 </p>
                             </div>
                             <div className={`w-9 h-5 rounded-full transition-colors flex items-center px-0.5 ${
-                                isActive ? "bg-status-success" : "bg-muted-foreground/30"
+                                isActive ? "bg-status-success" : "bg-text-tertiary/30"
                             }`}>
-                                <div className={`w-4 h-4 rounded-full bg-white shadow transition-transform ${
+                                <div className={`w-4 h-4 rounded-full bg-surface-primary shadow transition-transform ${
                                     isActive ? "translate-x-4" : "translate-x-0"
                                 }`} />
                             </div>
                         </div>
 
-                        <Field
+                        <AdminField
                             label="Fecha de Inicio (Programación)"
                             error={state.fields?.startDate}
-                            hint="Dejar vacío si deseas que empiece a mostrarse de forma inmediata."
+                            description="Dejar vacío si deseas que empiece a mostrarse de forma inmediata."
                         >
-                            <Input
+                            <AdminInput
                                 type="datetime-local"
                                 name="startDate"
                                 defaultValue={resolvedStartDate}
-                                className="h-10 text-sm bg-surface-primary/50 border-border-primary/40 rounded-sm"
                             />
-                        </Field>
+                        </AdminField>
 
-                        <Field
+                        <AdminField
                             label="Fecha de Expiración (Vencimiento)"
                             error={state.fields?.endDate}
-                            hint="Al cumplirse el plazo, el anuncio se retirará del storefront automáticamente."
+                            description="Al cumplirse el plazo, el anuncio se retirará del storefront automáticamente."
                         >
-                            <Input
+                            <AdminInput
                                 type="datetime-local"
                                 name="endDate"
                                 defaultValue={resolvedEndDate}
-                                className="h-10 text-sm bg-surface-primary/50 border-border-primary/40 rounded-sm"
                             />
-                        </Field>
+                        </AdminField>
                     </section>
 
                     {/* ── Card: Resumen informativo (solo edición) ── */}

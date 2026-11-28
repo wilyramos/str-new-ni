@@ -28,7 +28,6 @@ export const SectionSettingsSchema = z.object({
     bodyText: z.string().optional(),
     gridColumns: z.coerce.number().int().min(1).max(8).default(4)
 });
-export type SectionSettings = z.infer<typeof SectionSettingsSchema>;
 
 /**
  * Referencia simplificada del producto devuelto por el populate del Backend.
@@ -64,18 +63,6 @@ export const SectionBlockSchema = z.object({
 export type SectionBlock = z.infer<typeof SectionBlockSchema>;
 
 // ============================================================================
-// ── FILTROS DE CONSULTA (Para el Panel Administrativo)
-// ============================================================================
-
-export const SectionFiltersSchema = z.object({
-    type: SectionTypeEnum.optional(),
-    isActive: z.boolean().optional(),
-    page: z.coerce.number().int().positive().default(1),
-    limit: z.coerce.number().int().positive().default(10)
-});
-export type SectionFilters = z.infer<typeof SectionFiltersSchema>;
-
-// ============================================================================
 // ── 1. DTO PARA CREAR / ACTUALIZAR SECCIÓN (REQUEST → Backend)
 // ============================================================================
 
@@ -91,7 +78,6 @@ export const CreateSectionDTOSchema = z.object({
             message: "La sección no puede contener más de 8 bloques de contenido."
         })
 });
-export type CreateSectionDTO = z.infer<typeof CreateSectionDTOSchema>;
 
 // ============================================================================
 // ── 2. SECCIÓN COMPLETA (Estructura de la Entidad Base)
@@ -116,10 +102,8 @@ export type SectionResponse = z.infer<typeof SectionResponseSchema>;
 // ============================================================================
 
 export const SectionSingleResponseSchema = SectionResponseSchema;
-export type SectionSingleResponse = z.infer<typeof SectionSingleResponseSchema>;
 
 export const SectionListResponseSchema = z.array(SectionResponseSchema);
-export type SectionListResponse = z.infer<typeof SectionListResponseSchema>;
 
 export const SectionPaginatedApiResponseSchema = z.object({
     success: z.boolean(),

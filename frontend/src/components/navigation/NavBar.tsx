@@ -1,80 +1,74 @@
+// File: components/navigation/NavBar.tsx
+// Barra de navegación en una sola fila.
+//  · Escritorio (lg+): logo | departamentos | buscar, cuenta, favoritos, carrito.
+//  · Móvil/tablet:     menú + buscar | logo centrado | favoritos, carrito.
 import Link from "next/link";
+import { User } from "lucide-react";
 import Logo from "../shared/Logo";
 import ButtonShowCart from "./ButtonShowCart";
 import ButtonShowFavorites from "./ButtonShowFavorites";
-import ButtonSearchFormStore from "./ButtonSearchFormStore";
 import ServerCategorias from "./ServerCategorias";
 import NavBarClient from "./NavBarClient";
 import ServerSheetMobile from "./ServerSheetMobile";
-import { AiOutlineUser } from "react-icons/ai";
 import ButtonSearchMobile from "./ButtonSearchMobile";
-import TopBarAdServer from "@/components/home/TopBarAdServer";
+import TopBarAd from "@/components/home/TopBarAd";
+import { getTopBarAds } from "@/components/home/TopBarAdServer";
+import { getTokenOptional } from "@/auth/dal";
 
-export default function NavBar() {
+export default async function NavBar() {
+  const [token, topBarAds] = await Promise.all([getTokenOptional(), getTopBarAds()]);
+  const isLoggedIn = Boolean(token);
+  const hasTopBar = topBarAds.length > 0;
+
   return (
-    <NavBarClient>
-      {/* 1. Anuncio superior */}
-      <div className="hidden h-8 opacity-100 transition-all duration-normal ease-in-out group-data-[scrolled=true]:h-0 group-data-[scrolled=true]:opacity-0 md:block">
-        <TopBarAdServer />
-      </div>
+    <NavBarClient hasTopBar={hasTopBar}>
+      {/* Aviso superior: solo si hay avisos activos (si no, no ocupa espacio). Se oculta al hacer scroll. */}
+      {hasTopBar && (
+        <div className="hidden h-8 overflow-hidden opacity-100 transition-all duration-normal ease-in-out group-data-[scrolled=true]:h-0 group-data-[scrolled=true]:opacity-0 md:block">
+          <TopBarAd ads={topBarAds} />
+        </div>
+      )}
 
-      {/* 2. Barra de Navegación Principal */}
-      <div className="relative z-20 flex h-14 flex-col justify-center text-text-primary transition-colors duration-normal group-data-[scrolled=true]:bg-transparent">
-        <div className="mx-auto grid w-full max-w-screen-2xl grid-cols-3 items-center px-3 sm:px-4 md:px-6">
+      {/* Fila única. El contenedor exterior es el ancla del mega-menú y del buscador (a todo el ancho). */}
+      <div className="relative z-20 w-full">
+        <div className="mx-auto flex h-14 w-full max-w-[1600px] items-center gap-3 px-3 sm:px-4 md:h-16 md:px-8">
+          {/* Izquierda en móvil/tablet: menú y búsqueda */}
+          <div className="flex flex-1 items-center gap-0.5 lg:hidden">
+            <ServerSheetMobile />
+            <ButtonSearchMobile />
+          </div>
 
-          {/* Lado Izquierdo: Menú móvil + Búsqueda móvil / Buscador desktop */}
-          <div className="flex items-center">
-            <div className="flex items-center gap-0.5 sm:gap-1 md:hidden">
-              <ServerSheetMobile />
+          {/* Logo: centrado en móvil, a la izquierda en escritorio */}
+          <Link
+            href="/"
+            prefetch={false}
+            className="flex shrink-0 items-center outline-none transition-opacity duration-fast hover:opacity-80"
+            aria-label="Ir al inicio"
+          >
+            <Logo color="black" />
+          </Link>
+
+          {/* Departamentos (escritorio) */}
+          <div className="hidden min-w-0 flex-1 justify-center lg:flex">
+            <ServerCategorias />
+          </div>
+
+          {/* Acciones */}
+          <div className="flex flex-1 items-center justify-end gap-0.5 sm:gap-1 lg:flex-none">
+            <div className="hidden lg:block">
               <ButtonSearchMobile />
             </div>
-            <div className="hidden md:flex md:w-full md:max-w-md lg:max-w-lg">
-              <ButtonSearchFormStore />
-            </div>
-          </div>
-
-          {/* Centro: Logo responsivo */}
-          <div className="flex justify-center">
             <Link
-              href="/"
+              href={isLoggedIn ? "/profile" : "/auth/login"}
               prefetch={false}
-              className="flex items-center outline-none transition-opacity duration-fast hover:opacity-85"
-              aria-label="Ir al inicio de GoPhone"
+              className="hidden size-9 items-center justify-center text-text-primary transition-opacity duration-fast hover:opacity-70 sm:flex"
+              aria-label={isLoggedIn ? "Mi cuenta" : "Iniciar sesión"}
             >
-              <Logo color="black" />
+              <User className="size-5" strokeWidth={1.6} />
             </Link>
+            <ButtonShowFavorites />
+            <ButtonShowCart />
           </div>
-
-          {/* Lado Derecho: Acciones de usuario, favoritos y carrito */}
-          <div className="flex items-center justify-end gap-1 sm:gap-1.5">
-            {/* Desktop Actions */}
-            <div className="hidden items-center gap-1.5 md:flex">
-              <Link
-                href="/auth/registro"
-                prefetch={false}
-                className="flex size-9 items-center justify-center rounded-full text-text-secondary outline-none transition-colors duration-fast hover:bg-surface-secondary hover:text-text-primary active:scale-95"
-                aria-label="Mi Cuenta"
-              >
-                <AiOutlineUser className="size-[21px]" />
-              </Link>
-              <ButtonShowFavorites />
-              <ButtonShowCart />
-            </div>
-
-            {/* Mobile Actions */}
-            <div className="flex items-center gap-0.5 sm:gap-1 md:hidden">
-              <ButtonShowFavorites />
-              <ButtonShowCart />
-            </div>
-          </div>
-
-        </div>
-      </div>
-
-      {/* 3. Categorías en desktop */}
-      <div className="relative z-10 hidden w-full border-t border-border-primary/50 transition-colors duration-normal group-data-[scrolled=true]:border-transparent md:block">
-        <div className="mx-auto flex max-w-screen-2xl items-center px-4 md:px-6">
-          <ServerCategorias />
         </div>
       </div>
     </NavBarClient>

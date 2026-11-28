@@ -12,8 +12,8 @@ import SubmitButtonDiscount from "./SubmitButtonDiscount";
 import DiscountSummarySidebar from "../DiscountSummarySidebar";
 
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { AdminInput } from "@/components/admin/ui/form/AdminInput";
+import { AdminField } from "@/components/admin/ui/form/AdminField";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { type DiscountTarget, type DiscountAppliesVia } from "@/features/discount/schemas/discount.schema";
@@ -100,24 +100,17 @@ export default function ProductsAmountForm() {
                             </label>
                         </RadioGroup>
 
-                        <div className="space-y-2 pt-2">
-                            <Label htmlFor="title" className="text-xs font-bold">Título Promocional (Público) *</Label>
-                            <Input
+                        <AdminField label={"Título Promocional (Público)"} htmlFor="title" required error={state?.errors?.title?.[0]}>
+                            <AdminInput
                                 id="title"
                                 type="text"
                                 name="title"
                                 value={title ?? ""}
                                 onChange={(e) => setTitle(e.target.value)}
-                                placeholder="Ej. 15% de Descuento en Audífonos Seleccionados"
+                                placeholder="Ej. 15% de descuento en prendas seleccionadas"
                                 required
-                                className="text-xs"
                             />
-                            {state?.errors?.title && (
-                                <p className="text-xs font-medium text-status-error">
-                                    {state.errors.title[0]}
-                                </p>
-                            )}
-                        </div>
+                        </AdminField>
                     </CardContent>
                 </Card>
 
@@ -172,11 +165,8 @@ export default function ProductsAmountForm() {
                             </label>
                         </RadioGroup>
 
-                        <div className="space-y-2 pt-2">
-                            <Label htmlFor="value" className="text-xs font-bold">
-                                Valor a Descontar ({discountType === "PERCENTAGE" ? "%" : "S/"}) *
-                            </Label>
-                            <Input
+                        <AdminField label={`Valor a Descontar (${discountType === "PERCENTAGE" ? "%" : "S/"})`} htmlFor="value" required error={state?.errors?.value?.[0]}>
+                            <AdminInput
                                 id="value"
                                 type="number"
                                 name="value"
@@ -186,14 +176,8 @@ export default function ProductsAmountForm() {
                                 onChange={(e) => setValue(e.target.value === "" ? 0 : Number(e.target.value))}
                                 placeholder={discountType === "PERCENTAGE" ? "Ej. 15" : "Ej. 50"}
                                 required
-                                className="text-xs"
                             />
-                            {state?.errors?.value && (
-                                <p className="text-xs font-medium text-status-error">
-                                    {state.errors.value[0]}
-                                </p>
-                            )}
-                        </div>
+                        </AdminField>
                     </CardContent>
                 </Card>
 
@@ -285,15 +269,12 @@ export default function ProductsAmountForm() {
                         </RadioGroup>
 
                         {target !== "ALL_PRODUCTS" && (
-                            <div className="space-y-2 pt-2">
-                                <Label htmlFor="rawIdsInput" className="text-xs font-bold">
-                                    IDs Elegibles de {
+                            <AdminField label={`IDs Elegibles de ${
                                         target === "SPECIFIC_PRODUCTS" ? "Productos" :
                                         target === "SPECIFIC_CATEGORIES" ? "Categorías" :
                                         target === "SPECIFIC_BRANDS" ? "Marcas" : "Colecciones"
-                                    } *
-                                </Label>
-                                <Input
+                                    }`} htmlFor="rawIdsInput" required error={state?.errors?.rawIdsInput?.[0]}>
+                            <AdminInput
                                     id="rawIdsInput"
                                     type="text"
                                     name="rawIdsInput"
@@ -301,9 +282,8 @@ export default function ProductsAmountForm() {
                                     onChange={(e) => setRawIdsInput(e.target.value)}
                                     placeholder="IDs de MongoDB separados por coma (ej. 66a..., 66b...)"
                                     required
-                                    className="text-xs font-mono"
                                 />
-                            </div>
+                        </AdminField>
                         )}
                     </CardContent>
                 </Card>

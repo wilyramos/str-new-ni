@@ -1,12 +1,14 @@
 // File: frontend/components/seo/ProductJsonLd.tsx
 import type { ProductWithCategory } from "@/features/product/schemas/product.schema";
+import type { StoreSettings } from "@/features/store-settings/schemas/store-settings.schema";
+import { siteUrl } from "@/features/store-settings/utils/store-settings.utils";
 
-export default function ProductJsonLd({ producto }: { producto: ProductWithCategory }) {
+export default function ProductJsonLd({ producto, settings }: { producto: ProductWithCategory; settings: StoreSettings }) {
     if (!producto) return null;
 
     const firstImage = producto.imagenes?.[0] || '/images/og-main.jpg';
-    const url = `https://gophone.pe/productos/${producto.slug}`;
-    const brandName = producto.atributos?.Marca || producto.brand?.nombre || 'GoPhone';
+    const url = `${siteUrl(settings)}/productos/${producto.slug}`;
+    const brandName = producto.atributos?.Marca || producto.brand?.nombre || settings.identity.storeName;
 
     const price = (producto.precio ?? 0).toFixed(2);
     const availability = (producto.stock ?? 0) > 0
@@ -37,7 +39,7 @@ export default function ProductJsonLd({ producto }: { producto: ProductWithCateg
             availability,
             seller: {
                 '@type': 'Organization',
-                name: 'GoPhone',
+                name: settings.identity.legalName || settings.identity.storeName,
             },
             shippingDetails: {
                 '@type': 'OfferShippingDetails',

@@ -32,7 +32,5 @@ export const CloseShiftSchema = z.object({
 });
 
 export const ShiftIdParamSchema = idParam('shiftId', 'ID de turno inválido');
-
-export type OpenShiftDto = z.infer<typeof OpenShiftSchema>['body'];
 export type AddMovementDto = z.infer<typeof AddMovementSchema>['body'];
 export type CloseShiftDto = z.infer<typeof CloseShiftSchema>['body'];

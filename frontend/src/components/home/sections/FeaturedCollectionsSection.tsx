@@ -15,11 +15,11 @@ const PUBLIC_GRID_MAP: Record<number, string> = {
     1: "grid-cols-1",
     2: "grid-cols-1 sm:grid-cols-2",
     3: "grid-cols-1 sm:grid-cols-2 md:grid-cols-3",
-    4: "grid-cols-4 md:grid-cols-4 lg:grid-cols-4",
-    5: "grid-cols-4 md:grid-cols-4 lg:grid-cols-5",
-    6: "grid-cols-4 sm:grid-cols-4 md:grid-cols-4 lg:grid-cols-6",
-    7: "grid-cols-4 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7",
-    8: "grid-cols-4 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8",
+    4: "grid-cols-2 lg:grid-cols-4",
+    5: "grid-cols-2 md:grid-cols-3 lg:grid-cols-5",
+    6: "grid-cols-2 md:grid-cols-3 lg:grid-cols-6",
+    7: "grid-cols-2 md:grid-cols-4 lg:grid-cols-7",
+    8: "grid-cols-2 md:grid-cols-4 lg:grid-cols-8",
 };
 
 const ASPECT_RATIO_MAP: Record<VideoAspectRatio, string> = {
@@ -41,7 +41,7 @@ export default function FeaturedCollectionsGrid({ section }: FeaturedCollections
                 <SectionHeader title={section.title} />
             )}
 
-            <div className={`grid ${gridClass} gap-4 w-full`}>
+            <div className={`grid ${gridClass} w-full gap-x-4 gap-y-8`}>
                 {section.blocks.map((block: SectionBlock, idx: number) => {
                     const hasValidLink = typeof block.linkTo === "string" && block.linkTo.trim() !== "";
                     const aspectClass = ASPECT_RATIO_MAP[block.aspectRatio] || "aspect-video";
@@ -60,7 +60,7 @@ export default function FeaturedCollectionsGrid({ section }: FeaturedCollections
                             <Link
                                 key={`link-block-${block._id || idx}`}
                                 href={block.linkTo!.trim()}
-                                className="block outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded-xl transition-transform active:scale-[0.99]"
+                                className="group/block block outline-none focus-visible:ring-1 focus-visible:ring-text-primary"
                             >
                                 {InnerBlockLayout}
                             </Link>
@@ -178,11 +178,12 @@ function GridBlockMediaWrapper({ block, aspectClass, columns, idx }: GridBlockMe
     const progressPercentage = duration ? (currentTime / duration) * 100 : 0;
 
     return (
-        <div 
+        <div className="w-full">
+        <div
             ref={containerRef}
             onMouseEnter={handleMouseEnter}
             onMouseLeave={handleMouseLeave}
-            className={`group relative w-full overflow-hidden ${aspectClass}`}
+            className={`group relative w-full overflow-hidden rounded-xl bg-surface-secondary ${aspectClass}`}
         >
             {/* Capa multimedia */}
             <div className="absolute inset-0 z-0">
@@ -207,9 +208,8 @@ function GridBlockMediaWrapper({ block, aspectClass, columns, idx }: GridBlockMe
                         alt={block.title || "Recurso multimedia de la colección"}
                         fill
                         sizes={`(max-width: 640px) 50vw, (max-width: 1024px) 33vw, ${Math.floor(100 / columns)}vw`}
-                        className="object-contain"
+                        className="object-cover transition-transform duration-700 ease-out group-hover/block:scale-[1.03]"
                         priority={idx < 4}
-                        unoptimized
                     />
                 ) : (
                     <div className="w-full h-full " />
@@ -300,19 +300,16 @@ function GridBlockMediaWrapper({ block, aspectClass, columns, idx }: GridBlockMe
                 </div>
             )}
 
-            {/* Textos descriptivos */}
-            <div className="absolute inset-x-0 bottom-0 z-10 p-4 flex flex-col justify-end gap-1 text-white select-none pointer-events-none ">
-                {block.title && (
-                    <h3 className="font-extrabold text-base md:text-lg uppercase line-clamp-2">
-                        {block.title}
-                    </h3>
-                )}
-                {block.subtitle && (
-                    <p className="text-white/80 text-xs font-medium tracking-wide line-clamp-1">
-                        {block.subtitle}
-                    </p>
-                )}
+        </div>
+
+        {/* Textos bajo la imagen */}
+        {(block.title || block.subtitle) && (
+            <div className="flex flex-col gap-0.5 pt-3 select-none">
+                {block.subtitle && <p className="text-xs text-text-tertiary">{block.subtitle}</p>}
+                {block.title && <h3 className="text-base font-semibold text-text-primary">{block.title}</h3>}
+                {block.linkTo && <span className="text-sm text-text-primary underline underline-offset-4">Comprar ahora</span>}
             </div>
+        )}
         </div>
     );
 }

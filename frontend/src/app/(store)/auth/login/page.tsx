@@ -1,23 +1,24 @@
-// File: frontend/app/auth/login/page.tsx
+// File: frontend/src/app/(store)/auth/login/page.tsx
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import LoginForm from "@/features/auth/components/auth/LoginForm";
+import { AuthHeading, AuthTabs } from "@/features/auth/components/auth/AuthUI";
+import { getStoreSettings } from "@/features/store-settings/services/store-settings.service";
 
-import type { Metadata } from "next"
-import LoginForm from "@/features/auth/components/auth/LoginForm"
-import { H1 } from "@/components/ui/typography"
-
-export const metadata: Metadata = {
-  title: "GoPhone - Iniciar Sesión",
-  description: "Inicia sesión en tu cuenta de GoPhone para acceder a tus pedidos, favoritos y más.",
-  keywords: "iniciar sesión, GoPhone, cuenta",
+export async function generateMetadata(): Promise<Metadata> {
+    const storeName = (await getStoreSettings()).identity.storeName;
+    return {
+        title: "Iniciar sesión",
+        description: `Inicia sesión en tu cuenta de ${storeName} para ver tus pedidos, favoritos y más.`,
+    };
 }
 
 export default function PageLogin() {
-  return (
-    <>
-      <div className="space-y-1.5 text-center">
-        <H1>Iniciar sesión</H1>
-      </div>
-
-      <LoginForm />
-    </>
-  )
+    return (
+        <Suspense>
+            <AuthTabs />
+            <AuthHeading title="Bienvenido de nuevo" subtitle="Inicia sesión para ver tus pedidos, favoritos y comprar más rápido." />
+            <LoginForm />
+        </Suspense>
+    );
 }

@@ -1,8 +1,8 @@
 "use client";
 
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { AdminCard } from "@/components/admin/layout/admin-card";
+import { AdminField } from "@/components/admin/ui/form/AdminField";
+import { AdminInput } from "@/components/admin/ui/form/AdminInput";
 import { type ActionState } from "@/features/discount/actions/discount-actions";
 import { type DiscountAppliesVia } from "@/features/discount/schemas/discount.schema";
 
@@ -20,164 +20,91 @@ export default function BaseDiscountFormFields({
     onCodeChange,
 }: BaseDiscountFormFieldsProps) {
     const isAutomatic = appliesVia === "AUTOMATIC";
+    const err = (key: string) => state?.errors?.[key]?.[0];
 
     return (
         <div className="space-y-4">
-            {/* Información General */}
-            <AdminCard title="Información General">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    <div className="space-y-1">
-                        <Label htmlFor="code" className="text-[11px] font-semibold text-text-secondary">
-                            Código del Cupón {!isAutomatic && "*"}
-                        </Label>
+            <AdminCard title="Información general">
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                    <AdminField label="Código del cupón" htmlFor="code" required={!isAutomatic} error={err("code")}>
                         {!isAutomatic ? (
-                            <Input
+                            <AdminInput
                                 id="code"
                                 name="code"
                                 value={code}
                                 onChange={(e) => onCodeChange?.(e.target.value.toUpperCase())}
                                 placeholder="Ej. LLEVA3PAGA2"
                                 maxLength={20}
-                                className="h-8 text-xs font-mono uppercase bg-white border-border-primary"
+                                className="font-mono uppercase"
                             />
                         ) : (
-                            <Input
-                                id="code"
-                                value="Aplica Automáticamente (Sin Código)"
-                                disabled
-                                className="h-8 text-xs bg-surface-secondary text-text-tertiary border-border-primary cursor-not-allowed"
-                            />
+                            <AdminInput id="code" value="Aplica automáticamente (sin código)" disabled />
                         )}
-                        {state?.errors?.code && (
-                            <p className="text-[10px] font-medium text-status-error">
-                                {state.errors.code[0]}
-                            </p>
-                        )}
-                    </div>
+                    </AdminField>
 
-                    <div className="space-y-1">
-                        <Label htmlFor="description" className="text-[11px] font-semibold text-text-secondary">
-                            Descripción Interna *
-                        </Label>
-                        <Input
+                    <AdminField label="Descripción interna" htmlFor="description" required error={err("description")}>
+                        <AdminInput
                             id="description"
                             name="description"
                             defaultValue=""
                             placeholder="Notas administrativas sobre la campaña"
                             required
-                            className="h-8 text-xs bg-white border-border-primary"
                         />
-                        {state?.errors?.description && (
-                            <p className="text-[10px] font-medium text-status-error">
-                                {state.errors.description[0]}
-                            </p>
-                        )}
-                    </div>
+                    </AdminField>
                 </div>
             </AdminCard>
 
-            {/* Restricciones y Fechas */}
-            <AdminCard title="Restricciones y Fechas">
-                <div className="space-y-3">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                        <div className="space-y-1">
-                            <Label htmlFor="minPurchaseAmount" className="text-[11px] font-semibold text-text-secondary">
-                                Monto Mínimo de Compra (S/)
-                            </Label>
-                            <Input
+            <AdminCard title="Restricciones y fechas">
+                <div className="space-y-4">
+                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                        <AdminField label="Monto mínimo de compra (S/)" htmlFor="minPurchaseAmount" error={err("minPurchaseAmount")}>
+                            <AdminInput
                                 id="minPurchaseAmount"
                                 type="number"
                                 name="minPurchaseAmount"
                                 min="0"
                                 step="0.01"
                                 defaultValue={0}
-                                className="h-8 text-xs bg-white border-border-primary"
                             />
-                            {state?.errors?.minPurchaseAmount && (
-                                <p className="text-[10px] font-medium text-status-error">
-                                    {state.errors.minPurchaseAmount[0]}
-                                </p>
-                            )}
-                        </div>
+                        </AdminField>
 
-                        <div className="space-y-1">
-                            <Label htmlFor="usageLimitTotal" className="text-[11px] font-semibold text-text-secondary">
-                                Límite de Usos Totales (Global)
-                            </Label>
-                            <Input
+                        <AdminField label="Límite de usos totales (global)" htmlFor="usageLimitTotal" error={err("usageLimitTotal")}>
+                            <AdminInput
                                 id="usageLimitTotal"
                                 type="number"
                                 name="usageLimitTotal"
                                 min="1"
                                 defaultValue=""
                                 placeholder="Ilimitado"
-                                className="h-8 text-xs bg-white border-border-primary"
                             />
-                            {state?.errors?.usageLimitTotal && (
-                                <p className="text-[10px] font-medium text-status-error">
-                                    {state.errors.usageLimitTotal[0]}
-                                </p>
-                            )}
-                        </div>
+                        </AdminField>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                        <div className="space-y-1">
-                            <Label htmlFor="usageLimitPerCustomer" className="text-[11px] font-semibold text-text-secondary">
-                                Usos por Cliente *
-                            </Label>
-                            <Input
+                    <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                        <AdminField label="Usos por cliente" htmlFor="usageLimitPerCustomer" required error={err("usageLimitPerCustomer")}>
+                            <AdminInput
                                 id="usageLimitPerCustomer"
                                 type="number"
                                 name="usageLimitPerCustomer"
                                 min="1"
                                 defaultValue={1}
                                 required
-                                className="h-8 text-xs bg-white border-border-primary"
                             />
-                            {state?.errors?.usageLimitPerCustomer && (
-                                <p className="text-[10px] font-medium text-status-error">
-                                    {state.errors.usageLimitPerCustomer[0]}
-                                </p>
-                            )}
-                        </div>
+                        </AdminField>
 
-                        <div className="space-y-1">
-                            <Label htmlFor="startDate" className="text-[11px] font-semibold text-text-secondary">
-                                Fecha de Inicio *
-                            </Label>
-                            <Input
+                        <AdminField label="Fecha de inicio" htmlFor="startDate" required error={err("startDate")}>
+                            <AdminInput
                                 id="startDate"
                                 type="date"
                                 name="startDate"
                                 defaultValue={new Date().toISOString().split("T")[0]}
                                 required
-                                className="h-8 text-xs bg-white border-border-primary"
                             />
-                            {state?.errors?.startDate && (
-                                <p className="text-[10px] font-medium text-status-error">
-                                    {state.errors.startDate[0]}
-                                </p>
-                            )}
-                        </div>
+                        </AdminField>
 
-                        <div className="space-y-1">
-                            <Label htmlFor="endDate" className="text-[11px] font-semibold text-text-secondary">
-                                Fecha de Expiración
-                            </Label>
-                            <Input
-                                id="endDate"
-                                type="date"
-                                name="endDate"
-                                defaultValue=""
-                                className="h-8 text-xs bg-white border-border-primary"
-                            />
-                            {state?.errors?.endDate && (
-                                <p className="text-[10px] font-medium text-status-error">
-                                    {state.errors.endDate[0]}
-                                </p>
-                            )}
-                        </div>
+                        <AdminField label="Fecha de expiración" htmlFor="endDate" error={err("endDate")}>
+                            <AdminInput id="endDate" type="date" name="endDate" defaultValue="" />
+                        </AdminField>
                     </div>
                 </div>
             </AdminCard>

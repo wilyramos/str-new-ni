@@ -231,7 +231,7 @@ export default function ToolbarExtended({
   const btnClass = (active: boolean) =>
     `p-1.5 w-8 h-8 flex items-center justify-center rounded transition-all cursor-pointer outline-none ${
       active
-        ? "bg-black text-white shadow-sm dark:bg-white dark:text-black"
+        ? "bg-black text-white shadow-sm dark:bg-surface-primary dark:text-text-primary"
         : "hover:bg-surface-secondary text-text-primary active:bg-surface-secondary/80"
     } disabled:opacity-50 disabled:cursor-not-allowed`;
 
@@ -297,7 +297,7 @@ export default function ToolbarExtended({
           <Code size={16} />
         </button>
 
-        <div className="w-[1px] h-6 bg-border mx-1" />
+        <div className="w-[1px] h-6 bg-border-primary mx-1" />
 
         {/* Historial (Undo/Redo) */}
         <button
@@ -319,7 +319,7 @@ export default function ToolbarExtended({
           <Redo2 size={16} />
         </button>
 
-        <div className="w-[1px] h-6 bg-border mx-1" />
+        <div className="w-[1px] h-6 bg-border-primary mx-1" />
 
         {/* Bloques y Encabezados */}
         <DropdownMenu>
@@ -387,7 +387,7 @@ export default function ToolbarExtended({
           <Underline size={16} />
         </button>
 
-        <div className="w-[1px] h-6 bg-border mx-1" />
+        <div className="w-[1px] h-6 bg-border-primary mx-1" />
 
         {/* Estilos de Color (Ocultos en modo HTML) */}
         {!isHTMLMode && (
@@ -404,7 +404,7 @@ export default function ToolbarExtended({
               color={bgColor}
               onChange={(c: string) => applyColor(c, "background-color")}
             />
-            <div className="w-[1px] h-6 bg-border mx-1" />
+            <div className="w-[1px] h-6 bg-border-primary mx-1" />
           </>
         )}
 
@@ -437,7 +437,7 @@ export default function ToolbarExtended({
           <AlignRight size={16} />
         </button>
 
-        <div className="w-[1px] h-6 bg-border mx-1" />
+        <div className="w-[1px] h-6 bg-border-primary mx-1" />
 
         {/* Estructuras (Listas y Tablas) */}
         <button
@@ -468,7 +468,7 @@ export default function ToolbarExtended({
           <TableIcon size={16} />
         </button>
 
-        <div className="w-[1px] h-6 bg-border mx-1" />
+        <div className="w-[1px] h-6 bg-border-primary mx-1" />
 
         {/* Inserciones (Enlaces) */}
         <Dialog open={linkDialogOpen} onOpenChange={setLinkDialogOpen}>
@@ -504,7 +504,7 @@ export default function ToolbarExtended({
         {/* Acción de Exportación Directa (Si está presente) */}
         {onExport && (
           <>
-            <div className="w-[1px] h-6 bg-border mx-1" />
+            <div className="w-[1px] h-6 bg-border-primary mx-1" />
             <button
               type="button"
               className={btnClass(false)}

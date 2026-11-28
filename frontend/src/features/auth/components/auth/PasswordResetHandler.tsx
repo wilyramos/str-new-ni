@@ -1,36 +1,25 @@
-"use client"
+"use client";
+// File: frontend/src/features/auth/components/auth/PasswordResetHandler.tsx
+// Lee el token del enlace del correo (?token=...) y muestra el formulario o un aviso.
 
-import { useEffect, useState } from "react"
-import ResetPasswordForm from "@/features/auth/components/auth/ResetPasswordForm"
-import { useSearchParams } from "next/navigation"
-import { P } from "@/components/ui/typography"
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import ResetPasswordForm from "./ResetPasswordForm";
+import { FormAlert } from "./AuthUI";
 
 export default function PasswordResetHandler() {
-  const searchParams = useSearchParams()
-  const [token, setToken] = useState<string | null>(null)
-  const [isLoading, setIsLoading] = useState(true)
+    const token = useSearchParams().get("token");
 
-  useEffect(() => {
-    const tokenFromURL = searchParams.get("token")
-    setToken(tokenFromURL)
-    setIsLoading(false)
-  }, [searchParams])
+    if (!token) {
+        return (
+            <div className="space-y-4">
+                <FormAlert tone="error">El enlace de recuperación no es válido o ha caducado.</FormAlert>
+                <Link href="/auth/forgot-password" className="inline-block text-sm font-medium text-text-primary underline underline-offset-4">
+                    Solicitar un enlace nuevo
+                </Link>
+            </div>
+        );
+    }
 
-  if (isLoading) {
-    return (
-      <div className="my-8 text-center">
-        <P className="animate-pulse text-text-tertiary">Verificando enlace...</P>
-      </div>
-    )
-  }
-
-  if (!token) {
-    return (
-      <div className="my-8 text-center">
-        <P className="text-status-error font-medium">El enlace de recuperación es inválido o expiró.</P>
-      </div>
-    )
-  }
-
-  return <ResetPasswordForm token={token} />
+    return <ResetPasswordForm token={token} />;
 }

@@ -4,9 +4,7 @@ import { z } from "zod";
 
 // Los atributos son definiciones globales (features/attribute). La categoría los referencia
 // y el backend los devuelve poblados en `attributeIds`.
-import { AttributeSchema, type Attribute } from "@/features/attribute/schemas/attribute.schema";
-
-export type CategoryAttribute = Attribute;
+import { AttributeSchema } from "@/features/attribute/schemas/attribute.schema";
 
 // ── 2. Padre (cuando el listado viene poblado) ─────────────────────────────
 
@@ -16,8 +14,6 @@ export const CategoryParentSchema = z.object({
     slug: z.string().optional(),
     attributeIds: z.array(AttributeSchema).optional(),
 });
-
-export type CategoryParent = z.infer<typeof CategoryParentSchema>;
 
 // ── 3. Categoría (respuesta de la API) ─────────────────────────────────────
 // `parent` es el ID en lectura por ID/árbol, y un objeto en listados poblados.

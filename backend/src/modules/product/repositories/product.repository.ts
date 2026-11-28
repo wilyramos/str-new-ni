@@ -50,7 +50,7 @@ export class ProductRepository implements IProductRepository {
             .populate({
                 path: 'categoria',
                 select: 'nombre slug attributeIds',
-                populate: { path: 'attributeIds', select: 'key label type isFilterable isVariant icon values' },
+                populate: { path: 'attributeIds', select: 'key label type isFilterable isVariant icon values sizeGuide' },
             })
             .populate('brand', 'nombre slug')
             .populate('line', 'nombre slug')

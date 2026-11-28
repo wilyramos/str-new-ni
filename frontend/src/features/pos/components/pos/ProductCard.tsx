@@ -7,6 +7,7 @@ import { usePosStore } from '@/store/usePosStore';
 import { Smartphone, Layers, X } from "lucide-react";
 import { cn } from '@/lib/utils';
 import Image from 'next/image';
+import { categoryOf } from "@/features/product/schemas/product.schema";
 
 export const ProductCard = ({ product }: { product: Product }) => {
     const addToCart = usePosStore((state) => state.addToCart);
@@ -36,7 +37,7 @@ export const ProductCard = ({ product }: { product: Product }) => {
             <div 
                 onClick={handleMainClick}
                 className={cn(
-                    "group bg-white  border-2 border-transparent p-4 transition-all duration-300 shadow-sm flex flex-col h-full",
+                    "group bg-surface-primary  border-2 border-transparent p-4 transition-all duration-300 shadow-sm flex flex-col h-full",
                     hasStock ? "hover:border-black cursor-pointer active:scale-[0.97]" : "opacity-60 grayscale cursor-not-allowed"
                 )}
             >
@@ -66,12 +67,12 @@ export const ProductCard = ({ product }: { product: Product }) => {
                 <div className="flex-1">
                     <h3 className="text-xs font-black uppercase text-text-primary leading-tight">{product.nombre}</h3>
                     <p className="text-[10px] font-bold text-text-tertiary mt-1 uppercase">
-                        {product.categoria ? product.categoria.nombre : 'General'}
+                        {categoryOf(product)?.nombre ?? 'General'}
                     </p>
                 </div>
 
                 <div className="mt-4 flex items-center justify-between border-t pt-3">
-                    <span className="text-sm font-black text-black">S/ {product.precio?.toFixed(2)}</span>
+                    <span className="text-sm font-black text-text-primary">S/ {product.precio?.toFixed(2)}</span>
                     <div className={cn(
                         "text-[8px] font-black px-2 py-1 rounded-lg uppercase",
                         hasStock ? "bg-status-success-light text-status-success-text" : "bg-status-error-light "
@@ -99,7 +100,7 @@ export const ProductCard = ({ product }: { product: Product }) => {
                                 onClick={() => selectVariant(v)}
                                 className={cn(
                                     "w-full p-2 border flex items-center justify-between transition-all",
-                                    v.stock > 0 ? "hover:border-black bg-white" : "opacity-40 bg-brand-secondary-light cursor-not-allowed"
+                                    v.stock > 0 ? "hover:border-black bg-surface-primary" : "opacity-40 bg-brand-secondary-light cursor-not-allowed"
                                 )}
                             >
                                 <div className="text-left">

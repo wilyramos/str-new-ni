@@ -72,13 +72,9 @@ export function LinesClient({ initialData, brands, categories }: LinesClientProp
 
     return (
         <>
-            <div className="flex items-center justify-between mb-6">
-                <div>
-                    <h1 className="text-3xl font-bold tracking-tight">Líneas de Producto</h1>
-                    <p className="text-text-tertiary">Gestiona las líneas o familias de productos.</p>
-                </div>
+            <div className="mb-4 flex justify-end">
                 <Button onClick={handleCreate}>
-                    <Plus className="mr-2 h-4 w-4" /> Nueva Línea
+                    <Plus className="mr-2 h-4 w-4" /> Nueva línea
                 </Button>
             </div>
 

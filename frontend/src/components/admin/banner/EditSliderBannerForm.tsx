@@ -63,7 +63,7 @@ export default function EditSliderBannerForm({ id, initialData }: Props) {
             <div className="flex items-center justify-between px-6 py-4 bg-surface-primary border-t border-border-primary sticky bottom-0 z-10 rounded-b-[var(--radius-lg)] text-text-primary">
                 <Link
                     href={`/admin/slider/${id}/preview`}
-                    className="text-xs font-bold uppercase tracking-wider text-text-tertiary hover:text-text-primary transition-colors focus-visible:outline-hidden focus-visible:ring-[3px] focus-visible:ring-brand-accent rounded-[var(--radius-sm)] px-2 py-1"
+                    className="text-xs font-bold uppercase tracking-wider text-text-tertiary hover:text-text-primary transition-colors focus-visible:outline-hidden focus-visible:ring-[3px] focus-visible:ring-brand-accent rounded-sm px-2 py-1"
                 >
                     Ver preview →
                 </Link>
@@ -80,7 +80,7 @@ export default function EditSliderBannerForm({ id, initialData }: Props) {
                     <Button
                         type="submit"
                         disabled={isPending}
-                        className="bg-action-cta hover:bg-action-cta-hover text-action-cta-foreground font-bold px-8"
+                        className="bg-brand-accent hover:bg-brand-accent-dark text-text-inverse font-bold px-8"
                     >
                         {isPending ? "Guardando..." : "Guardar cambios"}
                     </Button>

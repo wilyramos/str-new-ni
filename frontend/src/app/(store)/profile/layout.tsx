@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { H2, P } from "@/components/ui/typography";
+import { PAGE_CONTAINER } from "@/components/layout/PageContainer";
 
 const sidebarNavItems = [
     {
@@ -33,7 +34,7 @@ export default function ProfileLayout({ children }: ProfileLayoutProps) {
     const pathname = usePathname();
 
     return (
-        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+        <div className={cn(PAGE_CONTAINER, "pb-16 pt-6 md:pb-20")}>
             <div className="flex flex-col space-y-8 lg:flex-row lg:space-x-12 lg:space-y-0">
                 <aside className="lg:w-1/4 flex-shrink-0">
                     <div className="mb-6">
@@ -54,7 +55,7 @@ export default function ProfileLayout({ children }: ProfileLayoutProps) {
                                     key={item.href}
                                     href={item.href}
                                     className={cn(
-                                        "flex items-center rounded-radius-md px-3.5 py-2.5 text-sm font-medium transition-colors duration-fast",
+                                        "flex items-center rounded-lg px-3.5 py-2.5 text-sm font-medium transition-colors duration-fast",
                                         isActive
                                             ? "bg-surface-secondary text-text-primary"
                                             : "text-text-secondary hover:bg-surface-secondary/50 hover:text-text-primary"
@@ -67,7 +68,7 @@ export default function ProfileLayout({ children }: ProfileLayoutProps) {
                     </nav>
                 </aside>
                 <main className="flex-1 lg:w-3/4">
-                    <div className="rounded-radius-md border border-border-primary bg-surface-primary p-6 lg:p-8">
+                    <div className="rounded-2xl border border-border-primary bg-surface-primary p-6 lg:p-8">
                         {children}
                     </div>
                 </main>

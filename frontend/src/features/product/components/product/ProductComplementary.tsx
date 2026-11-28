@@ -42,7 +42,7 @@ export default function ProductComplementary({ complementarios }: ProductComplem
               <Link
                 key={comp._id}
                 href={`/productos/${comp.slug}`}
-                className="group flex items-center justify-between gap-3 rounded-radius-md border border-border-primary/80 bg-surface-primary p-2.5 outline-none transition-all duration-fast hover:border-brand-accent hover:shadow-xs focus-visible:ring-2 focus-visible:ring-brand-accent focus-visible:ring-offset-2"
+                className="group flex items-center justify-between gap-3 rounded-radius-md border border-border-primary/80 bg-surface-primary p-2.5 outline-none transition-all duration-fast hover:border-brand-accent focus-visible:ring-2 focus-visible:ring-brand-accent focus-visible:ring-offset-2"
               >
                 <div className="flex min-w-0 items-center gap-3">
                   {/* Contenedor de Imagen */}

@@ -1,6 +1,4 @@
 import { z } from 'zod';
-import { ProductSchema } from '@/features/product/schemas/product.schema';
-import { UserSchema } from '@/features/user/schemas/user.schema';
 import { CategoryBaseSchema } from '@/features/category/schemas/category.schema';
 
 
@@ -121,10 +119,6 @@ export const ImageSchemaResponse = z.object({
     images: z.array(z.string()),
 })
 
-export const ImageSchema = z.object({
-    image: z.string(),
-})
-
 
 
 
@@ -188,102 +182,8 @@ export type OrderStatusEnum = z.infer<typeof OrderStatusEnum>;
 
 // item de la orden
 
-const ProductSchemaOrder = z.object({
-    productId: ProductSchema.nullable(),
-    quantity: z.number(),
-    price: z.number()
-})
 
-export const OrderResponseSchemaPopulate = z.object({
-    _id: z.string(),
-    user: UserSchema,
-    items: z.array(ProductSchemaOrder),
-    subtotal: z.number(),
-    shippingCost: z.number(),
-    totalPrice: z.number(),
-    // shippingAddress: ShippingAddressSchema,
-    status: OrderStatusEnum,
-    // statusHistory: z.array(statusHistorySchema).optional(),
-    trackingId: z.string().optional(),
-    isPrinted: z.boolean().default(false).optional(),
-    paymentId: z.string().optional(),
-    notes: z.string().optional(),
-    createdAt: z.string().datetime(),
-    updatedAt: z.string().datetime(),
-})
-
-// Respuesta de la orden de la api
-// export const OrderResponseSchema = z.object({
-//     _id: z.string(),
-//     orderNumber: z.string().optional(),
-//     user: UserSchema.or(z.string()).optional().nullable(),
-//     // items: z.array(OrderItemSchema),
-//     subtotal: z.number(),
-//     shippingCost: z.number(),
-//     totalPrice: z.number(),
-//     shippingAddress: ShippingAddressSchema,
-//     status: OrderStatusEnum,
-//     // statusHistory: z.array(statusHistorySchema).optional(),
-//     trackingId: z.string().optional(),
-//     isPrinted: z.boolean().default(false).optional(),
-//     paymentId: z.string().optional(),
-//     notes: z.string().optional(),
-//     createdAt: z.string().datetime(),
-//     updatedAt: z.string().datetime(),
-// });
-
-// inferencias 
-// export type Order = z.infer<typeof OrderResponseSchemaPopulate>;
-// export const OrdersAPIResponse = z.object({
-//     orders: z.array(OrderResponseSchema),
-//     totalOrders: z.number(),
-//     totalPages: z.number(),
-//     currentPage: z.number(),
-// });
-// export type OrdersList = z.infer<typeof OrdersAPIResponse>;
-
-
-
-
-
-
-
-
-
-
-
-//** SALES **//
-
-
-
-
-
-
-
-// Esquemas para ventas
-
-
-
-
-
-
-
-
-
-
-
-// DNI
-
-export const DniSchema = z.object({
-    dni: z.string().length(8, { message: 'El DNI debe tener 8 dígitos' }),
-});
-
-
-
-
-
-// ======= ORDER ======= //
-
+// Item de la orden
 /* ============================
    ENUMS (igual que backend)
 ============================ */
@@ -318,7 +218,7 @@ export const ShippingAddressSchema = z.object({
     referencia: z.string().optional(),
 });
 
-// Item de la orden
+
 export const OrderItemSchema = z.object({
     productId: z.string().min(1, "El producto es requerido"),
     variantId: z.string().optional(),
@@ -327,24 +227,6 @@ export const OrderItemSchema = z.object({
     price: z.number().nonnegative("El precio no puede ser negativo"),
     nombre: z.string().optional(),
     imagen: z.string().url().optional(),
-});
-
-// Product for order populated
-
-export const ProductForOrderSchema = z.object({
-    _id: z.string(),
-    nombre: z.string().optional(),
-    sku: z.string().optional(),
-    barcode: z.string().optional(),
-    imagenes: z.array(z.string().url()).optional(),
-});
-
-
-export const OrderItemPopulatedSchema = z.object({
-    productId: ProductForOrderSchema.nullable(),
-    variantId: z.string().optional(),
-    quantity: z.number().positive("La cantidad debe ser mayor a 0"),
-    price: z.number().nonnegative("El precio no puede ser negativo"),
 });
 
 // Información de pago
@@ -363,47 +245,6 @@ export const StatusHistorySchema = z.object({
 });
 
 /* ============================
-   ORDEN PRINCIPAL
-============================ */
-
-
-export const OrderSchema = z.object({
-    _id: z.string(),
-    orderNumber: z.string(),
-    user: z.string(), // ID del usuario
-    items: z.array(OrderItemSchema),
-    subtotal: z.number().nonnegative(),
-    shippingCost: z.number().nonnegative(),
-    totalPrice: z.number().nonnegative(),
-    currency: z.string().default("PEN"),
-    status: OrderStatus.default("awaiting_payment"),
-    statusHistory: z.array(StatusHistorySchema).default([]),
-    shippingAddress: ShippingAddressSchema,
-    payment: PaymentInfoSchema,
-    createdAt: z.string(),
-    updatedAt: z.string(),
-});
-
-// Order populate
-
-export const OrderPopulatedSchema = z.object({
-    _id: z.string(),
-    orderNumber: z.string(),
-    user: UserSchema, // ID del usuario
-    items: z.array(OrderItemSchema),
-    subtotal: z.number().nonnegative(),
-    shippingCost: z.number().nonnegative(),
-    totalPrice: z.number().nonnegative(),
-    currency: z.string().default("PEN"),
-    status: OrderStatus.default("awaiting_payment"),
-    statusHistory: z.array(StatusHistorySchema).default([]),
-    shippingAddress: ShippingAddressSchema,
-    payment: PaymentInfoSchema,
-    createdAt: z.string(),
-    updatedAt: z.string(),
-});
-
-/* ============================
    REQUEST SCHEMAS
 ============================ */
 
@@ -417,45 +258,6 @@ export const CreateOrderSchema = z.object({
     shippingAddress: ShippingAddressSchema,
     payment: PaymentInfoSchema,
 });
-
-// Actualizar estado de la orden
-export const UpdateOrderStatusSchema = z.object({
-    status: OrderStatus,
-});
-
-/* ============================
-   RESPONSES DEL BACKEND
-============================ */
-
-// Respuesta de lista de órdenes (con paginación)
-export const OrdersListResponseSchema = z.object({
-    orders: z.array(OrderSchema),
-    totalOrders: z.number(),
-    currentPage: z.number(),
-    totalPages: z.number(),
-});
-
-export const OrdersListResponseSchemaPopulate = z.object({
-    orders: z.array(OrderPopulatedSchema),
-    totalOrders: z.number(),
-    currentPage: z.number(),
-    totalPages: z.number(),
-});
-
-/* ============================
-   TYPESCRIPT TYPES
-============================ */
-export type TOrderStatus = z.infer<typeof OrderStatus>;
-export type TPaymentStatus = z.infer<typeof PaymentStatus>;
-export type TShippingAddress = z.infer<typeof ShippingAddressSchema>;
-export type TOrderItem = z.infer<typeof OrderItemSchema>;
-export type TPaymentInfo = z.infer<typeof PaymentInfoSchema>;
-export type TStatusHistory = z.infer<typeof StatusHistorySchema>;
-export type TOrder = z.infer<typeof OrderSchema>;
-export type TCreateOrder = z.infer<typeof CreateOrderSchema>;
-export type TOrdersListResponse = z.infer<typeof OrdersListResponseSchema>;
-export type TOrderPopulated = z.infer<typeof OrderPopulatedSchema>;
-export type TOrdersListResponsePopulate = z.infer<typeof OrdersListResponseSchemaPopulate>;
 
 // ======= SALES ======= //
 

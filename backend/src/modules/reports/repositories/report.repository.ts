@@ -1,6 +1,7 @@
 // File: backend/src/modules/reports/repositories/report.repository.ts
 import Product from '../../../models/product.model';
 import { Sale, SaleStatus } from '../../../models/sale.model';
+import { LOW_STOCK_THRESHOLD } from '../../inventory/inventory.service';
 import { InventoryStats, IReportRepository, SalesStats } from './report.repository.interface';
 
 export class ReportRepository implements IReportRepository {
@@ -59,15 +60,15 @@ export class ReportRepository implements IReportRepository {
 
     async getInventoryStats(): Promise<InventoryStats> {
         const [result] = await Product.aggregate([
-            { $match: { isActive: true } },
+            { $match: { isActive: true, deletedAt: null } },
             {
                 $group: {
                     _id: null,
                     inventoryValue: {
                         $sum: { $multiply: [{ $ifNull: ['$costo', 0] }, { $ifNull: ['$stock', 0] }] },
                     },
-                    // Product no define `minStock` todavía: hasta entonces este conteo es 0.
-                    lowStockCount: { $sum: { $cond: [{ $lte: ['$stock', '$minStock'] }, 1, 0] } },
+                    // Mismo umbral que el módulo de inventario.
+                    lowStockCount: { $sum: { $cond: [{ $lte: [{ $ifNull: ['$stock', 0] }, LOW_STOCK_THRESHOLD] }, 1, 0] } },
                 },
             },
         ]);

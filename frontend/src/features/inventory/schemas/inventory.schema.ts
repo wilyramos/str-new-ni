@@ -73,5 +73,3 @@ export const InventoryLogsResponseSchema = z.object({
     message: z.string(),
     data: z.array(InventoryLogSchema),
 });
-
-export type InventoryLogsResponse = z.infer<typeof InventoryLogsResponseSchema>;

@@ -12,6 +12,7 @@ import {
     CreateCategoryDTOSchema,
     UpdateCategoryDTOSchema,
 } from "@/features/category/schemas/category.schema";
+import { revalidateCatalog } from "@/features/product/catalog-cache";
 
 export type ActionState<T = unknown> = {
     ok: boolean;
@@ -37,6 +38,7 @@ const parseJsonField = <T = unknown>(formData: FormData, key: string, fallback: 
  */
 function revalidateCategoriesCache(specificId?: string) {
     revalidateTag(CATEGORIES_CACHE_TAG);
+    revalidateCatalog();
     if (specificId) {
         revalidateTag(getCategoryItemTag(specificId));
         revalidatePath(`/admin/categorys/${specificId}`);

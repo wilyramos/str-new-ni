@@ -3,30 +3,32 @@
 "use client";
 
 import Link from "next/link";
-import { FaFacebookF, FaInstagram, FaWhatsapp, FaBookOpen } from "react-icons/fa";
+import { FaBookOpen } from "react-icons/fa";
 import PaymentMethods from "./PaymentMethods";
 import Logo from "../shared/Logo";
 import { routes } from "@/lib/routes";
 import { H4, P, Small } from "@/components/ui/typography";
+import { useStoreSettings } from "@/features/store-settings/components/StoreSettingsProvider";
+import { addressLocality, socialLinks } from "@/features/store-settings/utils/store-settings.utils";
+import SocialIcon from "@/features/store-settings/components/SocialIcon";
 
 export default function Footer() {
+    const settings = useStoreSettings();
+    const { identity, contact, features } = settings;
+    const locality = addressLocality(settings);
+    const hasAddress = Boolean(contact.address.street || locality);
     const shopLinks = [
         { label: "Ver todo", href: routes.catalog() },
         { label: "Novedades", href: "/novedades" },
         { label: "Ofertas", href: "/ofertas" },
         { label: "Categorías", href: "/categorias" },
-    ];
-
-    const brandLinks = [
-        { label: "Apple", href: routes.catalog({ brand: "apple" }) },
-        { label: "iFans", href: routes.catalog({ brand: "ifans" }) },
+        { label: "Diseñadores", href: "/marcas" },
     ];
 
     const helpCenterLinks = [
         { label: "Contacto y soporte", href: "/hc/contacto-y-soporte" },
         { label: "Garantías y devoluciones", href: "/hc/garantias-y-devoluciones" },
         { label: "Preguntas frecuentes", href: "/hc/preguntas-frecuentes" },
-        { label: "Comparador de productos", href: "/comparativas" },
     ];
 
     const legalLinks = [
@@ -35,15 +37,13 @@ export default function Footer() {
         { label: "Cambios y devoluciones", href: "/politicas-de-cambios-y-devoluciones" },
     ];
 
-    const social = [
-        { icon: <FaFacebookF size={13} />, href: "https://facebook.com/gophone.pe", name: "Facebook" },
-        { icon: <FaInstagram size={13} />, href: "https://instagram.com/gophone.pe", name: "Instagram" },
-        { icon: <FaWhatsapp size={13} />, href: "https://wa.me/51927870159", name: "WhatsApp" },
-    ];
+    const social = features.showSocialLinks
+        ? socialLinks(settings).map(({ network, label, href }) => ({ icon: <SocialIcon network={network} />, href, name: label }))
+        : [];
 
     return (
         <footer className="w-full border-t border-border-primary/80 bg-surface-primary text-text-primary select-none">
-            <div className="mx-auto max-w-screen-2xl px-4 py-12 md:px-6 md:py-16">
+            <div className="mx-auto max-w-screen-2xl px-4 pb-28 pt-12 md:px-6 md:pb-16 md:pt-16">
                 <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-12">
                     {/* Branding & Social */}
                     <div className="flex flex-col justify-between space-y-6 lg:col-span-4">
@@ -52,8 +52,9 @@ export default function Footer() {
                                 <Logo color="black" />
                             </div>
                             <P className="max-w-sm text-xs leading-relaxed text-text-secondary">
-                                Elevando tu experiencia digital. Descubre la selección más curada de tecnología y accesorios premium en Cañete.
+                                {identity.description}
                             </P>
+                            {social.length > 0 && (
                             <div className="flex items-center gap-2 pt-1">
                                 {social.map(({ icon, href, name }) => (
                                     <a
@@ -68,11 +69,12 @@ export default function Footer() {
                                     </a>
                                 ))}
                             </div>
+                            )}
                         </div>
                     </div>
 
                     {/* Navigation Columns */}
-                    <div className="grid grid-cols-2 gap-8 sm:grid-cols-4 lg:col-span-8">
+                    <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-8">
                         {/* Column: Explorar */}
                         <nav className="flex flex-col gap-3">
                             <H4 className="text-[11px] font-semibold uppercase text-text-tertiary">
@@ -80,26 +82,6 @@ export default function Footer() {
                             </H4>
                             <ul className="flex flex-col gap-2">
                                 {shopLinks.map(({ label, href }) => (
-                                    <li key={label}>
-                                        <Link
-                                            href={href}
-                                            prefetch={false}
-                                            className="text-xs text-text-secondary transition-colors duration-fast hover:text-text-primary"
-                                        >
-                                            {label}
-                                        </Link>
-                                    </li>
-                                ))}
-                            </ul>
-                        </nav>
-
-                        {/* Column: Marcas */}
-                        <nav className="flex flex-col gap-3">
-                            <H4 className="text-[11px] font-semibold uppercase   text-text-tertiary">
-                                Marcas
-                            </H4>
-                            <ul className="flex flex-col gap-2">
-                                {brandLinks.map(({ label, href }) => (
                                     <li key={label}>
                                         <Link
                                             href={href}
@@ -133,17 +115,29 @@ export default function Footer() {
                             </ul>
                         </nav>
 
-                        {/* Column: Ubicación */}
-                        <div className="flex flex-col gap-3">
-                            <H4 className="text-[11px] font-semibold uppercase   text-text-tertiary">
-                                Ubicación
-                            </H4>
-                            <div className="space-y-1 text-xs text-text-secondary">
-                                <p className="font-medium text-text-primary">Jr. O Higgins 120</p>
-                                <p>San Vicente de Cañete</p>
-                                <p className="text-[11px] text-text-tertiary">Lima, Perú</p>
+                        {/* Column: Ubicación / contacto */}
+                        {(hasAddress || contact.email || contact.phone) && (
+                            <div className="flex flex-col gap-3">
+                                <H4 className="text-[11px] font-semibold uppercase   text-text-tertiary">
+                                    {hasAddress ? "Ubicación" : "Contacto"}
+                                </H4>
+                                <div className="space-y-1 text-xs text-text-secondary">
+                                    {contact.address.street && (
+                                        <p className="font-medium text-text-primary">{contact.address.street}</p>
+                                    )}
+                                    {locality && <p>{locality}</p>}
+                                    {contact.phone && <p className="pt-1">{contact.phone}</p>}
+                                    {contact.email && (
+                                        <a href={`mailto:${contact.email}`} className="block transition-colors duration-fast hover:text-text-primary">
+                                            {contact.email}
+                                        </a>
+                                    )}
+                                    {contact.businessHours && (
+                                        <p className="text-[11px] text-text-tertiary">{contact.businessHours}</p>
+                                    )}
+                                </div>
                             </div>
-                        </div>
+                        )}
                     </div>
                 </div>
 
@@ -152,7 +146,7 @@ export default function Footer() {
                     <div className="flex flex-col items-center justify-between gap-6 lg:flex-row">
                         <div className="order-2 flex flex-col items-center gap-4 sm:flex-row md:gap-6 lg:order-1">
                             <Small suppressHydrationWarning className="text-xs text-text-tertiary">
-                                © {new Date().getFullYear()} GoPhone Inc.
+                                © {new Date().getFullYear()} {identity.legalName || identity.storeName}
                             </Small>
 
                             <nav className="flex flex-wrap items-center justify-center gap-3">
@@ -182,12 +176,14 @@ export default function Footer() {
                             </Link>
                         </div>
 
+                        {features.showPaymentMethods && (
                         <div className="order-1 flex w-full flex-col items-center gap-2 border-b border-border-primary/80 pb-6 lg:order-2 lg:w-auto lg:items-end lg:border-b-0 lg:pb-0">
                             <Small className="text-[10px] font-semibold uppercase   text-text-tertiary">
                                 Medios de pago
                             </Small>
                             <PaymentMethods />
                         </div>
+                        )}
                     </div>
                 </div>
             </div>

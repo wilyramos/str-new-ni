@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { getCatalogDataByCollection } from "@/features/product/services/product-catalog.service";
 import CollectionLayout from "@/features/collection/components/collections/CollectionLayout";
 import type { Metadata } from "next";
+import { getStoreSettings } from "@/features/store-settings/services/store-settings.service";
 
 type Props = {
     params: Promise<{ slug: string }>;
@@ -12,11 +13,12 @@ type Props = {
 
 // ── Metadata dinámica ─────────────────────────────────────────────────────
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
+    const storeName = (await getStoreSettings()).identity.storeName;
     const { slug } = await params;
     const resolvedSP = await searchParams;
     const data = await getCatalogDataByCollection(slug, resolvedSP);
 
-    if (!data) return { title: "Colección | GoPhone" };
+    if (!data) return { title: "Colección" };
 
     const { collectionName, collectionDesc, collectionImage,
         collectionSeoTitle, collectionSeoDesc, searchQuery } = data.context;
@@ -27,7 +29,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
         ? `Resultados para "${searchQuery}" en ${displayName}`
         : (collectionSeoTitle || displayName);
 
-    const fullTitle = `${title} | GoPhone`;
+    const fullTitle = `${title} | ${storeName}`;
     const description = collectionSeoDesc
         ?? collectionDesc
         ?? `Explora ${displayName} al mejor precio.`;
@@ -36,14 +38,14 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
     const canonical = `${baseUrl}/colecciones/${slug}`;
 
     return {
-        title: fullTitle,
+        title,
         description,
         alternates: { canonical },
         openGraph: {
             title: fullTitle,
             description,
             url: canonical,
-            siteName: "GoPhone",
+            siteName: storeName,
             images: collectionImage
                 ? [{ url: collectionImage, width: 1200, height: 630, alt: title }]
                 : [{ url: `${baseUrl}/images/og-catalog.jpg`, width: 1200, height: 630, alt: title }],

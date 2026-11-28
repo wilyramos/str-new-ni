@@ -26,7 +26,7 @@ export default async function PurchasePage({ params }: { params: Params }) {
                 <nav aria-label="Volver a compras">
                     <Link
                         href="/pos/compras"
-                        className="flex items-center text-text-tertiary hover:text-black"
+                        className="flex items-center text-text-tertiary hover:text-text-primary"
                     >
                         <MdOutlineArrowBackIos className="mr-1" />
                         <span className="text-sm font-medium">Volver</span>
@@ -64,7 +64,7 @@ export default async function PurchasePage({ params }: { params: Params }) {
                 {/* Tabla de productos */}
                 <div className="overflow-x-auto mt-6">
                     <table className="w-full border-collapse text-sm">
-                        <thead className="bg-sky-100">
+                        <thead className="bg-status-info-light">
                             <tr>
                                 <th className="px-2 py-1 text-left">#</th>
                                 <th className="px-2 py-1 text-left">Producto</th>

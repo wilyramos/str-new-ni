@@ -138,7 +138,3 @@ export const ClaimTrackingSchema = z.object({
 export type ClaimFormValues = z.infer<typeof ClaimSchema>;
 export type Claim = z.infer<typeof ClaimResponseSchema>;
 export type ClaimTrackingValues = z.infer<typeof ClaimTrackingSchema>;
-
-export type ClaimConsumer = z.infer<typeof ClaimConsumerSchema>;
-export type ClaimDetail = z.infer<typeof ClaimDetailSchema>;
-export type ClaimAdminResolution = z.infer<typeof ClaimAdminResolutionSchema>;

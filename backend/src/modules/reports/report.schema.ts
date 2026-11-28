@@ -11,3 +11,15 @@ export const DashboardStatsSchema = z.object({
             .default('today'),
     }),
 });
+
+export const OVERVIEW_DAYS = [7, 30, 90] as const;
+export type OverviewDays = (typeof OVERVIEW_DAYS)[number];
+
+export const OverviewSchema = z.object({
+    query: z.object({
+        days: z.coerce
+            .number()
+            .refine((d): d is OverviewDays => (OVERVIEW_DAYS as readonly number[]).includes(d), 'El periodo debe ser 7, 30 o 90 días')
+            .default(30),
+    }),
+});

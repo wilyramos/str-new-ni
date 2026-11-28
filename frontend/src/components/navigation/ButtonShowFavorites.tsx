@@ -21,7 +21,7 @@ export default function ButtonShowFavorites() {
         className="transition-colors duration-fast group-hover:fill-status-error/10"
       />
       {count > 0 && (
-        <span className="absolute right-0 top-0 flex size-[15px] animate-in zoom-in-50 items-center justify-center rounded-full bg-status-error text-[9px] font-bold text-text-inverse shadow-xs duration-fast">
+        <span className="absolute right-0 top-0 flex size-[15px] animate-in zoom-in-50 items-center justify-center rounded-full bg-status-error text-[9px] font-bold text-text-inverse duration-fast">
           {count}
         </span>
       )}

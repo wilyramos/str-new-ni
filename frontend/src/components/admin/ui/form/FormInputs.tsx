@@ -20,7 +20,7 @@ export const AdminTextInput = React.forwardRef<HTMLInputElement, InputProps>(
     return (
       <div
         className={cn(
-          "flex items-center w-full border border-border-primary bg-white transition-all focus-within:border-brand-primary focus-within:ring-1 focus-within:ring-brand-primary/10",
+          "flex items-center w-full border border-border-primary bg-surface-primary transition-all focus-within:border-brand-primary focus-within:ring-1 focus-within:ring-brand-primary/10",
           error && "border-status-error focus-within:border-status-error focus-within:ring-status-error/10",
           disabled && "bg-surface-secondary/70 text-text-tertiary cursor-not-allowed border-border-primary",
           className
@@ -65,7 +65,7 @@ export const AdminTextarea = React.forwardRef<
       ref={ref}
       disabled={disabled}
       className={cn(
-        "w-full border border-border-primary bg-white p-3 text-[13px] text-text-primary placeholder:text-text-tertiary focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary/10 transition-all resize-y min-h-[90px] slim-scrollbar",
+        "w-full border border-border-primary bg-surface-primary p-3 text-[13px] text-text-primary placeholder:text-text-tertiary focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary/10 transition-all resize-y min-h-[90px] slim-scrollbar",
         error && "border-status-error focus:border-status-error focus:ring-status-error/10",
         disabled && "bg-surface-secondary/70 text-text-tertiary cursor-not-allowed border-border-primary",
         className
@@ -221,7 +221,7 @@ export const AdminSwitch = React.forwardRef<HTMLButtonElement, SwitchProps>(
         >
           <span
             className={cn(
-              "pointer-events-none block h-4 w-4 rounded-full bg-white transition-transform duration-200 ease-in-out shadow-sm",
+              "pointer-events-none block h-4 w-4 rounded-full bg-surface-primary transition-transform duration-200 ease-in-out shadow-sm",
               checked ? "translate-x-4" : "translate-x-0"
             )}
           />
@@ -312,7 +312,7 @@ export const AdminMultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProp
           ref={ref}
           onClick={() => !disabled && setOpen(!open)}
           className={cn(
-            "min-h-[38px] w-full border border-border-primary bg-white p-1.5 flex flex-wrap items-center gap-1.5 cursor-pointer transition-all focus-within:border-brand-primary focus-within:ring-1 focus-within:ring-brand-primary/10",
+            "min-h-[38px] w-full border border-border-primary bg-surface-primary p-1.5 flex flex-wrap items-center gap-1.5 cursor-pointer transition-all focus-within:border-brand-primary focus-within:ring-1 focus-within:ring-brand-primary/10",
             disabled && "bg-surface-secondary/70 text-text-tertiary cursor-not-allowed opacity-60 border-border-primary",
             open && "border-brand-primary"
           )}
@@ -343,7 +343,7 @@ export const AdminMultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProp
         </div>
 
         {open && !disabled && (
-          <div className="absolute top-full left-0 right-0 z-50 mt-1 bg-white border border-border-primary shadow-lg">
+          <div className="absolute top-full left-0 right-0 z-50 mt-1 bg-surface-primary border border-border-primary shadow-lg">
             <div className="p-2 border-b border-border-secondary flex items-center gap-2 bg-brand-secondary-light/50">
               <Search className="w-3.5 h-3.5 text-text-tertiary shrink-0" />
               <input
@@ -491,7 +491,7 @@ export const AdminMediaDropzone = React.forwardRef<HTMLDivElement, MediaUploadPr
             {value.map((item, idx) => (
               <div
                 key={item.id}
-                className="group relative border border-border-primary bg-white aspect-square overflow-hidden flex items-center justify-center"
+                className="group relative border border-border-primary bg-surface-primary aspect-square overflow-hidden flex items-center justify-center"
               >
                 <Image
                   src={item.url}

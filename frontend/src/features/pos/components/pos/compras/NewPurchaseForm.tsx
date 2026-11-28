@@ -55,7 +55,7 @@ export default function NewPurchaseForm() {
         <form
             noValidate
             action={dispatch}
-            className="max-w-4xl mx-auto bg-white shadow-sm rounded-xl py-10 px-4"
+            className="max-w-4xl mx-auto bg-surface-primary shadow-sm rounded-xl py-10 px-4"
         >
             {/* Hidden inputs */}
             <input type="hidden" name="supplier" value={supplier} />
@@ -76,7 +76,7 @@ export default function NewPurchaseForm() {
                 {/* Tabla de productos */}
                 <div className="overflow-x-auto">
                     <table className="w-full border-collapse  text-sm">
-                        <thead className="bg-sky-100">
+                        <thead className="bg-status-info-light">
                             <tr className="">
                                 <th className=" px-2 py-1 text-left roun">#</th>
                                 <th className=" px-2 py-1 text-left">Producto</th>

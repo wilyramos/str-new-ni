@@ -20,7 +20,7 @@ export function OrderDetailView({ order }: OrderDetailViewProps) {
     return (
         <div className="space-y-6">
             {/* Cabecera de la Orden */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between p-6 bg-brand-primary text-white rounded-xl shadow-sm gap-4">
+            <div className="flex flex-col md:flex-row md:items-center justify-between p-6 bg-brand-primary text-white rounded-xl gap-4">
                 <div>
                     <h1 className="text-2xl font-mono font-bold tracking-tight">
                         Pedido #{order.orderNumber}
@@ -37,7 +37,7 @@ export function OrderDetailView({ order }: OrderDetailViewProps) {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 {/* Columna Principal: Productos */}
                 <div className="lg:col-span-2 space-y-6">
-                    <div className="bg-surface-primary border border-border-primary rounded-xl overflow-hidden shadow-sm">
+                    <div className="bg-surface-primary border border-border-primary rounded-xl overflow-hidden ">
                         <div className="px-6 py-4 border-b border-border-primary bg-surface-secondary/50">
                             <h3 className="font-semibold text-text-primary">Artículos en tu pedido</h3>
                         </div>
@@ -86,7 +86,7 @@ export function OrderDetailView({ order }: OrderDetailViewProps) {
                 {/* Columna Secundaria: Resumen y Datos */}
                 <div className="space-y-6">
                     {/* Resumen Financiero */}
-                    <div className="bg-surface-primary border border-border-primary rounded-xl p-6 shadow-sm">
+                    <div className="bg-surface-primary border border-border-primary rounded-xl p-6 ">
                         <h3 className="font-semibold text-text-primary mb-4">Resumen de Compra</h3>
                         <div className="space-y-3 text-sm">
                             <div className="flex justify-between text-text-tertiary">
@@ -115,7 +115,7 @@ export function OrderDetailView({ order }: OrderDetailViewProps) {
                     </div>
 
                     {/* Datos de Envío y Cliente */}
-                    <div className="bg-surface-primary border border-border-primary rounded-xl p-6 shadow-sm space-y-6 text-sm">
+                    <div className="bg-surface-primary border border-border-primary rounded-xl p-6 space-y-6 text-sm">
                         <div>
                             <div className="flex items-center gap-2 font-semibold text-text-primary mb-3">
                                 <User className="w-4 h-4" />

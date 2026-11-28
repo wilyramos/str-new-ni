@@ -19,7 +19,7 @@ export default function ChartsByVendors({ data }: { data: VendorReport[] }) {
             {/* Donut + Lista */}
             <div className="grid gap-6 md:grid-cols-3">
                 {/* Donut Chart */}
-                <div className="md:col-span-2 bg-white p-4 rounded shadow flex flex-col items-center">
+                <div className="md:col-span-2 bg-surface-primary p-4 rounded shadow flex flex-col items-center">
                     <h2 className="text-base font-semibold mb-4">Ventas por Vendedor</h2>
                     <div className="w-full h-72">
                         <ResponsiveContainer>
@@ -48,7 +48,7 @@ export default function ChartsByVendors({ data }: { data: VendorReport[] }) {
                 </div>
 
                 {/* Lista Detalle */}
-                <div className="bg-white p-4 rounded shadow">
+                <div className="bg-surface-primary p-4 rounded shadow">
                     <h2 className="text-base font-semibold mb-4">Detalle de Vendedores</h2>
                     <ul>
                         {data.map((v, i) => (
@@ -62,7 +62,7 @@ export default function ChartsByVendors({ data }: { data: VendorReport[] }) {
             </div>
 
             {/* Tabla Resumen */}
-            <div className="bg-white p-4 rounded shadow">
+            <div className="bg-surface-primary p-4 rounded shadow">
                 <h2 className="text-base font-semibold mb-4">Resumen de Ventas</h2>
                 <div className="overflow-x-auto">
                     <table className="w-full text-sm">

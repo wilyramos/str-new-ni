@@ -78,7 +78,7 @@ export default function OrderPDFPrintModal({ orderIds, trigger, defaultType = "p
                                 className={`flex flex-col items-center justify-between rounded-md border-2 p-2.5 transition-colors text-xs cursor-pointer ${
                                     docType === "packing_slip"
                                         ? "border-brand-primary bg-brand-primary/5 text-text-primary font-semibold"
-                                        : "border-muted bg-surface-primary hover:bg-surface-secondary/50 text-text-tertiary"
+                                        : "border-surface-secondary bg-surface-primary hover:bg-surface-secondary/50 text-text-tertiary"
                                 }`}
                             >
                                 <PackageCheck className={`mb-1 h-4 w-4 ${docType === "packing_slip" ? "text-brand-primary" : "text-text-tertiary"}`} />
@@ -91,7 +91,7 @@ export default function OrderPDFPrintModal({ orderIds, trigger, defaultType = "p
                                 className={`flex flex-col items-center justify-between rounded-md border-2 p-2.5 transition-colors text-xs cursor-pointer ${
                                     docType === "shipping_label"
                                         ? "border-brand-primary bg-brand-primary/5 text-text-primary font-semibold"
-                                        : "border-muted bg-surface-primary hover:bg-surface-secondary/50 text-text-tertiary"
+                                        : "border-surface-secondary bg-surface-primary hover:bg-surface-secondary/50 text-text-tertiary"
                                 }`}
                             >
                                 <Truck className={`mb-1 h-4 w-4 ${docType === "shipping_label" ? "text-brand-primary" : "text-text-tertiary"}`} />
@@ -104,7 +104,7 @@ export default function OrderPDFPrintModal({ orderIds, trigger, defaultType = "p
                                 className={`flex flex-col items-center justify-between rounded-md border-2 p-2.5 transition-colors text-xs cursor-pointer ${
                                     docType === "sale_note"
                                         ? "border-brand-primary bg-brand-primary/5 text-text-primary font-semibold"
-                                        : "border-muted bg-surface-primary hover:bg-surface-secondary/50 text-text-tertiary"
+                                        : "border-surface-secondary bg-surface-primary hover:bg-surface-secondary/50 text-text-tertiary"
                                 }`}
                             >
                                 <FileText className={`mb-1 h-4 w-4 ${docType === "sale_note" ? "text-brand-primary" : "text-text-tertiary"}`} />
@@ -125,7 +125,7 @@ export default function OrderPDFPrintModal({ orderIds, trigger, defaultType = "p
                                 className={`flex flex-col items-center justify-between rounded-md border-2 p-2.5 transition-colors text-xs cursor-pointer ${
                                     format === "A4"
                                         ? "border-brand-primary bg-brand-primary/5 text-text-primary font-semibold"
-                                        : "border-muted bg-surface-primary hover:bg-surface-secondary/50 text-text-tertiary"
+                                        : "border-surface-secondary bg-surface-primary hover:bg-surface-secondary/50 text-text-tertiary"
                                 }`}
                             >
                                 <span className="font-bold">Hoja A4</span>
@@ -138,7 +138,7 @@ export default function OrderPDFPrintModal({ orderIds, trigger, defaultType = "p
                                 className={`flex flex-col items-center justify-between rounded-md border-2 p-2.5 transition-colors text-xs cursor-pointer ${
                                     format === "thermal_80mm"
                                         ? "border-brand-primary bg-brand-primary/5 text-text-primary font-semibold"
-                                        : "border-muted bg-surface-primary hover:bg-surface-secondary/50 text-text-tertiary"
+                                        : "border-surface-secondary bg-surface-primary hover:bg-surface-secondary/50 text-text-tertiary"
                                 }`}
                             >
                                 <span className="font-bold">Térmico / Adhesivo</span>

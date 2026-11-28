@@ -21,7 +21,7 @@ function Command({
     <CommandPrimitive
       data-slot="command"
       className={cn(
-        "bg-surface-primary text-popover-foreground flex h-full w-full flex-col overflow-hidden rounded-md",
+        "bg-surface-primary text-text-primary flex h-full w-full flex-col overflow-hidden rounded-md",
         className
       )}
       {...props}
@@ -133,7 +133,7 @@ function CommandSeparator({
   return (
     <CommandPrimitive.Separator
       data-slot="command-separator"
-      className={cn("bg-border -mx-1 h-px", className)}
+      className={cn("bg-border-primary -mx-1 h-px", className)}
       {...props}
     />
   )

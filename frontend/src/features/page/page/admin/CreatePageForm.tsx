@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { createPageAction } from "@/features/page/page/page.actions";
 import PageForm from "@/features/page/page/admin/PageForm";
 
-export default function CreatePageForm() {
+export default function CreatePageForm({ prefill }: { prefill?: { title: string; slug: string } }) {
     const router = useRouter();
 
     const [state, dispatch, isPending] = useActionState(createPageAction, {
@@ -31,6 +31,7 @@ export default function CreatePageForm() {
         <form action={dispatch} className="flex flex-col gap-4 w-full mt-8" noValidate>
             <PageForm
                 actionState={state}
+                initialData={prefill ? { ...prefill, content: "", isActive: true } : undefined}
             />
             
             <div className="flex justify-end py-4 bg-brand-secondary-light border-t sticky bottom-0 z-10">

@@ -17,4 +17,3 @@ export const brandSchema = brandBaseSchema.extend({
 });
 
 export type Brand = z.infer<typeof brandSchema>;
-export type BrandBase = z.infer<typeof brandBaseSchema>;

@@ -18,7 +18,7 @@ export function OrderListCard({ order }: OrderListCardProps) {
     const totalItems = order.items.reduce((acc, item) => acc + item.quantity, 0);
 
     return (
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between p-5 bg-white border border-border-primary rounded-xl shadow-sm hover:border-border-primary transition-colors gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between p-5 bg-surface-primary border border-border-primary rounded-xl hover:border-border-primary transition-colors gap-4">
             <div className="space-y-3">
                 <div className="flex items-center gap-3">
                     <span className="font-mono font-semibold text-text-primary">

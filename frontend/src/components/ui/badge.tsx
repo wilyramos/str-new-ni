@@ -7,7 +7,7 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const badgeVariants = cva(
-  "inline-flex items-center justify-center rounded-[var(--radius-sm)] border font-semibold w-fit whitespace-nowrap shrink-0 [&>svg]:size-3 gap-1 [&>svg]:pointer-events-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-brand-accent transition-colors overflow-hidden select-none",
+  "inline-flex items-center justify-center rounded-[var(--radius-sm)] border font-semibold w-fit whitespace-nowrap shrink-0 [&>svg]:size-3 gap-1 [&>svg]:pointer-events-none focus-visible:border-brand-accent focus-visible:ring-[3px] focus-visible:ring-brand-accent transition-colors overflow-hidden select-none",
   {
     variants: {
       variant: {
@@ -17,7 +17,7 @@ const badgeVariants = cva(
         secondary:
           "border-transparent bg-surface-secondary text-button-secondary-text hover:bg-surface-secondary/80",
         destructive:
-          "border-transparent bg-status-error text-destructive-foreground hover:bg-status-error/90",
+          "border-transparent bg-status-error text-text-inverse hover:bg-status-error/90",
         outline:
           "border-border-primary bg-transparent text-text-primary",
 
@@ -27,13 +27,13 @@ const badgeVariants = cva(
         warning:
           "border-status-warning/20 bg-status-warning/10 text-status-warning-text dark:text-status-warning-text dark:border-status-warning/30",
         info:
-          "border-status-info/20 bg-status-info/10 text-status-info dark:text-blue-400 dark:border-status-info/30",
+          "border-status-info/20 bg-status-info/10 text-status-info dark:text-status-info dark:border-status-info/30",
         purple:
-          "border-purple-500/20 bg-purple-500/10 text-purple-700 dark:text-purple-400 dark:border-purple-500/30",
+          "border-status-info/30 bg-status-info/10 text-status-info dark:text-status-info dark:border-status-info/30",
         orange:
           "border-status-warning/20 bg-status-warning/10 text-status-warning-text dark:text-status-warning-text dark:border-status-warning/30",
         rose:
-          "border-rose-500/20 bg-rose-500/10 text-rose-700 dark:text-rose-400 dark:border-rose-500/30",
+          "border-status-error/30 bg-status-error/10 text-status-error dark:text-status-error dark:border-status-error/30",
         neutral:
           "border-border-primary bg-surface-secondary text-text-secondary dark:border-border-strong dark:bg-brand-primary dark:text-text-disabled",
         

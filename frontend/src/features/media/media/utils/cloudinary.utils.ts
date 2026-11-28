@@ -6,9 +6,22 @@ if (!CLOUD_NAME) {
   throw new Error('NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME no está definida en las variables de entorno');
 }
 
+/** true si la URL es de Cloudinary (res.cloudinary.com). */
+export function isCloudinaryUrl(url: string): boolean {
+  try {
+    return new URL(url).hostname === 'res.cloudinary.com';
+  } catch {
+    return false;
+  }
+}
+
+/** URL absoluta que no es de Cloudinary (p. ej. Unsplash): se usa tal cual, sin transformaciones. */
+const isExternalUrl = (source: string) => /^https?:\/\//i.test(source) && !isCloudinaryUrl(source);
+
 /**
  * Construye una URL de Cloudinary con transformaciones unificadas en un solo segmento.
- * Soporta tanto public_id como secure_url de forma indistinta.
+ * Soporta tanto public_id como secure_url de forma indistinta. Las URL de otros dominios
+ * se devuelven sin cambios.
  */
 export function buildCloudinaryUrl(
   source: string,
@@ -23,6 +36,8 @@ export function buildCloudinaryUrl(
     crop = 'fill',
     gravity = 'auto',
   } = options;
+
+  if (isExternalUrl(source)) return source;
 
   const publicId = source.startsWith('http')
     ? extractPublicIdFromUrl(source)
@@ -85,6 +100,8 @@ export function buildVideoThumbnailUrl(
   source: string,
   options: Pick<CloudinaryTransformOptions, 'width' | 'height'> = {}
 ): string {
+  if (isExternalUrl(source)) return source;
+
   const publicId = source.startsWith('http')
     ? extractPublicIdFromUrl(source)
     : source;

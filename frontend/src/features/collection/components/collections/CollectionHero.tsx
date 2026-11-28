@@ -14,7 +14,7 @@ interface Props {
 function PromotionBadge({ label, color }: { label: string; color?: string | null }) {
     return (
         <span
-            className="inline-block px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-text-inverse shadow-sm backdrop-blur-md rounded-full opacity-90"
+            className="inline-block px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-text-inverse backdrop-blur-md rounded-full opacity-90"
             style={{ backgroundColor: color ? color : "var(--status-error)" }}
         >
             {label}
@@ -75,7 +75,7 @@ export default function CollectionHero({ context }: Props) {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-                className="relative w-full overflow-hidden rounded-none md:rounded-[2rem] shadow-sm" 
+                className="relative w-full overflow-hidden rounded-none md:rounded-[2rem] " 
                 style={{ minHeight: "320px", backgroundColor: collectionColor || "var(--surface-secondary)" }}
             >
                 {/* ── FONDO ── */}

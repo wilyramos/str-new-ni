@@ -8,7 +8,7 @@ export default async function HomepageSections() {
   if (!sections || !sections.length) return null;
 
   return (
-    <div className="space-y-12 my-6">
+    <div className="space-y-16">
       {sections.map((section) => (
         <CollectionSection
           key={section.collection._id}

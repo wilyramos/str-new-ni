@@ -3,11 +3,11 @@
 import { orderService } from "@/features/order/services/order-service";
 import { orderService as orderV3 } from "@/features/order/services/order-v3.service";
 import { verifySession } from "@/auth/dal";
-import AdminPageWrapper from "@/components/admin/AdminPageWrapper";
+import AdminListPage from "@/components/admin/ui/page/AdminListPage";
+import AdminPaginationFooter from "@/components/admin/ui/page/AdminPaginationFooter";
 import OrderFiltersV2 from "@/features/order/components/admin/orders/OrderFiltersV2";
 import OrderTableV2 from "@/features/order/components/admin/orders/OrderTableV2";
 import OrderStatsCards from "@/features/order/components/admin/orders/OrderStatsCards";
-import PaginationBanner from "@/components/shared/PaginationBanner";
 import type { OrderStatus } from "@/features/order/schemas/order.schema";
 
 interface SearchParams {
@@ -44,7 +44,7 @@ export default async function AdminOrdersPage({ searchParams }: PageProps) {
     const page = Math.max(1, Number(params.page ?? 1));
     const limit = Math.max(1, Number(params.limit ?? 20));
 
-    // Si la URL no tiene fechas ('from' o 'to'), asignamos por defecto los últimos 7 días
+    // Sin fechas en la URL: últimos 7 días por defecto
     const defaultStartStr = formatDateToString(getDefaultStartDate());
     const defaultEndStr = formatDateToString(new Date());
 
@@ -62,45 +62,40 @@ export default async function AdminOrdersPage({ searchParams }: PageProps) {
     };
 
     const { token } = await verifySession();
-    // Petición en paralelo aplicando estrictamente el rango de la última semana por defecto
     const [{ orders, meta }, stats] = await Promise.all([
         orderV3.listAdmin(filters, token),
         orderService.getOrderStats({ from: filters.from, to: filters.to }),
     ]);
 
     return (
-        <AdminPageWrapper
-            title="Gestión de Pedidos"
-            showBackButton={false}
-        >
-            {/* Componente Modular de Estadísticas */}
-            <OrderStatsCards stats={stats} />
-
-            {/* Filtros, Tabla y Paginación */}
-            <div className="space-y-5">
+        <AdminListPage
+            title="Pedidos"
+            description="Pedidos de la tienda en línea: estado, pago y envío."
+            count={meta.total}
+            summary={<OrderStatsCards stats={stats} />}
+            filters={
                 <OrderFiltersV2
                     filters={{
                         status: params.status,
                         email: params.email,
                         from: activeFrom,
-                        to: activeTo
+                        to: activeTo,
                     }}
                 />
-
-                <div className="border border-border-primary bg-surface-primary overflow-hidden">
-                    <OrderTableV2 orders={orders} />
-                </div>
-
-                <PaginationBanner
+            }
+            pagination={
+                <AdminPaginationFooter
+                    shown={orders.length}
+                    total={meta.total}
+                    noun="pedidos"
                     currentPage={meta.page}
                     totalPages={meta.pages}
                     limit={meta.limit || limit}
-                    totalItems={meta.total}
-                    itemsShown={orders.length}
                     pathname="/admin/orders-v2"
-                    limitOptions={[10, 20, 50, 100]}
                 />
-            </div>
-        </AdminPageWrapper>
+            }
+        >
+            <OrderTableV2 orders={orders} />
+        </AdminListPage>
     );
 }

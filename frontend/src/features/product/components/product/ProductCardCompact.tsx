@@ -28,7 +28,7 @@ export default function ProductCardCompact({ product }: { product: Product }) {
                 {/* Badge de Descuento Minimalista */}
                 {discount && (
                     <div className="absolute top-3 left-3 z-10 pointer-events-none">
-                        <span className="px-2 py-1 bg-brand-primary text-text-inverse text-[10px] font-bold tracking-widest uppercase rounded-radius-sm shadow-sm">
+                        <span className="px-2 py-1 bg-brand-primary text-text-inverse text-[10px] font-bold tracking-widest uppercase rounded-radius-sm ">
                             -{discountedPercentage}%
                         </span>
                     </div>
@@ -42,8 +42,8 @@ export default function ProductCardCompact({ product }: { product: Product }) {
                             fill
                             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
                             className={`object-contain mix-blend-multiply transition-opacity duration-normal ${
-                                img2 !== img1 ? "opacity-100 group-hover:opacity-0" : ""
-                            }`}
+ img2 !== img1 ? "opacity-100 group-hover:opacity-0": ""
+ }`}
                             quality={85}
                             unoptimized
                         />

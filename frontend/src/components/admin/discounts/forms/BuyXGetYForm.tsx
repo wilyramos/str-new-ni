@@ -19,7 +19,7 @@ import { searchAdminProductsAction } from "@/features/product/actions/product-ac
 import type { ProductSearchResult } from "@/features/product/schemas/product.schema";
 
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { AdminInput } from "@/components/admin/ui/form/AdminInput";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { type DiscountTarget, type DiscountAppliesVia } from "@/features/discount/schemas/discount.schema";
@@ -102,14 +102,13 @@ export default function BuyXGetYForm() {
 
                                 <div className="space-y-1 pt-1">
                                     <Label htmlFor="title" className="text-[11px] font-semibold text-text-secondary">Título Promocional (Público) *</Label>
-                                    <Input
+                                    <AdminInput
                                         id="title"
                                         name="title"
                                         value={title}
                                         onChange={(e) => setTitle(e.target.value)}
-                                        placeholder="Ej. Llevas 2 Audífonos y obtienes un Cable Gratis"
+                                        placeholder="Ej. Llevas 2 camisetas y obtienes una gratis"
                                         required
-                                        className="h-8 text-xs bg-white border-border-primary"
                                     />
                                     {state?.errors?.title && <p className="text-[10px] font-medium text-status-error">{state.errors.title[0]}</p>}
                                 </div>
@@ -123,14 +122,13 @@ export default function BuyXGetYForm() {
                             <div className="space-y-3.5">
                                 <div className="space-y-1">
                                     <Label htmlFor="buyQuantityInput" className="text-[11px] font-semibold text-text-secondary">Cantidad mínima a comprar (X) *</Label>
-                                    <Input
+                                    <AdminInput
                                         id="buyQuantityInput"
                                         type="number"
                                         min="1"
                                         value={buyQuantity || ""}
                                         onChange={(e) => setBuyQuantity(e.target.value === "" ? 1 : Math.max(1, Number(e.target.value)))}
                                         required
-                                        className="h-8 text-xs bg-white border-border-primary max-w-xs"
                                     />
                                 </div>
 
@@ -171,7 +169,7 @@ export default function BuyXGetYForm() {
                                             })}
                                             renderItem={(product, isSelected) => (
                                                 <div className="flex items-center gap-2.5 w-full">
-                                                    <div className="relative h-8 w-8 flex-shrink-0 bg-white rounded border border-border-primary/80 overflow-hidden flex items-center justify-center">
+                                                    <div className="relative h-8 w-8 flex-shrink-0 bg-surface-primary rounded border border-border-primary/80 overflow-hidden flex items-center justify-center">
                                                         {product.imagenes?.[0] ? (
                                                             <Image 
                                                                 src={product.imagenes[0]} 
@@ -210,14 +208,13 @@ export default function BuyXGetYForm() {
                             <div className="space-y-3.5">
                                 <div className="space-y-1">
                                     <Label htmlFor="getQuantityInput" className="text-[11px] font-semibold text-text-secondary">Cantidad bonificada (Y) *</Label>
-                                    <Input
+                                    <AdminInput
                                         id="getQuantityInput"
                                         type="number"
                                         min="1"
                                         value={getQuantity || ""}
                                         onChange={(e) => setGetQuantity(e.target.value === "" ? 1 : Math.max(1, Number(e.target.value)))}
                                         required
-                                        className="h-8 text-xs bg-white border-border-primary max-w-xs"
                                     />
                                 </div>
 
@@ -259,7 +256,7 @@ export default function BuyXGetYForm() {
                                         <Label htmlFor="getDiscountValueInput" className="text-[11px] font-semibold text-text-secondary">
                                             Valor Descontado ({getDiscountType === "PERCENTAGE" ? "%" : "S/"}) *
                                         </Label>
-                                        <Input
+                                        <AdminInput
                                             id="getDiscountValueInput"
                                             type="number"
                                             min="0.01"
@@ -267,7 +264,6 @@ export default function BuyXGetYForm() {
                                             value={getDiscountValue || ""}
                                             onChange={(e) => setGetDiscountValue(e.target.value === "" ? 0 : Number(e.target.value))}
                                             required
-                                            className="h-8 text-xs bg-white border-border-primary max-w-xs"
                                         />
                                     </div>
                                 )}
@@ -309,7 +305,7 @@ export default function BuyXGetYForm() {
                                             })}
                                             renderItem={(product, isSelected) => (
                                                 <div className="flex items-center gap-2.5 w-full">
-                                                    <div className="relative h-8 w-8 flex-shrink-0 bg-white rounded border border-border-primary/80 overflow-hidden flex items-center justify-center">
+                                                    <div className="relative h-8 w-8 flex-shrink-0 bg-surface-primary rounded border border-border-primary/80 overflow-hidden flex items-center justify-center">
                                                         {product.imagenes?.[0] ? (
                                                             <Image 
                                                                 src={product.imagenes[0]} 

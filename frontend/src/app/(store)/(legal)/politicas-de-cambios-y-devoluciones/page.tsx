@@ -1,34 +1,33 @@
 // File: frontend/app/(store)/(legal)/politicas-de-cambios-y-devoluciones/page.tsx
 
 import { Metadata } from "next";
+import { getStoreSettings } from "@/features/store-settings/services/store-settings.service";
+import { companyInfo } from "@/features/store-settings/utils/store-settings.utils";
+import { getPublicPage } from "@/features/page/public/public-page.service";
+import { CmsSection, cmsPageMetadata } from "@/features/page/public/CmsPage";
+import PageHeader from "@/components/layout/PageHeader";
 
-export const metadata: Metadata = {
-    title: "Políticas de Cambios y Devoluciones | GoPhone",
-    description:
-        "Conozca las condiciones, plazos y procedimientos para solicitar un cambio, devolución o hacer efectiva la garantía de sus productos en GoPhone.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+    const cmsPage = await getPublicPage("politicas-de-cambios-y-devoluciones");
+    if (cmsPage) return cmsPageMetadata(cmsPage);
+    const name = (await getStoreSettings()).identity.storeName;
+    return {
+        title: `Políticas de Cambios y Devoluciones | ${name}`,
+        description:
+            `Conozca las condiciones, plazos y procedimientos para solicitar un cambio, devolución o hacer efectiva la garantía de sus productos en ${name}.`,
+    };
+}
 
-const COMPANY = {
-    nombre: "GOPHONE",
-    razonSocial: "GoPhone E.I.R.L.",
-    ruc: "10725169715",
-    direccion: "Jr. Bernardo O'Higgins 120",
-    distrito: "San Vicente de Cañete",
-    provincia: "Cañete",
-    departamento: "Lima",
-    pais: "Perú",
-    telefono: "927870159",
-    email: "soporte@gophone.pe",
-    horarioAtencion: "Lunes a Sábado de 9:00 a.m. a 7:00 p.m.",
-};
+export default async function PoliticasCambiosDevolucionesPage() {
+    // Contenido editable en Panel → Páginas (slug "politicas-de-cambios-y-devoluciones"). Sin página activa: texto por defecto.
+    const cmsPage = await getPublicPage("politicas-de-cambios-y-devoluciones");
+    if (cmsPage) return <CmsSection page={cmsPage} breadcrumbs={[]} />;
 
-export default function PoliticasCambiosDevolucionesPage() {
+    const COMPANY = companyInfo(await getStoreSettings());
     return (
-        <main className="container mx-auto max-w-4xl px-6 py-12 text-text-secondary">
-            <header className="mb-10 border-b pb-6">
-                <h1 className="text-3xl font-bold tracking-tight text-text-primary sm:text-4xl">
-                    Políticas de Cambios y Devoluciones
-                </h1>
+        <article className="max-w-3xl text-text-secondary">
+            <PageHeader title="Políticas de Cambios y Devoluciones" />
+            <div className="mb-10 space-y-2 border-b border-border-primary pb-6 text-sm text-text-tertiary">
                 <p className="mt-2 text-sm text-text-tertiary">
                     Última actualización: Junio 2026
                 </p>
@@ -37,7 +36,7 @@ export default function PoliticasCambiosDevolucionesPage() {
                     transparente. Esta política describe sus derechos como consumidor y los procedimientos que seguimos para
                     atender cambios, devoluciones, garantías y reclamos, conforme a la legislación peruana vigente.
                 </p>
-            </header>
+            </div>
 
             <div className="space-y-10 text-sm leading-relaxed text-text-tertiary">
 
@@ -49,7 +48,7 @@ export default function PoliticasCambiosDevolucionesPage() {
                     <p>
                         Esta política es aplicada por <strong>{COMPANY.razonSocial}</strong>, identificada con RUC N.°{" "}
                         <strong>{COMPANY.ruc}</strong>, con domicilio fiscal en{" "}
-                        {COMPANY.direccion}, {COMPANY.distrito}, {COMPANY.provincia} – {COMPANY.departamento},{" "}
+                        {COMPANY.direccion}, {COMPANY.localidad},{" "}
                         {COMPANY.pais}.
                     </p>
                     <p>Nuestras prácticas comerciales se rigen por:</p>
@@ -291,12 +290,12 @@ export default function PoliticasCambiosDevolucionesPage() {
                                 <li>
                                     WhatsApp:{" "}
                                     <a
-                                        href={`https://wa.me/51${COMPANY.telefono}`}
+                                        href={COMPANY.whatsappHref}
                                         className="text-status-info hover:underline"
                                         target="_blank"
                                         rel="noopener noreferrer"
                                     >
-                                        +51 {COMPANY.telefono}
+                                        {COMPANY.telefono}
                                     </a>
                                 </li>
                                 <li>Horario de atención: {COMPANY.horarioAtencion}</li>
@@ -321,7 +320,7 @@ export default function PoliticasCambiosDevolucionesPage() {
                         </li>
                         <li>
                             <strong>Coordinación de entrega:</strong> Una vez aprobada la solicitud, se coordinará la
-                            entrega del producto en <strong>{COMPANY.direccion}, {COMPANY.distrito}</strong>, ya sea
+                            entrega del producto en <strong>{COMPANY.direccion}, {COMPANY.localidad}</strong>, ya sea
                             de manera presencial o a través del servicio de courier acordado.
                         </li>
                         <li>
@@ -427,17 +426,16 @@ export default function PoliticasCambiosDevolucionesPage() {
                         <li>
                             <strong>WhatsApp:</strong>{" "}
                             <a
-                                href={`https://wa.me/51${COMPANY.telefono}`}
+                                href={COMPANY.whatsappHref}
                                 className="text-status-info hover:underline"
                                 target="_blank"
                                 rel="noopener noreferrer"
                             >
-                                +51 {COMPANY.telefono}
+                                {COMPANY.telefono}
                             </a>
                         </li>
                         <li>
-                            <strong>Dirección:</strong> {COMPANY.direccion}, {COMPANY.distrito},{" "}
-                            {COMPANY.provincia} – {COMPANY.departamento}
+                            <strong>Dirección:</strong> {COMPANY.direccion}, {COMPANY.localidad}
                         </li>
                         <li>
                             <strong>Horario:</strong> {COMPANY.horarioAtencion}
@@ -445,6 +443,6 @@ export default function PoliticasCambiosDevolucionesPage() {
                     </ul>
                 </section>
             </div>
-        </main>
+        </article>
     );
 }

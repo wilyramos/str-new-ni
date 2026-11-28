@@ -27,17 +27,3 @@ export function HeadingH2({ children, className }: { children: React.ReactNode; 
         </h2>
     );
 }
-
-export function HeadingH3({ children, className }: { children: React.ReactNode; className?: string }) {
-    return (
-        <h3
-            className={cn(
-                "text-base font-medium text-text-tertiary tracking-tight",
-                "border-b border-border-primary pb-1",
-                className
-            )}
-        >
-            {children}
-        </h3>
-    );
-}

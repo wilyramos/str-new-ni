@@ -110,8 +110,6 @@ export const AdApiResponseSchema = z.preprocess((val) => {
     data: AdvertisementSchema
 }));
 
-export type AdApiResponse = z.infer<typeof AdApiResponseSchema>;
-
 /**
  * Valida las peticiones en arreglo optimizadas para el escaparate público.
  */
@@ -124,8 +122,6 @@ export const AdListApiResponseSchema = z.preprocess((val) => {
     success: z.boolean(),
     data: z.array(AdvertisementSchema)
 }));
-
-export type AdListApiResponse = z.infer<typeof AdListApiResponseSchema>;
 
 /**
  * Mapea las estructuras paginadas de control total de avisos para el CMS administrativo.
@@ -141,8 +137,6 @@ export const AdPaginatedApiResponseSchema = z.object({
     })
 });
 
-export type AdPaginatedApiResponse = z.infer<typeof AdPaginatedApiResponseSchema>;
-
 // ============================================================================
 // ── 4. MAPEOS Y HELPERS EXCLUSIVOS PARA COMPONENTES DE UI
 // ============================================================================
@@ -150,9 +144,4 @@ export type AdPaginatedApiResponse = z.infer<typeof AdPaginatedApiResponseSchema
 export const AD_LAYOUT_LABELS: Record<AdLayout, string> = {
     top_bar:     "Barra Fija Superior (Top Bar)",
     modal_popup: "Modal Emergente de Entrada (Popup)"
-};
-
-export const AD_LAYOUT_COLORS: Record<AdLayout, string> = {
-    top_bar:     "blue",
-    modal_popup: "purple"
 };

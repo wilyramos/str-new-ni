@@ -125,18 +125,6 @@ const readOrNotFound = async <T>(load: () => Promise<unknown>, parse: (raw: unkn
     }
 };
 
-export const getCategory = cache(async (id: string): Promise<CategoryResponse> =>
-    readOrNotFound(
-        () => apiHttpClient.get<unknown>(`/categories/v3/${id}`, { next: { tags: ["categories", `category-${id}`] } }),
-        (raw) => ApiResponseSchema(CategoryBaseSchema).parse(raw).data
-    ));
-
-export const getCategoryBySlug = cache(async (slug: string): Promise<CategoryResponse> =>
-    readOrNotFound(
-        () => apiHttpClient.get<unknown>(`/categories/v3/slug/${slug}`, { next: { tags: ["categories", `category-slug-${slug}`] } }),
-        (raw) => ApiResponseSchema(CategoryBaseSchema).parse(raw).data
-    ));
-
 export const getCategories = cache(async (): Promise<CategoryListResponse> =>
     readOrNotFound(
         () => apiHttpClient.get<unknown>("/categories/v3", { next: { tags: ["categories"] } }),
@@ -152,11 +140,5 @@ export const getRootCategories = cache(async (): Promise<CategoryListResponse> =
 export const getAllSubcategories = cache(async (): Promise<CategoryListResponse> =>
     readOrNotFound(
         () => apiHttpClient.get<unknown>("/categories/v3/subcategories", { next: { tags: ["categories", "subcategories"] } }),
-        (raw) => ApiResponseSchema(CategoryListSchema).parse(raw).data
-    ));
-
-export const getSubcategoriesById = cache(async (id: string): Promise<CategoryListResponse> =>
-    readOrNotFound(
-        () => apiHttpClient.get<unknown>(`/categories/v3/${id}/subcategories`, { next: { tags: ["categories", `subcategories-${id}`] } }),
         (raw) => ApiResponseSchema(CategoryListSchema).parse(raw).data
     ));

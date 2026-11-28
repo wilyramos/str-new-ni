@@ -10,6 +10,8 @@ import ProductCard from "@/features/product/components/product/ProductCard";
 import { H1, P } from "@/components/ui/typography";
 import { FavoritesGridSkeleton } from "@/components/favorites/FavoritesSkeleton";
 import type { Product } from "@/features/product/schemas/product.schema";
+import PageContainer from "@/components/layout/PageContainer";
+import PageHeader from "@/components/layout/PageHeader";
 
 export default function FavoritesView() {
   const favorites = useFavoriteStore((state) => state.favorites);
@@ -56,7 +58,7 @@ export default function FavoritesView() {
   if (favorites.length === 0 || products.length === 0) {
     return (
       <main className="container mx-auto flex min-h-[70vh] max-w-7xl items-center justify-center px-4 py-16">
-        <div className="relative mx-auto flex w-full max-w-md flex-col items-center rounded-radius-xl border border-border-primary/70 bg-surface-primary p-8 text-center shadow-md transition-all duration-normal md:p-10">
+        <div className="relative mx-auto flex w-full max-w-md flex-col items-center rounded-radius-xl border border-border-primary/70 bg-surface-primary p-8 text-center transition-all duration-normal md:p-10">
           <div className="relative mb-5 flex size-16 items-center justify-center rounded-full bg-brand-secondary">
             <Heart className="size-7 stroke-[1.75] text-text-tertiary" />
           </div>
@@ -66,13 +68,13 @@ export default function FavoritesView() {
           </H1>
 
           <P className="mt-2 text-xs leading-relaxed text-text-secondary sm:text-sm">
-            Guarda los equipos y accesorios que más te interesen tocando el ícono de corazón para revisarlos cuando quieras.
+            Guarda las prendas y accesorios que más te interesen tocando el ícono de corazón para revisarlos cuando quieras.
           </P>
 
           <div className="mt-7 flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row">
             <Link
               href="/catalogo"
-              className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-brand-primary px-6 text-xs font-semibold text-text-inverse shadow-sm transition-all duration-fast hover:bg-brand-primary-light active:scale-98"
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-brand-primary px-6 text-xs font-semibold text-text-inverse transition-all duration-fast hover:bg-brand-primary-light active:scale-98"
             >
               <span>Explorar catálogo</span>
               <ArrowRight className="size-3.5" />
@@ -84,19 +86,11 @@ export default function FavoritesView() {
   }
 
   return (
-    <main className="container mx-auto max-w-7xl px-4 py-8 md:py-12">
-      {/* Encabezado */}
-      <header className="mb-8 flex flex-col justify-between gap-4 border-b border-border-primary/60 pb-6 sm:flex-row sm:items-end">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2.5">
-            <H1 className="text-2xl font-bold tracking-tight text-text-primary md:text-3xl">
-              Mis Favoritos
-            </H1>
-            <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-secondary px-2 font-mono text-[11px] font-semibold text-text-secondary">
-              {products.length}
-            </span>
-          </div>
-        </div>
+    <PageContainer>
+      <PageHeader
+        title="Favoritos"
+        subtitle={`${products.length} ${products.length === 1 ? "artículo guardado" : "artículos guardados"}`}
+        actions={
 
         <Link
           href="/catalogo"
@@ -105,12 +99,13 @@ export default function FavoritesView() {
           <ShoppingBag className="size-3.5" />
           <span>Seguir comprando</span>
         </Link>
-      </header>
+        }
+      />
 
-      {/* Rejilla de productos */}
+      {/* Rejilla de productos (misma que el catálogo) */}
       <section
         aria-label="Lista de productos favoritos"
-        className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-5 lg:grid-cols-4"
+        className="grid grid-cols-2 gap-x-3 gap-y-10 sm:grid-cols-3 md:gap-x-5 xl:grid-cols-4"
       >
         {products.map((product) => (
           <article key={product._id} className="h-full">
@@ -118,6 +113,6 @@ export default function FavoritesView() {
           </article>
         ))}
       </section>
-    </main>
+    </PageContainer>
   );
 }

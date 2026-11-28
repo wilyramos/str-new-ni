@@ -11,6 +11,7 @@ import {
     CollectionType,
 } from "@/features/collection/schemas/collection.schema";
 import { ZodError } from "zod";
+import { revalidateCatalog } from "@/features/product/catalog-cache";
 
 interface ActionResponse<T = undefined> {
     success: boolean;
@@ -65,6 +66,7 @@ function revalidateCollectionCaches(slug: string, type?: CollectionType | string
 
     // Cualquier cambio en una collection que esté en homepage invalida el caché
     revalidateTag("homepage-sections");
+    revalidateCatalog();
 }
 
 export async function createCollectionAction(
@@ -128,6 +130,7 @@ export async function addProductsToCollectionAction(
 
         revalidateTag(`collection-${slug}`);
         revalidateTag("homepage-sections");
+        revalidateCatalog();
         revalidatePath(`/admin/collections/${slug}`);
 
         return { success: true, message: "Productos vinculados con éxito" };
@@ -146,6 +149,7 @@ export async function removeProductFromCollectionAction(
 
         revalidateTag(`collection-${slug}`);
         revalidateTag("homepage-sections");
+        revalidateCatalog();
         revalidatePath(`/admin/collections/${slug}`);
 
         return { success: true, message: "Producto desvinculado con éxito" };
@@ -177,6 +181,7 @@ export async function updateHomepageOrderAction(
 
         revalidatePath("/admin/collections");
         revalidateTag("homepage-sections");
+        revalidateCatalog();
 
         return { success: true, message: "Orden del Home actualizado con éxito" };
     } catch (error) {

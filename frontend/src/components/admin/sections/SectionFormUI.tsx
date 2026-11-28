@@ -126,7 +126,7 @@ function BlockPreview({
 
     return (
         <div
-            className={`relative bg-gradient-to-b from-muted/30 to-muted/10 border rounded-lg overflow-hidden group transition-colors ${
+            className={`relative bg-gradient-to-b from-surface-secondary/30 to-surface-secondary/10 border rounded-lg overflow-hidden group transition-colors ${
                 isError ? "border-status-error/60 bg-status-error/5" : "border-border-primary"
             } ${aspectClass}`}
         >
@@ -430,7 +430,7 @@ export default function SectionFormUI({
                 <div className="lg:col-span-3 space-y-6">
 
                     {/* Card: Identificación */}
-                    <Card className="rounded-xl border-border-primary">
+                    <Card className="rounded-lg border-border-primary">
                         <CardHeader className="py-4 border-b border-border-primary mb-4">
                             <CardTitle className="text-xs font-bold uppercase tracking-wider text-text-tertiary">
                                 Identificación
@@ -477,7 +477,7 @@ export default function SectionFormUI({
                     </Card>
 
                     {/* Card: Configuración Estructural */}
-                    <Card className="rounded-xl border-border-primary">
+                    <Card className="rounded-lg border-border-primary">
                         <CardHeader className="py-4 border-b border-border-primary mb-4">
                             <CardTitle className="text-xs font-bold uppercase tracking-wider text-text-tertiary">
                                 Configuración Estructural
@@ -567,7 +567,7 @@ export default function SectionFormUI({
 
                     {/* Card: Grilla de Bloques Multimedia */}
                     {sectionType !== "rich_text" && (
-                        <Card className="rounded-xl border-border-primary">
+                        <Card className="rounded-lg border-border-primary">
                             <CardHeader className="py-4 border-b border-border-primary mb-4 flex flex-row items-start sm:items-center justify-between gap-4 space-y-0">
                                 <div className="min-w-0 flex-1">
                                     <CardTitle className="text-xs font-bold uppercase tracking-wider text-text-tertiary">
@@ -646,7 +646,7 @@ export default function SectionFormUI({
                                                             expandedBlockIndex === index ? null : index
                                                         )
                                                     }
-                                                    className="group relative text-left transition-all hover:ring-2 hover:ring-primary/50 rounded-lg"
+                                                    className="group relative text-left transition-all hover:ring-2 hover:ring-brand-primary/50 rounded-lg"
                                                     aria-pressed={expandedBlockIndex === index}
                                                     aria-label={`Editar bloque ${index + 1}`}
                                                 >
@@ -842,7 +842,7 @@ export default function SectionFormUI({
                 <div className="lg:col-span-1 space-y-6 h-fit">
 
                     {/* Card: Publicación */}
-                    <Card className="rounded-xl border-border-primary">
+                    <Card className="rounded-lg border-border-primary">
                         <CardHeader className="py-4 border-b border-border-primary mb-4">
                             <CardTitle className="text-xs font-bold uppercase tracking-wider text-text-tertiary">
                                 Publicación
@@ -884,7 +884,7 @@ export default function SectionFormUI({
 
                     {/* Card: Información (solo en edición) */}
                     {isEditMode && initialData && (
-                        <Card className="rounded-xl border-border-primary bg-surface-secondary/30">
+                        <Card className="rounded-lg border-border-primary bg-surface-secondary/30">
                             <CardHeader className="py-4 border-b border-border-primary mb-3">
                                 <CardTitle className="text-xs font-bold uppercase tracking-wider text-text-tertiary">
                                     Información

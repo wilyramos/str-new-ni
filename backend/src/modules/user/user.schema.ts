@@ -57,13 +57,6 @@ export const UpdateProfileSchema = z.object({
   })
 });
 
-export const ChangePasswordSchema = z.object({
-  body: z.object({
-    currentPassword: z.string().min(1, 'La contraseña actual es requerida'),
-    newPassword: z.string().min(6, 'La nueva contraseña debe tener al menos 6 caracteres')
-  })
-});
-
 export const GetUserByIdSchema = z.object({
   params: z.object({
     id: z.string().regex(objectIdRegex, 'ID de usuario inválido')
@@ -82,5 +75,4 @@ export const UserFiltersQuerySchema = z.object({
 
 export type CreateUserInput = z.infer<typeof CreateUserSchema>['body'];
 export type UpdateUserInput = z.infer<typeof UpdateUserSchema>['body'];
-export type UpdateProfileInput = z.infer<typeof UpdateProfileSchema>['body'];
 export type UserFiltersQuery = z.infer<typeof UserFiltersQuerySchema>['query'];

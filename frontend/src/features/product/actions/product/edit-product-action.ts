@@ -6,6 +6,7 @@ import { UpdateProductDTOSchema, SpecificationSchema } from "@/features/product/
 import type { ProductAttributeDetail } from "@/features/product/schemas/product.schema";
 import type { Variant, Specification } from "@/features/product/schemas/product.schema";
 import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidateCatalog } from "@/features/product/catalog-cache";
 
 type ActionStateType = {
     errors: string[];
@@ -156,6 +157,7 @@ export async function EditProduct(id: string, prevState: ActionStateType, formDa
         revalidatePath(`/admin/products/${id}`);
         revalidatePath("/admin/products");
         revalidateTag("homepage-sections");
+        revalidateCatalog();
 
         return { errors: [], success: success.message };
 

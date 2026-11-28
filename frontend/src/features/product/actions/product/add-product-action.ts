@@ -4,6 +4,7 @@ import getToken from "@/auth/token";
 import { SpecificationSchema } from "@/features/product/schemas/product.schema";
 import type { ProductAttributeDetail } from "@/features/product/schemas/product.schema";
 import type { Variant, Specification } from "@/features/product/schemas/product.schema";
+import { revalidateCatalog } from "@/features/product/catalog-cache";
 
 type ActionStateType = {
     errors: string[];
@@ -132,6 +133,7 @@ export async function createProduct(prevState: ActionStateType, formData: FormDa
             return { errors: [json.message || "Error al crear el producto."], success: "" };
         }
 
+        revalidateCatalog();
         return { errors: [], success: "Producto creado exitosamente" };
 
     } catch (error) {

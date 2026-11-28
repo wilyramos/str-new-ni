@@ -53,7 +53,7 @@ export default function AdjustStockModal({ item }: Props) {
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-                <Button variant="outline" size="sm" className="h-7 text-[11px] font-bold">
+                <Button variant="outline" size="xs">
                     Ajustar
                 </Button>
             </DialogTrigger>

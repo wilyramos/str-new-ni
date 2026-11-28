@@ -3,11 +3,15 @@ import Image from "next/image";
 import { getActiveCollections } from "@/features/collection/services/collection-service";
 import type { Metadata } from "next";
 import type { Collection, CollectionType } from "@/features/collection/schemas/collection.schema";
+import PageContainer from "@/components/layout/PageContainer";
+import PageHeader from "@/components/layout/PageHeader";
 
-export const metadata: Metadata = {
-    title: "Colecciones | GoPhone",
-    description: "Explora nuestras colecciones temáticas. Encuentra lo que buscas por categoría, temporada u ocasión.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+    return {
+        title: "Colecciones",
+        description: "Explora nuestras colecciones temáticas. Encuentra lo que buscas por categoría, temporada u ocasión.",
+    };
+}
 
 const COLLECTION_TYPE_LABELS: Record<CollectionType, string> = {
     featured:     "Destacados",
@@ -46,12 +50,12 @@ function PromotionBadge({ col }: { col: Collection }) {
                 </span>
             )}
             {isLive && (
-                <span className="text-[10px] font-bold uppercase px-1.5 py-0.5  bg-success text-text-inverse shadow-xs">
+                <span className="text-[10px] font-bold uppercase px-1.5 py-0.5 bg-status-success text-text-inverse ">
                     En curso
                 </span>
             )}
             {!isLive && startsAt && startsAt > now && (
-                <span className="text-[10px] font-bold uppercase px-1.5 py-0.5  bg-warning text-text-inverse shadow-xs">
+                <span className="text-[10px] font-bold uppercase px-1.5 py-0.5 bg-status-warning text-text-inverse ">
                     Próximamente
                 </span>
             )}
@@ -95,7 +99,7 @@ function CollectionCard({ col }: { col: Collection }) {
                                 {col.name}
                             </span>
                         </div>
-                        <span className="text-[9px] font-bold text-text-tertiary uppercase tracking-wider shrink-0 bg-surface-primary border border-border-primary px-1 py-0.5  select-none">
+                        <span className="text-[9px] font-bold text-text-tertiary uppercase tracking-wider shrink-0 bg-surface-primary border border-border-primary px-1 py-0.5 select-none">
                             {COLLECTION_TYPE_LABELS[col.type]}
                         </span>
                     </div>
@@ -150,13 +154,8 @@ export default async function CollectionsIndexPage() {
     const totalPublicCount = promotionsActive.length + promotionsPending.length + rest.length;
 
     return (
-        <section className="container mx-auto px-4 md:px-6 max-w-[1440px] py-10 space-y-10 bg-surface-primary text-text-primary">
-            <div>
-                <h1 className="text-2xl font-bold text-text-primary mb-1 select-none">Colecciones</h1>
-                <p className="text-sm text-text-tertiary select-none">
-                    Explora nuestras selecciones temáticas y comerciales
-                </p>
-            </div>
+        <PageContainer className="space-y-10">
+            <PageHeader title="Colecciones" subtitle="Explora nuestras selecciones temáticas y comerciales." />
 
             {totalPublicCount === 0 ? (
                 <p className="text-sm text-text-tertiary font-medium select-none">
@@ -209,6 +208,6 @@ export default async function CollectionsIndexPage() {
                     )}
                 </>
             )}
-        </section>
+        </PageContainer>
     );
 }

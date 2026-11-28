@@ -76,7 +76,6 @@ export const CartItemInputSchema = z.object({
     variantId: z.string().regex(/^[0-9a-fA-F]{24}$/, 'ID de variante inválido').optional(),
     quantity:  z.number().int().positive('La cantidad debe ser mayor a 0')
 });
-export type CartItemInput = z.infer<typeof CartItemInputSchema>;
 
 export const OrderItemResponseSchema = z.object({
     productId:         z.union([z.string().regex(/^[0-9a-fA-F]{24}$/), ProductSchema]),
@@ -98,7 +97,6 @@ export const PaymentInfoSchema = z.object({
     status:        PaymentStatusEnum,
     rawResponse:   z.unknown().optional() 
 });
-export type PaymentInfo = z.infer<typeof PaymentInfoSchema>;
 
 export const StatusHistorySchema = z.object({
     status:    OrderStatusEnum,
@@ -106,13 +104,11 @@ export const StatusHistorySchema = z.object({
     actionBy:  z.string().optional(),
     reason:    z.string().optional()
 });
-export type StatusHistory = z.infer<typeof StatusHistorySchema>;
 
 export const DeviceInfoSchema = z.object({
     ipAddress: z.string().optional(),
     userAgent: z.string().optional()
 });
-export type DeviceInfo = z.infer<typeof DeviceInfoSchema>;
 
 export const InvoiceInfoSchema = z.object({
     tipo:              z.enum(['boleta', 'factura', 'nota_credito', 'anulacion']),
@@ -128,21 +124,6 @@ export const InvoiceInfoSchema = z.object({
     generatedAt:       z.coerce.date()
 });
 export type InvoiceInfo = z.infer<typeof InvoiceInfoSchema>;
-
-// ============================================================================
-// ── FILTROS DE CONSULTA
-// ============================================================================
-
-export const OrderFiltersSchema = z.object({
-    status:  OrderStatusEnum.optional(),
-    email:   z.string().optional(),
-    userId:  z.string().optional(),
-    page:    z.number().optional(),
-    limit:   z.number().optional(),
-    from:    z.string().optional(),
-    to:      z.string().optional()
-});
-export type OrderFilters = z.infer<typeof OrderFiltersSchema>;
 
 // ============================================================================
 // ── 1. DTO PARA CREAR ORDEN (REQUEST → Backend)
@@ -212,18 +193,6 @@ export const OrderApiResponseSchema = z.object({
     ok:   z.literal(true),
     data: OrderResponseSchema
 });
-export type OrderApiResponse = z.infer<typeof OrderApiResponseSchema>;
-
-export const OrderPaginatedApiResponseSchema = z.object({
-    ok:   z.literal(true),
-    data: z.array(OrderResponseSchema), 
-    meta: z.object({
-        total: z.number(),
-        page:  z.number(),
-        pages: z.number()
-    })
-});
-export type OrderPaginatedApiResponse = z.infer<typeof OrderPaginatedApiResponseSchema>;
 
 // ============================================================================
 // ── 4. LABELS Y MAPEOS PARA MÓDULOS DE UI (Frontend Helpers)
@@ -238,39 +207,9 @@ export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
     paid_but_out_of_stock: 'Pagado — sin stock',
 };
 
-export const ORDER_STATUS_COLORS: Record<OrderStatus, string> = {
-    awaiting_payment:      'yellow',
-    processing:            'blue',
-    shipped:               'purple',
-    delivered:             'green',
-    canceled:              'red',
-    paid_but_out_of_stock: 'orange',
-};
-
 export const PAYMENT_STATUS_LABELS: Record<PaymentStatus, string> = {
     pending:  'Pendiente',
     approved: 'Aprobado',
     rejected: 'Rechazado',
     refunded: 'Reembolsado',
 };
-
-export const CANCELABLE_STATUSES: OrderStatus[] = [
-    'awaiting_payment',
-    'processing',
-];
-
-export const TERMINAL_STATUSES: OrderStatus[] = [
-    'delivered',
-    'canceled',
-];
-
-export const OrderStatusOnlyResponseSchema = z.object({
-    ok: z.literal(true),
-    data: z.object({
-        status: OrderStatusEnum,
-        payment: z.object({
-            status: PaymentStatusEnum
-        }).optional()
-    })
-});
-export type OrderStatusOnlyResponse = z.infer<typeof OrderStatusOnlyResponseSchema>;

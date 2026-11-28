@@ -9,58 +9,16 @@ import { orderService as orderV3 } from "@/features/order/services/order-v3.serv
 import {
     OrderStatusEnum,
     type OrderResponse,
-    type OrderStatus,
 } from "@/features/order/schemas/order.schema";
 
 export type ActionState<T = unknown> =
     | { ok: true; data: T; error?: never }
     | { ok: false; error: string; data?: never };
 
-export type PaginatedOrdersState = ActionState<{
-    orders: OrderResponse[];
-    total: number;
-    page: number;
-    pages: number;
-}>;
-
 function toErrorState(err: unknown): ActionState<never> {
     const message = err instanceof Error ? err.message : "Error inesperado. Intenta de nuevo.";
     return { ok: false, error: message };
 }
-
-// ════════════════════════════════════════════════════════════════════════════
-// 1. CREAR ORDEN
-// ════════════════════════════════════════════════════════════════════════════
-
-// ════════════════════════════════════════════════════════════════════════════
-// 2. OBTENER ORDEN POR NÚMERO
-// ════════════════════════════════════════════════════════════════════════════
-
-// ════════════════════════════════════════════════════════════════════════════
-// 3. MIS ÓRDENES
-// ════════════════════════════════════════════════════════════════════════════
-
-// ════════════════════════════════════════════════════════════════════════════
-// 4. ÓRDENES DE INVITADO
-// ════════════════════════════════════════════════════════════════════════════
-
-// ════════════════════════════════════════════════════════════════════════════
-// 5. CANCELAR ORDEN (Cliente)
-// ════════════════════════════════════════════════════════════════════════════
-
-// ════════════════════════════════════════════════════════════════════════════
-// 6. ADMIN — Listar todas las órdenes
-// ════════════════════════════════════════════════════════════════════════════
-
-export type AdminOrderFiltersInput = {
-    status?: OrderStatus;
-    email?: string;
-    userId?: string;
-    page?: number;
-    limit?: number;
-    from?: string;
-    to?: string;
-};
 
 // ════════════════════════════════════════════════════════════════════════════
 // 7. ADMIN — Actualizar estado logístico

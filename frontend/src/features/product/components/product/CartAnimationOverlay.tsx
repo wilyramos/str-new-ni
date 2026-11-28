@@ -212,7 +212,7 @@ interface ProductImageProps {
 
 function ProductImage({ src }: ProductImageProps) {
   return (
-    <div className="relative w-full h-full overflow-hidden shadow-2xl bg-white border border-border-primary">
+    <div className="relative w-full h-full overflow-hidden bg-surface-primary border border-border-primary">
       <Image
         src={src}
         alt="Product"
@@ -228,7 +228,7 @@ function ProductImage({ src }: ProductImageProps) {
 
 function FallbackCartIcon() {
   return (
-    <div className="w-full h-full bg-brand-primary shadow-2xl flex items-center justify-center border border-border-primary text-text-inverse">
+    <div className="w-full h-full bg-brand-primary flex items-center justify-center border border-border-primary text-text-inverse">
       <ShoppingCart size={22} strokeWidth={2} />
     </div>
   );

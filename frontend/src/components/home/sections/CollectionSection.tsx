@@ -14,7 +14,7 @@ export default function CollectionSection({ section, slug }: Props) {
     if (!products.length) return null;
 
     return (
-        <section className="mx-auto max-w-7xl px-4">
+        <section className="w-full">
             <SectionHeader
                 title={collection.name}
                 viewAllHref={`/colecciones/${slug}`}

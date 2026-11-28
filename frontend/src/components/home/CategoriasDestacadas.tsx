@@ -52,7 +52,7 @@ export default function CategoriasDestacadas({
                       src={c.image}
                       alt={c.nombre}
                       fill
-                      className="object-contain p-3 sm:p-4 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-110"
+                      className="object-cover transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
                       unoptimized
                       sizes="(max-width: 640px) 72px, (max-width: 1024px) 90px, 110px"
                     />

@@ -59,15 +59,6 @@ export const authenticate = async (
 };
 
 /**
- * Autenticación opcional: sin header Bearer continúa como invitado;
- * con header, el token debe ser válido (si no, 401).
- */
-export const optionalAuthenticate = (req: Request, res: Response, next: NextFunction): void => {
-    if (!req.headers.authorization?.startsWith('Bearer ')) return next();
-    void authenticate(req, res, next);
-};
-
-/**
  * Factory de autorización por rol. Debe ir después de `authenticate`.
  *
  * @example
@@ -83,11 +74,8 @@ export const authorizeRoles = (...roles: Role[]) =>
     };
 
 export const isAdmin = authorizeRoles('administrador');
-export const isVendedor = authorizeRoles('vendedor');
 export const isAdminOrVendedor = authorizeRoles('administrador', 'vendedor');
-export const isAnyRole = authorizeRoles('administrador', 'vendedor', 'cliente');
 
 // Shorthand: authenticate + rol, para router.use() o rutas individuales.
 export const authorizeAdmin = [authenticate, isAdmin];
-export const authorizeVendedor = [authenticate, isVendedor];
 export const authorizeAdminOrVendedor = [authenticate, isAdminOrVendedor];

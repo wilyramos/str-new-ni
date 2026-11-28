@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import {
-    Shield,
     User,
     Lock,
     Mail,
@@ -9,15 +8,31 @@ import {
     ArrowRight
 } from "lucide-react";
 import Link from "next/link";
-import { H1, H2, H3, Lead, Muted, Small } from "@/components/ui/typography";
+import { H2, H3, Muted, Small } from "@/components/ui/typography";
+import { getStoreSettings } from "@/features/store-settings/services/store-settings.service";
+import { supportEmail } from "@/features/store-settings/utils/store-settings.utils";
+import { getPublicPage } from "@/features/page/public/public-page.service";
+import { CmsSection, cmsPageMetadata } from "@/features/page/public/CmsPage";
+import PageHeader from "@/components/layout/PageHeader";
 
-export const metadata: Metadata = {
-    title: "Políticas de Privacidad | Gophone Perú",
-    description: "Conoce cómo Gophone recopila, utiliza y protege tu información personal con total transparencia.",
-    alternates: { canonical: "https://gophone.pe/hc/politicas-de-privacidad" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+    const cmsPage = await getPublicPage("politicas-de-privacidad");
+    if (cmsPage) return cmsPageMetadata(cmsPage);
+    const storeName = (await getStoreSettings()).identity.storeName;
+    return {
+        title: "Políticas de Privacidad",
+        description: `Conoce cómo ${storeName} recopila, utiliza y protege tu información personal con total transparencia.`,
+        alternates: { canonical: "/hc/politicas-de-privacidad" },
+    };
+}
 
-export default function PoliticasPrivacidadPage() {
+export default async function PoliticasPrivacidadPage() {
+    // Contenido editable en Panel → Páginas (slug "politicas-de-privacidad"). Sin página activa: texto por defecto.
+    const cmsPage = await getPublicPage("politicas-de-privacidad");
+    if (cmsPage) return <CmsSection page={cmsPage} breadcrumbs={[{ label: "Centro de ayuda", href: "/hc" }]} />;
+
+    const settings = await getStoreSettings();
+    const email = supportEmail(settings);
     const secciones = [
         {
             icon: User,
@@ -37,26 +52,10 @@ export default function PoliticasPrivacidadPage() {
     ];
 
     return (
-        <section className="mx-auto px-4 py-12 md:py-16 select-none bg-surface-primary text-text-primary">
+        <section className="max-w-4xl">
             
             {/* --- CABECERA EDITORIAL --- */}
-            <header className="mb-14 text-start">
-                <div className="inline-flex items-center gap-2 border-l-2 border-action-cta pl-2.5 py-0.5 mb-5">
-                    <Shield size={12} className="text-action-cta" />
-                    <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-action-cta">
-                        Privacidad Garantizada
-                    </span>
-                </div>
-                <H1 className="text-3xl md:text-5xl font-black tracking-tight leading-[1.1] mb-2">
-                    Tu privacidad.
-                </H1>
-                <Lead className="text-lg md:text-2xl font-medium text-text-tertiary mb-4">
-                    Nuestra responsabilidad.
-                </Lead>
-                <Muted className="text-sm md:text-base text-text-tertiary max-w-2xl font-medium leading-relaxed mt-4">
-                    En GoPhone, protegemos tus datos personales bajo los más altos estándares de seguridad y transparencia, cumpliendo con la normativa vigente en Perú.
-                </Muted>
-            </header>
+            <PageHeader title="Política de privacidad" subtitle="Cómo protegemos, usamos y guardamos tus datos personales." breadcrumbs={[{ label: "Centro de ayuda", href: "/hc" }]} />
 
             <div className="grid gap-4">
                 
@@ -73,7 +72,7 @@ export default function PoliticasPrivacidadPage() {
                             <ul className="space-y-2.5">
                                 {sec.items.map((item, i) => (
                                     <li key={i} className="flex items-center gap-2 text-xs md:text-sm text-text-tertiary font-medium">
-                                        <div className="w-1 h-1 rounded-full bg-action-cta shrink-0" />
+                                        <div className="w-1 h-1 rounded-full bg-brand-accent shrink-0" />
                                         <span>{item}</span>
                                     </li>
                                 ))}
@@ -84,7 +83,7 @@ export default function PoliticasPrivacidadPage() {
                     {/* --- BLOQUE: PROTECCIÓN DE DATOS (DESTACADO) --- */}
                     <div className="bg-surface-primary border border-border-primary/60 rounded-sm p-6 md:p-8 flex flex-col justify-between">
                         <div>
-                            <div className="w-8 h-8 rounded-sm bg-surface-secondary border border-border-primary flex items-center justify-center mb-5 text-action-cta">
+                            <div className="w-8 h-8 rounded-sm bg-surface-secondary border border-border-primary flex items-center justify-center mb-5 text-brand-accent">
                                 <Lock size={16} />
                             </div>
                             <H3 className="text-sm font-bold mb-3 tracking-tight">Protección de datos</H3>
@@ -92,7 +91,7 @@ export default function PoliticasPrivacidadPage() {
                                 Implementamos medidas de seguridad avanzadas. Tus datos jamás serán vendidos ni compartidos con terceros, salvo para el procesamiento logístico de tus pedidos.
                             </Muted>
                         </div>
-                        <div className="mt-6 text-action-cta text-[10px] font-bold uppercase tracking-wider">
+                        <div className="mt-6 text-brand-accent text-[10px] font-bold uppercase tracking-wider">
                             Seguridad de nivel bancario
                         </div>
                     </div>
@@ -110,11 +109,13 @@ export default function PoliticasPrivacidadPage() {
                             </Muted>
                         </div>
                         <div className="flex flex-col sm:flex-row gap-2.5 w-full md:w-auto">
-                            <a href="mailto:contacto@gophone.pe" className="flex items-center justify-center gap-2 px-4 py-2 bg-surface-primary rounded-full border border-border-primary text-[11px] font-bold text-text-primary hover:bg-surface-secondary transition-colors outline-none">
-                                <Mail size={14} className="text-text-tertiary" />
-                                contacto@gophone.pe
-                            </a>
-                            <Link href="/hc/contacto-y-soporte" className="flex items-center justify-center gap-1.5 px-4 py-2 bg-brand-primary text-text-inverse rounded-full text-[11px] font-bold hover:bg-action-cta hover:text-text-inverse transition-colors outline-none">
+                            {email && (
+                                <a href={`mailto:${email}`} className="flex items-center justify-center gap-2 px-4 py-2 bg-surface-primary rounded-full border border-border-primary text-[11px] font-bold text-text-primary hover:bg-surface-secondary transition-colors outline-none">
+                                    <Mail size={14} className="text-text-tertiary" />
+                                    {email}
+                                </a>
+                            )}
+                            <Link href="/hc/contacto-y-soporte" className="flex items-center justify-center gap-1.5 px-4 py-2 bg-brand-primary text-text-inverse rounded-full text-[11px] font-bold hover:bg-brand-accent hover:text-text-inverse transition-colors outline-none">
                                 <span>Centro de Soporte</span>
                                 <ArrowRight size={12} />
                             </Link>
@@ -132,7 +133,7 @@ export default function PoliticasPrivacidadPage() {
                     Volver al inicio
                 </Link>
                 <Small className="mt-6 text-[9px] text-text-tertiary/60 font-bold tracking-[0.2em] uppercase block">
-                    GoPhone · Privacidad y Confianza
+                    {settings.identity.storeName} · Privacidad y Confianza
                 </Small>
             </footer>
         </section>

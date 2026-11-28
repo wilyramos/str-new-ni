@@ -11,7 +11,7 @@ interface HomepageSectionsProps {
 
 export default function HomepageSections2({ sections }: HomepageSectionsProps) {
     return (
-        <div className="space-y-10 md:my-10">
+        <div className="space-y-16">
 
                {sections.map((section) => {
                 // Filtro preventivo estructural de nodos vacíos
@@ -22,7 +22,7 @@ export default function HomepageSections2({ sections }: HomepageSectionsProps) {
                 const columns = section.settings?.gridColumns ?? 4;
 
                 return (
-                    <article key={section._id} className="w-full max-w-7xl mx-auto px-4">
+                    <article key={section._id} className="w-full">
                         {section.type === "rich_text" && (
                             <RichTextSection section={section} />
                         )}

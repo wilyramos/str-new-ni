@@ -92,14 +92,24 @@ export const CATALOG_FACET = {
             }
         },
         // --- FIN LÓGICA DE FILTRADO ---
-        { $group: { _id: { k: "$allAttrs.k", v: "$allAttrs.v" }, count: { $sum: 1 } } },
+        {
+            $group: {
+                _id: { k: "$allAttrs.k", v: "$allAttrs.v" },
+                count: { $sum: 1 },
+                // Tipo del atributo y posición del valor en su definición (orden de tallas XS→XL).
+                type: { $first: "$matchedAttrRule.type" },
+                order: { $first: { $indexOfArray: ["$matchedAttrRule.values.key", "$allAttrs.v"] } },
+            }
+        },
+        { $sort: { order: 1 } },
         {
             $group: {
                 _id: "$_id.k",
+                type: { $first: "$type" },
                 values: { $push: { value: "$_id.v", count: "$count" } }
             }
         },
-        { $project: { name: "$_id", values: 1, _id: 0 } },
+        { $project: { name: "$_id", type: { $ifNull: ["$type", "select"] }, values: 1, _id: 0 } },
         { $sort: { name: 1 } }
     ],
     priceRangeFacet: [

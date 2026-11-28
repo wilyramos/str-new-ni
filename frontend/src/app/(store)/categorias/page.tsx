@@ -3,19 +3,22 @@
 import { Metadata } from "next";
 import { getRootCategories } from "@/features/category/services/category-v3.service";
 import CategoryCard from "@/features/category/components/category/category-card";
-import Breadcrumbs from "@/components/ui/breadcrumbs";
 import Link from "next/link";
 import React from "react";
 import { routes } from "@/lib/routes";
+import PageContainer from "@/components/layout/PageContainer";
+import PageHeader from "@/components/layout/PageHeader";
 
-export const metadata: Metadata = {
-    title: "Categorías | GoPhone",
-    description:
-        "Explora todas nuestras categorías principales y encuentra productos específicos organizados para ti.",
-    alternates: {
-        canonical: `${process.env.NEXT_PUBLIC_BASE_URL}/categorias`,
-    },
-};
+export async function generateMetadata(): Promise<Metadata> {
+    return {
+        title: "Categorías",
+        description:
+            "Explora todas nuestras categorías principales y encuentra productos específicos organizados para ti.",
+        alternates: {
+            canonical: `${process.env.NEXT_PUBLIC_BASE_URL}/categorias`,
+        },
+    };
+}
 
 export default async function CategoriesPage() {
     // Se cambia getAllSubcategories por getRootCategories para estructurar desde la raíz
@@ -33,28 +36,15 @@ export default async function CategoriesPage() {
     };
 
     return (
-        <main className="bg-surface-primary min-h-screen py-8">
+        <PageContainer as="main">
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
             />
-
-            <div className="max-w-7xl mx-auto px-4">
-                <Breadcrumbs
-                    items={[
-                        { label: "Inicio", href: "/" },
-                        { label: "Categorías", href: "/categorias" },
-                    ]}
+                <PageHeader
+                    title="Categorías"
+                    subtitle="Navega por nuestras categorías principales y descubre todo el catálogo."
                 />
-
-                <header className="mt-6 mb-10">
-                    <h1 className="text-3xl font-semibold text-text-primary">
-                        Categorías
-                    </h1>
-                    <p className="text-text-tertiary mt-2 max-w-xl">
-                        Navega por nuestras categorías principales y descubre todo nuestro catálogo.
-                    </p>
-                </header>
 
                 {/* Grid */}
                 <section>
@@ -82,14 +72,13 @@ export default async function CategoriesPage() {
                                 <Link
                                     key={c._id}
                                     href={routes.catalog({ category: c.slug })}
-                                    className="block text-sm text-text-tertiary hover:text-action-cta transition-colors"
+                                    className="block text-sm text-text-tertiary hover:text-brand-accent transition-colors"
                                 >
                                     {c.nombre}
                                 </Link>
                             ))}
                     </div>
                 </section>
-            </div>
-        </main>
+        </PageContainer>
     );
 }

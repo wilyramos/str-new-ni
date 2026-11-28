@@ -135,7 +135,7 @@ export function MediaVideo({
             className="absolute inset-0 flex items-center justify-center"
             aria-hidden="true"
           >
-            <div className="flex items-center justify-center w-14 h-14 rounded-full bg-primary-foreground/20 backdrop-blur-sm border border-primary-foreground/30 group-hover:scale-110 transition-transform duration-200">
+            <div className="flex items-center justify-center w-14 h-14 rounded-full bg-text-inverse/20 backdrop-blur-sm border border-text-inverse/30 group-hover:scale-110 transition-transform duration-200">
               <svg
                 width="20"
                 height="22"

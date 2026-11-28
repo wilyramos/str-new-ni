@@ -33,7 +33,7 @@ export default function ButtonSearchFormStore({
   const [history, setHistory] = useState<string[]>([]);
   useEffect(() => setHistory(getSearchHistory()), []);
 
-  const DEFAULT_SUGGESTIONS = ["iphone", "case", "audífonos"];
+  const DEFAULT_SUGGESTIONS = ["camisa", "jean", "casaca"];
 
   const saveHistory = (term: string) => {
     if (!term) return;
@@ -110,7 +110,7 @@ export default function ButtonSearchFormStore({
             placeholder="Buscar productos, marcas y más..."
             onFocus={() => setIsOpen(true)}
             autoFocus={isMobile}
-            className="h-10 w-full rounded-radius-full border border-border-primary/80 bg-surface-secondary/70 pl-10 pr-9 text-[13px] font-normal text-text-primary placeholder:text-text-tertiary shadow-sm transition-all duration-fast outline-none hover:border-border-strong hover:bg-surface-secondary focus:border-brand-accent focus:bg-surface-primary focus:ring-1 focus:ring-brand-accent"
+            className="h-10 w-full rounded-radius-full border border-border-primary/80 bg-surface-secondary/70 pl-10 pr-9 text-[13px] font-normal text-text-primary placeholder:text-text-tertiary transition-all duration-fast outline-none hover:border-border-strong hover:bg-surface-secondary focus:border-brand-accent focus:bg-surface-primary focus:ring-1 focus:ring-brand-accent"
           />
 
           {query && (
@@ -132,10 +132,10 @@ export default function ButtonSearchFormStore({
       {/* Dropdown flotante con mayor área de despliegue */}
       {isOpen && (
         <div
-          className={`z-modal overflow-hidden border border-border-primary/80 bg-surface-primary shadow-2xl backdrop-blur-md ${isMobile
-              ? "absolute inset-x-0 top-[calc(100%+8px)] max-h-[75vh] rounded-radius-lg"
-              : "absolute left-0 top-[calc(100%+8px)] w-[min(90vw,780px)] lg:w-[840px] max-h-[580px] rounded-radius-xl"
-            }`}
+          className={`z-modal overflow-hidden border border-border-primary/80 bg-surface-primary backdrop-blur-md ${isMobile
+ ? "absolute inset-x-0 top-[calc(100%+8px)] max-h-[75vh] rounded-radius-lg"
+ : "absolute left-0 top-[calc(100%+8px)] w-[min(90vw,780px)] lg:w-[840px] max-h-[580px] rounded-radius-xl"
+ }`}
         >
           <div className="h-full overflow-y-auto p-4 sm:p-5 scrollbar-thin scrollbar-thumb-border-primary">
             {loading && (
@@ -164,7 +164,7 @@ export default function ButtonSearchFormStore({
                           setQuery(term);
                           inputRef.current?.focus();
                         }}
-                        className="rounded-radius-full border border-border-primary/80 bg-surface-secondary/70 px-3.5 py-1.5 text-xs font-medium text-text-secondary shadow-sm transition-colors duration-fast hover:border-border-strong hover:bg-surface-secondary hover:text-text-primary"
+                        className="rounded-radius-full border border-border-primary/80 bg-surface-secondary/70 px-3.5 py-1.5 text-xs font-medium text-text-secondary transition-colors duration-fast hover:border-border-strong hover:bg-surface-secondary hover:text-text-primary"
                       >
                         {term}
                       </button>
@@ -197,9 +197,9 @@ export default function ButtonSearchFormStore({
                 {/* Grid con mayor respiro: 2 columnas en mobile, 3 en sm, 4 en lg */}
                 <div
                   className={`grid gap-3.5 sm:gap-4 ${isMobile
-                      ? "grid-cols-2"
-                      : "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4"
-                    }`}
+ ? "grid-cols-2"
+ : "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4"
+ }`}
                 >
                   {results.slice(0, isMobile ? 6 : 8).map((item) => (
                     <ProductResultSearch key={item._id} item={item} />

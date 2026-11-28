@@ -132,7 +132,7 @@ export default function CheckoutView({ user, isAuth }: CheckoutViewProps) {
         </button>
 
         {showMobileSummary && (
-          <div className="border-t border-border-primary/40  p-4">
+          <div className="border-t border-border-primary/40 p-4">
             <OrderSummary />
           </div>
         )}
@@ -191,7 +191,7 @@ export default function CheckoutView({ user, isAuth }: CheckoutViewProps) {
             <Button
               variant="default"
               size="lg"
-              className="h-11 w-full rounded-full text-xs font-semibold shadow-xs cursor-pointer"
+              className="h-11 w-full rounded-full text-xs font-semibold cursor-pointer"
               onClick={handlePayClick}
               disabled={
                 isLoading || is3DSLoading || cart.length === 0 || !isFormValid
@@ -221,7 +221,7 @@ export default function CheckoutView({ user, isAuth }: CheckoutViewProps) {
           <Button
             variant="default"
             size="lg"
-            className="h-11 w-full rounded-full text-xs font-semibold shadow-xs cursor-pointer"
+            className="h-11 w-full rounded-full text-xs font-semibold cursor-pointer"
             onClick={handlePayClick}
             disabled={
               isLoading || is3DSLoading || cart.length === 0 || !isFormValid

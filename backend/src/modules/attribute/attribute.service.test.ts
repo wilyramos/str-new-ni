@@ -1,7 +1,8 @@
 // File: backend/src/modules/attribute/attribute.service.test.ts
 import { beforeEach, describe, expect, it } from 'vitest';
 import { AppError } from '../../utils/app-error';
-import { AttributeService, slugify } from './attribute.service';
+import { AttributeService, normalizeSizeGuide, slugify } from './attribute.service';
+import { SizeGuideInputSchema } from './attribute.schema';
 import { IAttributeRepository } from './repositories/attribute.repository.interface';
 
 class FakeAttributeRepository implements Partial<IAttributeRepository> {
@@ -88,5 +89,75 @@ describe('AttributeService', () => {
         repo.categoriesUsing = 2;
         await expect(service.deleteAttribute(String(attr._id))).rejects.toBeInstanceOf(AppError);
         expect(repo.rows[0].deletedAt).toBeNull();
+    });
+});
+
+describe('normalizeSizeGuide', () => {
+    const values = [
+        { key: 's', label: 'S' },
+        { key: 'm', label: 'M' },
+    ];
+    const guide = {
+        columns: ['EU', 'Pecho (cm)'],
+        rows: [
+            { value: 'm', cells: ['38', '88-92'] },
+            { value: 's', cells: ['36', '84-88'] },
+        ],
+        howToMeasure: 'Mide el pecho.',
+    };
+
+    it('solo los atributos de tipo talla conservan la guía', () => {
+        expect(normalizeSizeGuide('select', values, guide, { strict: true })).toBeNull();
+    });
+
+    it('ordena las filas como los valores del atributo', () => {
+        const result = normalizeSizeGuide('size', values, guide, { strict: true });
+        expect(result!.rows.map((r) => r.value)).toEqual(['s', 'm']);
+    });
+
+    it('rechaza filas de valores inexistentes y las descarta en modo no estricto', () => {
+        const withUnknown = { ...guide, rows: [...guide.rows, { value: 'xl', cells: ['42', '96'] }] };
+        expect(() => normalizeSizeGuide('size', values, withUnknown, { strict: true })).toThrow(AppError);
+        expect(normalizeSizeGuide('size', values, withUnknown, { strict: false })!.rows).toHaveLength(2);
+    });
+
+    it('el esquema exige una celda por columna', () => {
+        const parsed = SizeGuideInputSchema.safeParse({ columns: ['EU', 'UK'], rows: [{ value: 's', cells: ['36'] }] });
+        expect(parsed.success).toBe(false);
+    });
+});
+
+describe('AttributeService: renombrar tallas', () => {
+    it('con la clave existente, renombrar conserva la clave y su fila de la guía', async () => {
+        const repo = new FakeAttributeRepository();
+        const service = new AttributeService(repo as unknown as IAttributeRepository);
+        const created = await service.createAttribute({
+            label: 'Talla',
+            type: 'size',
+            values: [{ label: 'S' }, { label: 'M' }],
+            sizeGuide: { columns: ['EU'], rows: [{ value: 'm', cells: ['38'] }], howToMeasure: '' },
+        });
+
+        const updated = await service.updateAttribute(created._id as string, {
+            values: [{ key: 's', label: 'S' }, { key: 'm', label: 'Mediana' }],
+        });
+
+        expect(updated!.values.map((v: { key: string; label: string }) => `${v.key}:${v.label}`)).toEqual(['s:S', 'm:Mediana']);
+        expect(updated!.sizeGuide!.rows).toEqual([{ value: 'm', cells: ['38'] }]);
+    });
+
+    it('al quitar una talla, su fila desaparece de la guía', async () => {
+        const repo = new FakeAttributeRepository();
+        const service = new AttributeService(repo as unknown as IAttributeRepository);
+        const created = await service.createAttribute({
+            label: 'Talla',
+            type: 'size',
+            values: [{ label: 'S' }, { label: 'M' }],
+            sizeGuide: { columns: ['EU'], rows: [{ value: 's', cells: ['36'] }, { value: 'm', cells: ['38'] }], howToMeasure: '' },
+        });
+
+        const updated = await service.updateAttribute(created._id as string, { values: [{ key: 's', label: 'S' }] });
+
+        expect(updated!.sizeGuide!.rows.map((r) => r.value)).toEqual(['s']);
     });
 });

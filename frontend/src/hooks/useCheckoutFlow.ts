@@ -3,6 +3,7 @@
 
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
+import { useStoreSettings } from '@/features/store-settings/components/StoreSettingsProvider';
 import { toast } from 'sonner';
 
 import { useCartStore } from '@/store/cartStore';
@@ -50,6 +51,7 @@ const resetCulqi3DS = () => {
 };
 
 export function useCheckoutFlow() {
+    const { identity } = useStoreSettings();
     const router = useRouter();
 
     const [isLoading, setIsLoading] = useState<boolean>(false);
@@ -383,7 +385,7 @@ export function useCheckoutFlow() {
 
             openCulqiModal({
                 settings: {
-                    title: 'GoPhone',
+                    title: identity.storeName,
                     currency: 'PEN',
                     amount: Math.round(Number(orderData.totalPrice) * 100),
                     order: String(orderData.culqiOrderId).trim()

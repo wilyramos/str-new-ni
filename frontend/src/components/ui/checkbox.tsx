@@ -13,7 +13,7 @@ function Checkbox({
       data-slot="checkbox"
       className={cn(
         "peer size-4 shrink-0 rounded-sm border border-border-primary shadow-2xs transition-colors outline-none",
-        "data-[state=checked]:bg-action-cta data-[state=checked]:border-action-cta data-[state=checked]:text-text-inverse",
+        "data-[state=checked]:bg-brand-accent data-[state=checked]:border-brand-accent data-[state=checked]:text-text-inverse",
         "focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:border-border-strong",
         "disabled:cursor-not-allowed disabled:opacity-40",
         "aria-invalid:border-status-error aria-invalid:ring-0",

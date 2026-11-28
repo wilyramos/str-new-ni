@@ -1,34 +1,33 @@
 // File: frontend/app/(store)/(legal)/terminos/page.tsx
 import { Metadata } from "next";
 import Link from "next/link";
+import { getStoreSettings } from "@/features/store-settings/services/store-settings.service";
+import { companyInfo } from "@/features/store-settings/utils/store-settings.utils";
+import { getPublicPage } from "@/features/page/public/public-page.service";
+import { CmsSection, cmsPageMetadata } from "@/features/page/public/CmsPage";
+import PageHeader from "@/components/layout/PageHeader";
 
-export const metadata: Metadata = {
-    title: "Términos y Condiciones | GoPhone",
-    description:
-        "Términos y condiciones generales de uso del sitio web, transacciones comerciales y políticas de venta de GoPhone.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+    const cmsPage = await getPublicPage("terminos-y-condiciones");
+    if (cmsPage) return cmsPageMetadata(cmsPage);
+    const name = (await getStoreSettings()).identity.storeName;
+    return {
+        title: `Términos y Condiciones | ${name}`,
+        description:
+            `Términos y condiciones generales de uso del sitio web, transacciones comerciales y políticas de venta de ${name}.`,
+    };
+}
 
-const COMPANY = {
-    nombre: "GOPHONE",
-    razonSocial: "GoPhone E.I.R.L.",
-    ruc: "10725169715",
-    direccion: "Jr. Bernardo O'Higgins 120",
-    distrito: "San Vicente de Cañete",
-    provincia: "Cañete",
-    departamento: "Lima",
-    pais: "Perú",
-    telefono: "927870159",
-    email: "soporte@gophone.pe",
-    horarioAtencion: "Lunes a Sábado de 9:00 a.m. a 7:00 p.m.",
-};
+export default async function TerminosPage() {
+    // Contenido editable en Panel → Páginas (slug "terminos-y-condiciones"). Sin página activa: texto por defecto.
+    const cmsPage = await getPublicPage("terminos-y-condiciones");
+    if (cmsPage) return <CmsSection page={cmsPage} breadcrumbs={[]} />;
 
-export default function TerminosPage() {
+    const COMPANY = companyInfo(await getStoreSettings());
     return (
-        <main className="container mx-auto max-w-4xl px-6 py-12 text-text-secondary">
-            <header className="mb-10 border-b pb-6">
-                <h1 className="text-3xl font-bold tracking-tight text-text-primary sm:text-4xl">
-                    Términos y Condiciones de Uso
-                </h1>
+        <article className="max-w-3xl text-text-secondary">
+            <PageHeader title="Términos y Condiciones de Uso" />
+            <div className="mb-10 space-y-2 border-b border-border-primary pb-6 text-sm text-text-tertiary">
                 <p className="mt-2 text-sm text-text-tertiary">Última actualización: Junio 2026</p>
                 <p className="mt-3 text-sm text-text-tertiary">
                     El presente documento regula la relación comercial entre{" "}
@@ -36,7 +35,7 @@ export default function TerminosPage() {
                     comercio electrónico. Le recomendamos leerlo detenidamente antes de realizar cualquier
                     transacción. El uso del sitio implica la aceptación plena de estos términos.
                 </p>
-            </header>
+            </div>
 
             <div className="space-y-10 text-sm leading-relaxed text-text-tertiary">
 
@@ -48,7 +47,7 @@ export default function TerminosPage() {
                     <p>
                         Este sitio web es operado por <strong>{COMPANY.razonSocial}</strong>, con RUC N.°{" "}
                         <strong>{COMPANY.ruc}</strong>, con domicilio fiscal en {COMPANY.direccion},{" "}
-                        {COMPANY.distrito}, {COMPANY.provincia} – {COMPANY.departamento}, {COMPANY.pais}.
+                        {COMPANY.localidad}, {COMPANY.pais}.
                     </p>
                     <p>Estos Términos y Condiciones se rigen por las siguientes normas peruanas vigentes:</p>
                     <ul className="list-disc pl-5 space-y-1">
@@ -476,17 +475,16 @@ export default function TerminosPage() {
                         <li>
                             <strong>WhatsApp:</strong>{" "}
                             <a
-                                href={`https://wa.me/51${COMPANY.telefono}`}
+                                href={COMPANY.whatsappHref}
                                 className="text-status-info hover:underline"
                                 target="_blank"
                                 rel="noopener noreferrer"
                             >
-                                +51 {COMPANY.telefono}
+                                {COMPANY.telefono}
                             </a>
                         </li>
                         <li>
-                            <strong>Dirección:</strong> {COMPANY.direccion}, {COMPANY.distrito},{" "}
-                            {COMPANY.provincia} – {COMPANY.departamento}
+                            <strong>Dirección:</strong> {COMPANY.direccion}, {COMPANY.localidad}
                         </li>
                         <li>
                             <strong>Horario:</strong> {COMPANY.horarioAtencion}
@@ -494,6 +492,6 @@ export default function TerminosPage() {
                     </ul>
                 </section>
             </div>
-        </main>
+        </article>
     );
 }

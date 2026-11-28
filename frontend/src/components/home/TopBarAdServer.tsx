@@ -1,17 +1,13 @@
+// File: frontend/src/components/home/TopBarAdServer.tsx
 import { AdvertisementService } from "@/features/advertisement/services/advertisement-service";
-import TopBarAd from "./TopBarAd";
+import type { TAdvertisement } from "@/features/advertisement/schemas/advertisement.schema";
 
-export default async function TopBarAdServer() {
-  let ads = [];
+/** Avisos activos de tipo barra superior. Lista vacía si no hay o si la API falla. */
+export async function getTopBarAds(): Promise<TAdvertisement[]> {
   try {
-    ads = await AdvertisementService.getActiveAds();
+    const ads = await AdvertisementService.getActiveAds();
+    return ads.filter((ad) => ad.layout === "top_bar");
   } catch {
-    return null;
+    return [];
   }
-
-  const topBarAds = ads.filter((ad) => ad.layout === "top_bar");
-  if (topBarAds.length === 0) return null;
-
-  // Se retorna limpio, su posición e interpolación ahora dependen del NavBarClient
-  return <TopBarAd ads={topBarAds} />;
 }

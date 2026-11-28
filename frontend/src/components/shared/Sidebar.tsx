@@ -67,7 +67,7 @@ export const Sidebar = ({ user }: { user: User }) => {
                 <Logo />
             </div>
 
-            <div className="mb-4 w-8 h-px bg-border/60" />
+            <div className="mb-4 w-8 h-px bg-border-primary/60" />
 
             {/* Navigation Flow */}
             <nav className="flex flex-1 flex-col gap-1 w-full px-2">
@@ -94,7 +94,7 @@ export const Sidebar = ({ user }: { user: User }) => {
                 })}
             </nav>
 
-            <div className="mt-auto w-8 h-px bg-border/60 mb-4" />
+            <div className="mt-auto w-8 h-px bg-border-primary/60 mb-4" />
 
             {/* System Termination Action */}
             <div className="w-full px-2">

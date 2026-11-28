@@ -1,17 +1,16 @@
-import OrdersFiltersReport from "@/components/admin/reports/orders/OrdersFiltersReport"
+import AdminPageWrapper from "@/components/admin/AdminPageWrapper";
+import OrdersFiltersReport from "@/components/admin/reports/orders/OrdersFiltersReport";
 
-
-export default function layout({ children }: { children: React.ReactNode }) {
+export default function OrdersReportLayout({ children }: { children: React.ReactNode }) {
     return (
-        <div className='flex flex-col'>
-
-            
-            <div>
-                <OrdersFiltersReport />
-            </div>
-
-            <main className="flex-1 overflow-y-auto p-4 md:p-6">{children}</main>
-
-        </div>
-    )
+        <AdminPageWrapper
+            title="Reporte de órdenes"
+            breadcrumbItems={[{ label: "Reportes", href: "/admin/reports" }]}
+            breadcrumbCurrent="Órdenes"
+            showBackButton={false}
+        >
+            <OrdersFiltersReport />
+            {children}
+        </AdminPageWrapper>
+    );
 }

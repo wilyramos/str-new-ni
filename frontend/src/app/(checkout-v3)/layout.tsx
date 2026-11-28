@@ -4,9 +4,11 @@
 import React from 'react';
 import Link from 'next/link';
 import Logo from '@/components/shared/Logo';
+import { useStoreSettings } from '@/features/store-settings/components/StoreSettingsProvider';
 import { ChevronLeft } from 'lucide-react';
 
 export default function CheckoutLayout({ children }: { children: React.ReactNode }) {
+    const { identity } = useStoreSettings();
     return (
         <div className="min-h-screen flex flex-col bg-surface-secondary text-text-primary selection:bg-brand-primary selection:text-text-inverse">
             {/* Header minimalista */}
@@ -33,7 +35,7 @@ export default function CheckoutLayout({ children }: { children: React.ReactNode
             {/* Footer con rutas legales exactas del grupo (store)/(legal) */}
             <footer className="mt-auto border-t border-border-primary/80 bg-surface-primary py-6">
                 <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 text-xs text-text-tertiary sm:flex-row sm:px-6 lg:px-8">
-                    <span>© {new Date().getFullYear()} GoPhone. </span>
+                    <span>© {new Date().getFullYear()} {identity.legalName || identity.storeName}</span>
 
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                         <Link 

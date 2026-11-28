@@ -148,7 +148,7 @@ export const orderAdminController = {
     },
 
     /**
-     * POST /orders/v2/admin/:id/resend-email
+     * POST /orders/v3/admin/:id/resend-email
      * Reenvía manualmente el correo de confirmación de pedido al cliente.
      */
 
@@ -159,7 +159,7 @@ export const orderAdminController = {
     },
 
     /**
-     * POST /orders/v2/admin/:id/generate-boleta
+     * POST /orders/v3/admin/:id/generate-boleta
      * Genera la boleta electrónica de venta en SUNAT vía Nubefact.
      */
 

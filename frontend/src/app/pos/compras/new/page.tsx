@@ -20,7 +20,7 @@ export default async function NewPurchasePage({ searchParams }: { searchParams: 
                 <nav aria-label="Volver a compras">
                     <Link
                         href="/pos/compras"
-                        className="flex items-center text-text-tertiary hover:text-black"
+                        className="flex items-center text-text-tertiary hover:text-text-primary"
                     >
                         <MdOutlineArrowBackIos className="mr-1" />
                         <span className="text-sm font-medium">Volver</span>

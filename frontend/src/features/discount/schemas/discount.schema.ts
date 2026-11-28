@@ -31,7 +31,6 @@ export const ProductDetailMinSchema = z.object({
     imagenes: z.array(z.string()).optional(),
     precio: z.number().optional(),
 });
-export type ProductDetailMin = z.infer<typeof ProductDetailMinSchema>;
 
 export const BxgyConfigSchema = z.object({
     buyQuantity: z.number().min(1),
@@ -41,7 +40,6 @@ export const BxgyConfigSchema = z.object({
     getProducts: z.array(z.string()).optional(),
     getCategories: z.array(z.string()).optional(),
 });
-export type BxgyConfig = z.infer<typeof BxgyConfigSchema>;
 
 export const DiscountSchema = z.object({
     _id: z.string(),
@@ -182,13 +180,3 @@ export const DiscountAnalyticsResponseSchema = z.object({
 });
 
 export type DiscountAnalyticsResponse = z.infer<typeof DiscountAnalyticsResponseSchema>;
-
-export const ProductActivePromotionSchema = z.object({
-    id: z.string(),
-    title: z.string(),
-    type: DiscountTypeEnum,
-    appliesVia: DiscountAppliesViaEnum,
-    bxgyConfig: BxgyConfigSchema.optional().nullable(),
-});
-
-export type ProductActivePromotion = z.infer<typeof ProductActivePromotionSchema>;

@@ -55,7 +55,7 @@ export default function AddClientButton() {
                             id="tipoDocumento"
                             name="tipoDocumento"
                             defaultValue="DNI"
-                            className="flex-1 rounded-2xl border border-border-primary px-3 py-2 bg-surface-tertiary"
+                            className="flex-1 rounded-lg border border-border-primary px-3 py-2 bg-surface-tertiary"
                         >
                             <option value="">Selecciona</option>
                             <option value="DNI">DNI</option>
@@ -74,7 +74,7 @@ export default function AddClientButton() {
                             type="text"
                             id="numeroDocumento"
                             name="numeroDocumento"
-                            className="flex-1 rounded-2xl border border-border-primary px-3 py-2 bg-surface-tertiary"
+                            className="flex-1 rounded-lg border border-border-primary px-3 py-2 bg-surface-tertiary"
                         />
                     </div>
 
@@ -94,7 +94,7 @@ export default function AddClientButton() {
                                 id={id}
                                 name={id}
                                 type={type}
-                                className="flex-1 rounded-2xl border border-border-primary px-3 py-2 bg-surface-tertiary"
+                                className="flex-1 rounded-lg border border-border-primary px-3 py-2 bg-surface-tertiary"
                             />
                         </div>
                     ))}
@@ -103,7 +103,7 @@ export default function AddClientButton() {
                     <button
                         type="submit"
                         disabled={isPending}
-                        className="w-full rounded-2xl bg-status-info py-2 text-white hover:bg-status-info transition disabled:opacity-50"
+                        className="w-full rounded-lg bg-status-info py-2 text-white hover:bg-status-info transition disabled:opacity-50"
                     >
                         {isPending ? "Agregando..." : "Agregar cliente"}
                     </button>

@@ -31,7 +31,6 @@ export const CartItemDTOSchema = z.object({
     variantId: z.string().optional(),
     quantity: z.number().int().positive("La cantidad debe ser mayor a 0"),
 });
-export type CartItemDTO = z.infer<typeof CartItemDTOSchema>;
 
 // ============================================================================
 // ── 2. ESQUEMAS DE MUTACIÓN (DTOs para POST/PUT)

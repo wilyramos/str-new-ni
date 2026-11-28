@@ -69,7 +69,7 @@ export const CashClosingModal = ({ shiftId, onClose }: { shiftId: string; onClos
             open={true} 
             onOpenChange={(open) => { if (!open && !isPending) onClose(); }}
         >
-            <DialogContent className="sm:max-w-lg p-0 border border-border-primary bg-white overflow-hidden shadow-none rounded-none">
+            <DialogContent className="sm:max-w-lg p-0 border border-border-primary bg-surface-primary overflow-hidden shadow-none rounded-none">
                 
                 {/* HEADER INDUSTRIAL */}
                 <div className="bg-brand-primary p-8 text-white">
@@ -111,15 +111,15 @@ export const CashClosingModal = ({ shiftId, onClose }: { shiftId: string; onClos
                         </div>
                     ) : (
                         <div className="grid grid-cols-3 gap-1 border border-border-secondary bg-surface-secondary">
-                            <div className="bg-white p-4">
+                            <div className="bg-surface-primary p-4">
                                 <span className="text-[8px] font-black text-text-tertiary uppercase block mb-1">Fondo Inicial</span>
                                 <span className="text-xs font-bold text-text-primary">S/ {summary?.shift.initialBalance.toFixed(2)}</span>
                             </div>
-                            <div className="bg-white p-4">
+                            <div className="bg-surface-primary p-4">
                                 <span className="text-[8px] font-black text-text-tertiary uppercase block mb-1">Ventas (Cash)</span>
                                 <span className="text-xs font-bold text-status-success-text">S/ {summary?.shift.totalSalesCash.toFixed(2)}</span>
                             </div>
-                            <div className="bg-white p-4">
+                            <div className="bg-surface-primary p-4">
                                 <span className="text-[8px] font-black text-text-tertiary uppercase block mb-1">Movimientos</span>
                                 <span className={cn("text-xs font-bold", netMovements >= 0 ? "text-status-info" : "text-status-error")}>
                                     {netMovements > 0 ? "+" : ""} S/ {netMovements.toFixed(2)}
@@ -159,7 +159,7 @@ export const CashClosingModal = ({ shiftId, onClose }: { shiftId: string; onClos
                                     type="number"
                                     step="0.10"
                                     required
-                                    className="h-16 pl-12 text-3xl font-black bg-white border-2 border-brand-primary rounded-none focus-visible:ring-0 transition-all outline-none"
+                                    className="h-16 pl-12 text-3xl font-black bg-surface-primary border-2 border-brand-primary rounded-none focus-visible:ring-0 transition-all outline-none"
                                     placeholder="0.00"
                                     autoFocus
                                 />
@@ -190,7 +190,7 @@ export const CashClosingModal = ({ shiftId, onClose }: { shiftId: string; onClos
                 </div>
 
                 {/* ADVERTENCIA DE CIERRE */}
-                <div className="bg-status-error-light p-6 border-t border-red-100 flex gap-4">
+                <div className="bg-status-error-light p-6 border-t border-status-error/30 flex gap-4">
                     <AlertCircle size={18} className="text-status-error shrink-0" />
                     <p className="text-[9px] font-bold text-status-error uppercase leading-relaxed tracking-tight">
                         Aviso: Al confirmar el arqueo, el turno se marcará como cerrado. No podrá realizar más ventas ni modificar movimientos hasta una nueva apertura. La diferencia será auditada por el sistema.

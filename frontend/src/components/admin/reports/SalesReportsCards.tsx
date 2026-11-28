@@ -30,7 +30,7 @@ export default async function SalesReportsCards() {
                         <TooltipTrigger asChild>
                             <Link
                                 href="/admin/reports/sales"
-                                className="p-2 text-text-tertiary hover:text-action-cta bg-surface-secondary rounded-[var(--radius-sm)] transition-colors focus-visible:outline-hidden"
+                                className="p-2 text-text-tertiary hover:text-brand-accent bg-surface-secondary rounded-sm transition-colors focus-visible:outline-hidden"
                             >
                                 <GoLinkExternal size={16} />
                             </Link>

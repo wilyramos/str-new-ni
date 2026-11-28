@@ -5,13 +5,13 @@ export interface PricingRule {
     label: string;
 }
 
-// Configuración de márgenes agresivos y competitivos para tecnología (Enfoque GoPhone: Buenos Precios)
+// Márgenes sugeridos por rango de costo para prendas y accesorios de moda (Ereni)
 export const PRICING_RULES: PricingRule[] = [
-    { minCost: 0, maxCost: 30, defaultMargin: 35, label: "Accesorios económicos (Precio Ultra Competitivo)" },
-    { minCost: 30, maxCost: 150, defaultMargin: 25, label: "Accesorios Premium / Repuestos" },
-    { minCost: 150, maxCost: 700, defaultMargin: 18, label: "Tecnología Gama Media / Gadgets" },
-    { minCost: 700, maxCost: 2500, defaultMargin: 10, label: "Gama Alta / Smartwatches / Tablets" },
-    { minCost: 2500, maxCost: 99999, defaultMargin: 6, label: "iPhones / Laptops / Flagships (Margen de Volumen 6%)" },
+    { minCost: 0, maxCost: 30, defaultMargin: 35, label: "Básicos y accesorios económicos" },
+    { minCost: 30, maxCost: 150, defaultMargin: 25, label: "Accesorios premium" },
+    { minCost: 150, maxCost: 700, defaultMargin: 18, label: "Prendas de gama media" },
+    { minCost: 700, maxCost: 2500, defaultMargin: 10, label: "Prendas de gama alta" },
+    { minCost: 2500, maxCost: 99999, defaultMargin: 6, label: "Colecciones de lujo (margen de volumen 6%)" },
 ];
 
 /**
@@ -53,21 +53,4 @@ export function calculateSuggestedPrice(cost: number, marginPercentage: number):
     if (isNaN(rawPrice) || rawPrice <= 0) return cost;
 
     return applyPsychologicalPricing(rawPrice);
-}
-
-/**
- * Evalúa el subtotal en el carrito de compras para aplicar la regla de envío gratis (> S/. 50)
- */
-export function calculateCheckoutTotal(subtotal: number): { subtotal: number; shippingCost: number; total: number } {
-    const FREE_SHIPPING_THRESHOLD = 49; // S/. 49 para envío gratis en Perú
-    const DEFAULT_SHIPPING_COST = 10;
-
-    const shippingCost = subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : DEFAULT_SHIPPING_COST;
-    const total = subtotal + shippingCost;
-
-    return {
-        subtotal,
-        shippingCost,
-        total
-    };
 }

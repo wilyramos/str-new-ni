@@ -1,13 +1,15 @@
 // File: frontend/src/features/attribute/components/admin/AttributeListClient.tsx
 "use client";
 
-import Link from "next/link";
+import { Pencil, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { toast } from "sonner";
 
 import { deleteAttributeAction } from "@/features/attribute/actions/attribute-v3.actions";
 import type { Attribute } from "@/features/attribute/schemas/attribute.schema";
+import AdminTable, { type AdminTableColumn } from "@/components/admin/ui/table/AdminTable";
+import AdminRowActions from "@/components/admin/ui/table/AdminRowActions";
 
 export default function AttributeListClient({ data }: { data: Attribute[] }) {
   const router = useRouter();
@@ -26,54 +28,66 @@ export default function AttributeListClient({ data }: { data: Attribute[] }) {
     });
   };
 
-  if (data.length === 0) {
-    return (
-      <div className="border border-dashed border-border-primary bg-white p-8 text-center">
-        <p className="text-[13px] text-text-tertiary">Aún no hay atributos. Crea el primero (Color, Talla, Memoria RAM…).</p>
-      </div>
-    );
-  }
+  const columns: AdminTableColumn<Attribute>[] = [
+    {
+      key: "nombre",
+      header: "Nombre",
+      cell: (attr) => <span className="font-semibold text-text-primary">{attr.label}</span>,
+    },
+    {
+      key: "clave",
+      header: "Clave",
+      hideBelow: "md",
+      cell: (attr) => <span className="font-mono text-xs text-text-tertiary">{attr.key}</span>,
+    },
+    {
+      key: "tipo",
+      header: "Tipo",
+      cell: (attr) => <span className="text-text-secondary">{attr.type === "color" ? "Color" : "Lista"}</span>,
+    },
+    {
+      key: "valores",
+      header: "Valores",
+      align: "center",
+      cell: (attr) => <span className="font-mono text-xs">{attr.values.length}</span>,
+    },
+    {
+      key: "flags",
+      header: "Usos",
+      hideBelow: "lg",
+      cell: (attr) => (
+        <span className="text-xs text-text-tertiary">
+          {[attr.isVariant && "variantes", attr.isFilterable && "filtro"].filter(Boolean).join(" · ") || "—"}
+        </span>
+      ),
+    },
+    {
+      key: "acciones",
+      header: "Acciones",
+      align: "right",
+      cell: (attr) => (
+        <AdminRowActions
+          actions={[
+            { kind: "link", label: "Editar", icon: <Pencil size={16} />, href: `/admin/attributes/${attr._id}` },
+            {
+              label: "Eliminar",
+              icon: <Trash2 size={16} />,
+              onClick: () => handleDelete(attr),
+              tone: "danger",
+              disabled: isPending,
+            },
+          ]}
+        />
+      ),
+    },
+  ];
 
   return (
-    <div className="border border-border-primary bg-white overflow-x-auto">
-      <table className="w-full text-left text-[13px]">
-        <thead className="bg-brand-secondary-light border-b border-border-primary text-text-tertiary font-semibold uppercase text-[10px] tracking-wider">
-          <tr>
-            <th className="py-2 px-3">Nombre</th>
-            <th className="py-2 px-3">Clave</th>
-            <th className="py-2 px-3">Tipo</th>
-            <th className="py-2 px-3">Valores</th>
-            <th className="py-2 px-3">Flags</th>
-            <th className="py-2 px-3 text-right">Acciones</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-border-secondary">
-          {data.map((attr) => (
-            <tr key={attr._id} className="hover:bg-brand-secondary-light/70">
-              <td className="py-2 px-3 font-medium text-text-primary">{attr.label}</td>
-              <td className="py-2 px-3 font-mono text-[12px] text-text-tertiary">{attr.key}</td>
-              <td className="py-2 px-3 text-text-secondary">{attr.type === "color" ? "Color" : "Lista"}</td>
-              <td className="py-2 px-3 text-text-secondary">{attr.values.length}</td>
-              <td className="py-2 px-3 text-[11px] text-text-tertiary">
-                {[attr.isVariant && "variantes", attr.isFilterable && "filtro"].filter(Boolean).join(" · ") || "—"}
-              </td>
-              <td className="py-2 px-3 text-right space-x-3">
-                <Link href={`/admin/attributes/${attr._id}`} className="text-brand-primary hover:underline">
-                  Editar
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => handleDelete(attr)}
-                  disabled={isPending}
-                  className="text-status-error hover:underline disabled:opacity-50"
-                >
-                  Eliminar
-                </button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <AdminTable
+      columns={columns}
+      rows={data}
+      getRowKey={(attr) => attr._id}
+      empty={{ title: "No hay atributos", description: "Crea el primero (por ejemplo, color o talla)." }}
+    />
   );
 }

@@ -50,7 +50,7 @@ export const FormActions: React.FC<FormActionsProps> = ({
     return (
         <div
             className={cn(
-                "border-t border-border-primary bg-white p-4 flex flex-col sm:flex-row items-center justify-between gap-3 sticky bottom-0 z-20",
+                "border-t border-border-primary bg-surface-primary p-4 flex flex-col sm:flex-row items-center justify-between gap-3 sticky bottom-0 z-20",
                 className
             )}
         >

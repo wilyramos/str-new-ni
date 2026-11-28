@@ -4,6 +4,7 @@
 
 import { verifySession } from "@/auth/dal";
 import { revalidateTag } from "next/cache";
+import { PUBLIC_PAGES_TAG } from "@/features/page/public/public-page.service";
 import { PageService } from "@/features/page/page/page.service";
 import { 
   createPageSchema, 
@@ -56,6 +57,7 @@ export async function createPageAction(
   try {
     const response = await PageService.createPage(validatedFields.data);
     revalidateTag("pages-list");
+    revalidateTag(PUBLIC_PAGES_TAG);
 
     return {
       success: true,
@@ -119,6 +121,7 @@ export async function updatePageAction(
     const response = await PageService.updatePage(id, updateData);
     
     revalidateTag("pages-list");
+    revalidateTag(PUBLIC_PAGES_TAG);
     revalidateTag(`page-${id}`);
 
     return {
@@ -143,6 +146,7 @@ export async function deletePageAction(id: string): Promise<{ success: boolean; 
   try {
     const response = await PageService.deletePage(id);
     revalidateTag("pages-list");
+    revalidateTag(PUBLIC_PAGES_TAG);
 
     return {
       success: true,

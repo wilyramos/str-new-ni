@@ -41,15 +41,12 @@ export const VariantSchema = z.object({
 export const VariantInputSchema = VariantSchema.omit({ _id: true, variantId: true });
 
 export type Variant = z.infer<typeof VariantSchema>;
-export type VariantInput = z.infer<typeof VariantInputSchema>;
 
 export const DimensionsSchema = z.object({
     length: z.number().min(0).default(0),
     width: z.number().min(0).default(0),
     height: z.number().min(0).default(0),
 });
-
-export type Dimensions = z.infer<typeof DimensionsSchema>;
 
 // Las lecturas devuelven categoría, marca y línea pobladas (objetos) o null.
 const LineRefSchema = z.object({ _id: z.string().optional(), nombre: z.string(), slug: z.string().optional() });
@@ -61,8 +58,6 @@ export const ComplementaryProductSchema = z.object({
     slug: z.string(),
     imagenes: z.array(z.string()).optional(),
 });
-
-export type ComplementaryProduct = z.infer<typeof ComplementaryProductSchema>;
 
 // ── 2. Producto (respuesta completa) ──────────────────────────────────────────
 
@@ -79,7 +74,8 @@ export const ProductSchema = z.object({
 
     imagenes: z.array(z.string()).default([]),
 
-    categoria: CategoryParentSchema.nullable().optional(),
+    // La ficha (/slug) devuelve la categoría poblada; listados y relacionados solo su id.
+    categoria: z.union([CategoryParentSchema, z.string()]).nullable().optional(),
     brand: ApiBrandSchema.nullable().optional(),
     line: LineRefSchema.nullable().optional(),
 
@@ -120,6 +116,19 @@ export const ProductSchema = z.object({
 });
 
 export type Product = z.infer<typeof ProductSchema>;
+
+/** Categoría poblada del producto, o null si la API solo envió su id. */
+export function categoryOf(product: { categoria?: Product["categoria"] } | null | undefined) {
+    const c = product?.categoria;
+    return c && typeof c === "object" ? c : null;
+}
+
+/** Id de la categoría, venga poblada o como id. */
+export function categoryIdOf(product: { categoria?: Product["categoria"] } | null | undefined): string | undefined {
+    const c = product?.categoria;
+    if (!c) return undefined;
+    return typeof c === "string" ? c : c._id;
+}
 // Un producto con la categoría poblada es el mismo contrato: categoria admite el objeto
 export type ProductWithCategory = Product;
 
@@ -163,8 +172,6 @@ export const FiltersSchema = z.object({
     price: z.array(PriceFilterSchema).optional().default([]),
 });
 
-export type ProductFilters = z.infer<typeof FiltersSchema>;
-
 // ── 5. Páginas de productos ───────────────────────────────────────────────────
 
 export const ProductsPageSchema = z.object({
@@ -179,8 +186,6 @@ export type ProductsPage = z.infer<typeof ProductsPageSchema>;
 export const ProductsPageWithFiltersSchema = ProductsPageSchema.extend({
     filters: FiltersSchema.optional(),
 });
-
-export type ProductsPageWithFilters = z.infer<typeof ProductsPageWithFiltersSchema>;
 
 // ── 6. Búsqueda de personal (admin/POS) ───────────────────────────────────────
 
@@ -213,7 +218,6 @@ export const ProductSearchResultSchema = z.object({
 });
 
 export type ProductSearchResult = z.infer<typeof ProductSearchResultSchema>;
-export type ProductVariantSearch = z.infer<typeof ProductVariantSearchSchema>;
 
 export const AdminProductSearchResponseSchema = z.object({
     success: z.boolean(),
@@ -260,12 +264,7 @@ export const ProductDTOBaseSchema = z.object({
     metaDescription: z.string().max(160, "La metaDescription no puede superar los 160 caracteres").optional(),
     collections: z.array(z.string()).optional().default([]),
 });
-
-export const CreateProductDTOSchema = ProductDTOBaseSchema;
 export const UpdateProductDTOSchema = ProductDTOBaseSchema.partial();
-
-export type CreateProductDTO = z.infer<typeof CreateProductDTOSchema>;
-export type UpdateProductDTO = z.infer<typeof UpdateProductDTOSchema>;
 
 // ── 8. Catálogo (filtros y respuesta de /catalog y /collections) ────────────
 
@@ -295,6 +294,8 @@ export const CatalogFiltersSchema = z.object({
     atributos: z.array(
         z.object({
             name: z.string(),
+            // Tipo del atributo ("size" se muestra como cuadrícula de tallas).
+            type: z.enum(["select", "color", "size"]).catch("select").optional(),
             values: z.array(
                 z.union([
                     z.object({ value: z.string(), count: z.number() }),
@@ -360,4 +361,3 @@ export const CatalogResponseSchema = z.object({
 
 export type CatalogFilters = z.infer<typeof CatalogFiltersSchema>;
 export type CatalogResponse = z.infer<typeof CatalogResponseSchema>;
-export type FilterItem = z.infer<typeof FilterItemSchema>;

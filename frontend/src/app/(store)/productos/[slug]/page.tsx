@@ -6,12 +6,17 @@ import type { Metadata } from "next";
 import { notFound } from 'next/navigation';
 import ProductJsonLd from '@/components/seo/ProductJsonLd';
 import ProductSkeleton from '@/features/product/components/product/skeletons/ProductSkeleton';
+import { getStoreSettings } from "@/features/store-settings/services/store-settings.service";
+import { categoryOf } from "@/features/product/schemas/product.schema";
+import { PAGE_CONTAINER } from "@/components/layout/PageContainer";
+import { cn } from "@/lib/utils";
 
 type Props = {
   params: Promise<{ slug: string }>;
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const storeName = (await getStoreSettings()).identity.storeName;
   const { slug } = await params;
   const product = await GetProductsBySlug(slug);
 
@@ -22,7 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     };
   }
 
-  const categoryName = product.categoria?.nombre || 'General';
+  const categoryName = categoryOf(product)?.nombre || 'General';
   const image = product.imagenes?.[0] || '/images/og-main.jpg'; 
   const url = `/productos/${product.slug}`;
 
@@ -31,14 +36,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     product.metaDescription?.trim() || 
     (product.descripcion
       ? product.descripcion.replace(/<[^>]+>/g, '').slice(0, 160).trim()
-      : `Compra ${product.nombre} en GoPhone. Calidad y tecnología con garantía oficial.`);
+      : `Compra ${product.nombre} en ${storeName}. Calidad y diseño con garantía oficial.`);
 
   const productTags = product.tags ?? [];
   const keywords = [
     product.nombre,
     categoryName,
     ...productTags,
-    'GoPhone',
+    storeName,
     'Cañete',
   ].filter(Boolean);
 
@@ -50,10 +55,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       canonical: url,
     },
     openGraph: {
-      title: `${title} | GoPhone`,
+      title: `${title} | ${storeName}`,
       description,
       url,
-      siteName: 'GoPhone',
+      siteName: storeName,
       type: 'website',
       images: [
         {
@@ -66,7 +71,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${title} | GoPhone`,
+      title: `${title} | ${storeName}`,
       description,
       images: [image],
     },
@@ -81,7 +86,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function PageProduct({ params }: Props) {
   const { slug } = await params;
-  const producto = await GetProductsBySlug(slug);
+  const [producto, settings] = await Promise.all([GetProductsBySlug(slug), getStoreSettings()]);
 
   if (!producto) {
     notFound();
@@ -90,8 +95,8 @@ export default async function PageProduct({ params }: Props) {
   return (
     // Se elimina el <main max-w-screen... px-4> para evitar doble anidación.
     // El layout padre ya provee los límites y paddings.
-    <div className="w-full max-w-screen-2xl mx-auto px-4 md:px-6">
-      <ProductJsonLd producto={producto} />
+    <div className={cn(PAGE_CONTAINER, "pb-16 md:pb-20")}>
+      <ProductJsonLd producto={producto} settings={settings} />
       <Suspense fallback={<ProductSkeleton />}>
         <ProductPageServer producto={producto} />
       </Suspense>

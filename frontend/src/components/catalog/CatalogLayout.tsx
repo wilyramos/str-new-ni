@@ -9,6 +9,7 @@ import CatalogMobileFilters from "./CatalogMobileFilters";
 import CatalogGrid from "./CatalogGrid";
 import CatalogPagination from "./CatalogPagination";
 import CatalogMobileSort from "./CatalogMobileSort";
+import { PAGE_CONTAINER } from "@/components/layout/PageContainer";
 
 interface CatalogLayoutProps {
   products: CatalogResponse['products'];
@@ -16,6 +17,11 @@ interface CatalogLayoutProps {
   pagination: CatalogResponse['pagination'];
   context: CatalogResponse['context'];
   isFallback: boolean;
+  /** Título fijo (p. ej. "Novedades"); por defecto se deduce de la categoría, marca o búsqueda. */
+  title?: string;
+  subtitle?: string;
+  /** Migas intermedias (sin "Inicio" ni la página actual). */
+  breadcrumbs?: { label: string; href: string }[];
 }
 
 export default function CatalogLayout({
@@ -23,7 +29,10 @@ export default function CatalogLayout({
   filters,
   pagination,
   context,
-  isFallback
+  isFallback,
+  title,
+  subtitle,
+  breadcrumbs: breadcrumbsOverride,
 }: CatalogLayoutProps) {
   const [isVisible, setIsVisible] = useState(true);
   const [lastScrollY, setLastScrollY] = useState(0);
@@ -48,6 +57,7 @@ export default function CatalogLayout({
   }, [lastScrollY]);
 
   const getTitle = (): TitlePart[] => {
+    if (title) return [{ text: title }];
     if (context.searchQuery) {
       return [
         { text: "Resultados para" },
@@ -61,25 +71,27 @@ export default function CatalogLayout({
     return parts.length > 0 ? parts : [{ text: "Catálogo" }];
   };
 
-  const breadcrumbs = [
-    { label: "Inicio", href: "/" },
-    { label: "Catálogo", href: "/catalogo" },
-  ];
-  if (context.categoryName) breadcrumbs.push({ label: context.categoryName, href: "#" });
-  if (context.brandName) breadcrumbs.push({ label: context.brandName, href: "#" });
-  if (context.lineName) breadcrumbs.push({ label: context.lineName, href: "#" });
+  // Migas: Catálogo / <categoría, marca o línea> (la última es la página actual).
+  const contextLabels = [context.categoryName, context.brandName, context.lineName].filter(Boolean) as string[];
+  const breadcrumbs = breadcrumbsOverride
+    ? [...breadcrumbsOverride, { label: getTitle().map((p) => p.text).join(" "), href: "#" }]
+    : [
+        { label: "Catálogo", href: "/catalogo" },
+        ...contextLabels.map((label) => ({ label, href: "#" })),
+      ];
 
   return (
-    <section className="px-4">
-      <div className="">
+    <section className={cn(PAGE_CONTAINER, "pb-16 md:pb-20")}>
+      <div>
         <CatalogHeader
           title={getTitle()}
           totalProducts={pagination.totalItems}
+          subtitle={subtitle}
           breadcrumbs={breadcrumbs}
         />
       </div>
 
-      <div className="relative flex flex-col gap-4 lg:grid lg:grid-cols-12 lg:gap-8 pt-2">
+      <div className="relative flex flex-col gap-4 lg:grid lg:grid-cols-12 lg:gap-10">
         <aside className="hidden lg:col-span-3 lg:block xl:col-span-2">
           <div className="sticky top-28">
             <CatalogSidebar filters={filters} />
@@ -103,10 +115,12 @@ export default function CatalogLayout({
           </div>
 
           {!isFallback && pagination.totalPages > 1 && (
-            <div className="mt-8 border-t border-border-primary/80 py-5">
+            <div className="mt-14 border-t border-border-primary py-6">
               <CatalogPagination
                 currentPage={pagination.currentPage}
                 totalPages={pagination.totalPages}
+                totalItems={pagination.totalItems}
+                shown={products.length}
               />
             </div>
           )}

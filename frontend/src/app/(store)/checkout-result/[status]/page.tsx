@@ -146,7 +146,7 @@ export default async function CheckoutResultPage(props: Props) {
         </div>
 
         {/* RECEIPT */}
-        <section className="relative overflow-hidden bg-surface-primary shadow-lg">
+        <section className="relative overflow-hidden bg-surface-primary ">
 
           {/* Top receipt perforation */}
           <div className="absolute -top-3 left-0 right-0 flex justify-between px-1">
@@ -163,7 +163,7 @@ export default async function CheckoutResultPage(props: Props) {
             {/* RECEIPT HEADER */}
             <div className="border-b border-border-primary pb-7 text-center">
               <div className="text-xl font-semibold tracking-[0.18em] text-text-primary">
-                GOPHONE
+                ERENI
               </div>
             </div>
 

@@ -1,11 +1,10 @@
 // File: frontend/app/admin/discounts/page.tsx
 
-import AdminPageWrapper from "@/components/admin/AdminPageWrapper";
-import DiscountFilters from "@/components/admin/discounts/DiscountFilters";
+import AdminListPage from "@/components/admin/ui/page/AdminListPage";
+import AdminPaginationFooter from "@/components/admin/ui/page/AdminPaginationFooter";
+import AdminSearchFilter from "@/components/admin/ui/filters/AdminSearchFilter";
 import DiscountTable from "@/components/admin/discounts/DiscountTable";
-import PaginationBanner from "@/components/shared/PaginationBanner";
 import NewDiscountButton from "@/components/admin/discounts/NewDiscountButton";
-import * as Typo from "@/components/ui/typography";
 
 import { getTokenOptional } from "@/auth/dal";
 import { discountService } from "@/features/discount/services/discount-service";
@@ -31,10 +30,7 @@ export default async function AdminDiscountsPage({ searchParams }: PageProps) {
     let meta = { total: 0, page: 1, pages: 1, limit };
 
     try {
-        const discountData = await discountService.getAllDiscounts(
-            { page, limit, search },
-            token
-        );
+        const discountData = await discountService.getAllDiscounts({ page, limit, search }, token);
         discounts = discountData.items;
         meta = {
             total: discountData.meta.total ?? 0,
@@ -47,38 +43,27 @@ export default async function AdminDiscountsPage({ searchParams }: PageProps) {
     }
 
     return (
-        <AdminPageWrapper
-            title="Cupones y Descuentos"
+        <AdminListPage
+            title="Cupones y descuentos"
+            description="Códigos promocionales, descuentos automáticos y su uso."
+            count={meta.total}
             breadcrumbItems={[{ label: "Ventas", href: "/admin/orders-v2" }]}
             breadcrumbCurrent="Cupones"
-            showBackButton={true}
             actions={<NewDiscountButton />}
+            filters={<AdminSearchFilter placeholder="Buscar por código de cupón…" initial={params.search} />}
+            pagination={
+                <AdminPaginationFooter
+                    shown={discounts.length}
+                    total={meta.total}
+                    noun="cupones"
+                    currentPage={meta.page}
+                    totalPages={meta.pages}
+                    limit={meta.limit}
+                    pathname="/admin/discounts"
+                />
+            }
         >
-            <div className="space-y-4 text-text-primary">
-                <DiscountFilters />
-
-                <div className="border border-border-primary rounded-lg bg-surface-primary p-4 space-y-4">
-                    <div className="flex items-center justify-between pb-2 border-b border-border-primary/60">
-                        <Typo.H3>Cupones Registrados</Typo.H3>
-                        <Typo.Small className="text-text-tertiary font-mono">
-                            {meta.total} {meta.total === 1 ? "Resultado" : "Resultados"}
-                        </Typo.Small>
-                    </div>
-
-                    <DiscountTable discounts={discounts} />
-
-                    {discounts.length > 0 && (
-                        <PaginationBanner
-                            currentPage={meta.page}
-                            totalPages={meta.pages}
-                            limit={meta.limit}
-                            totalItems={meta.total}
-                            itemsShown={discounts.length}
-                            pathname="/admin/discounts"
-                        />
-                    )}
-                </div>
-            </div>
-        </AdminPageWrapper>
+            <DiscountTable discounts={discounts} />
+        </AdminListPage>
     );
 }

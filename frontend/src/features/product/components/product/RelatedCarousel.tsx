@@ -72,7 +72,7 @@ export default function RelatedCarousel({ products }: RelatedCarouselProps) {
                     onClick={scrollPrev}
                     aria-label="Ver productos anteriores"
                     className={cn(
-                        "absolute -left-3 top-1/2 -translate-y-1/2 z-10 hidden size-9 items-center justify-center rounded-full border border-border-primary/80 bg-surface-primary/95 text-text-primary shadow-md backdrop-blur-sm transition-all duration-fast hover:scale-105 hover:bg-surface-primary active:scale-95 sm:flex"
+                        "absolute -left-3 top-1/2 -translate-y-1/2 z-10 hidden size-9 items-center justify-center rounded-full border border-border-primary/80 bg-surface-primary/95 text-text-primary backdrop-blur-sm transition-all duration-fast hover:scale-105 hover:bg-surface-primary active:scale-95 sm:flex"
                     )}
                 >
                     <ChevronLeft className="size-5" />
@@ -86,7 +86,7 @@ export default function RelatedCarousel({ products }: RelatedCarouselProps) {
                     onClick={scrollNext}
                     aria-label="Ver productos siguientes"
                     className={cn(
-                        "absolute -right-3 top-1/2 -translate-y-1/2 z-10 hidden size-9 items-center justify-center rounded-full border border-border-primary/80 bg-surface-primary/95 text-text-primary shadow-md backdrop-blur-sm transition-all duration-fast hover:scale-105 hover:bg-surface-primary active:scale-95 sm:flex"
+                        "absolute -right-3 top-1/2 -translate-y-1/2 z-10 hidden size-9 items-center justify-center rounded-full border border-border-primary/80 bg-surface-primary/95 text-text-primary backdrop-blur-sm transition-all duration-fast hover:scale-105 hover:bg-surface-primary active:scale-95 sm:flex"
                     )}
                 >
                     <ChevronRight className="size-5" />

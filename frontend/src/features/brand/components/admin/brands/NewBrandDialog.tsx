@@ -78,7 +78,7 @@ export default function NewBrandDialog({ trigger }: { trigger: React.ReactNode }
             />
           </div>
 
-          <Button type="submit" className="w-full bg-[color:var(--color-primary)] text-[color:var(--color-primary-foreground)] hover:bg-[color:var(--color-primary)]/90">
+          <Button type="submit" className="w-full">
             Crear
           </Button>
         </form>

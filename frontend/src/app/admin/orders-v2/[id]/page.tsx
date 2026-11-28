@@ -82,7 +82,7 @@ export default async function AdminOrderDetailPage({ params }: Props) {
                                 )}
 
                                 {hasDiscount && (
-                                    <Badge variant="outline" className="text-[10px] font-bold uppercase gap-1 text-success border-success/30">
+                                    <Badge variant="outline" className="text-[10px] font-bold uppercase gap-1 text-status-success-text border-status-success/30">
                                         <Tag className="w-3 h-3" />
                                         Cupón: {order.discountCode || "Aplicado"}
                                     </Badge>
@@ -135,7 +135,7 @@ export default async function AdminOrderDetailPage({ params }: Props) {
                                             key={itemKey}
                                             className="flex gap-4 py-4 first:pt-0 last:pb-0"
                                         >
-                                            <div className="relative w-14 h-14 rounded-lg overflow-hidden bg-white border border-border-primary shrink-0 p-1 flex items-center justify-center">
+                                            <div className="relative w-14 h-14 rounded-lg overflow-hidden bg-surface-primary border border-border-primary shrink-0 p-1 flex items-center justify-center">
                                                 <Image
                                                     src={item.imagen || "/placeholder.png"}
                                                     alt={item.nombre}
@@ -365,7 +365,7 @@ export default async function AdminOrderDetailPage({ params }: Props) {
                                 <div className="relative border-l-2 border-border-primary/70 ml-2.5 pl-5 space-y-5">
                                     {[...order.statusHistory].reverse().map((history, idx) => (
                                         <div key={idx} className="relative">
-                                            <div className="absolute -left-[27px] top-1.5 w-3 h-3 rounded-full bg-brand-primary border-2 border-card shadow-sm" />
+                                            <div className="absolute -left-[27px] top-1.5 w-3 h-3 rounded-full bg-brand-primary border-2 border-border-primary shadow-sm" />
                                             <div className="space-y-1">
                                                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
                                                     <span className="font-bold text-sm">
@@ -418,7 +418,7 @@ export default async function AdminOrderDetailPage({ params }: Props) {
 
                                 {/* DESCUENTO POR CUPÓN */}
                                 {hasDiscount && (
-                                    <div className="flex justify-between text-success font-medium">
+                                    <div className="flex justify-between text-status-success-text font-medium">
                                         <span className="flex items-center gap-1.5">
                                             <Tag className="w-3.5 h-3.5" />
                                             Cupón ({order.discountCode || "Aplicado"})

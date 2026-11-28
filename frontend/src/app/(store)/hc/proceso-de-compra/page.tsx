@@ -8,6 +8,17 @@ import {
     ArrowRight,
 } from "lucide-react";
 import Link from "next/link";
+import { getStoreSettings } from "@/features/store-settings/services/store-settings.service";
+import { getPublicPage } from "@/features/page/public/public-page.service";
+import { CmsSection, cmsPageMetadata } from "@/features/page/public/CmsPage";
+import type { Metadata } from "next";
+import PageHeader from "@/components/layout/PageHeader";
+
+export async function generateMetadata(): Promise<Metadata> {
+    const cmsPage = await getPublicPage("proceso-de-compra");
+    if (cmsPage) return cmsPageMetadata(cmsPage);
+    return { title: "Proceso de compra", description: "Cómo comprar, pagar y recibir tus pedidos paso a paso." };
+}
 
 const pasos = [
     {
@@ -44,22 +55,17 @@ const pasos = [
     },
 ];
 
-export default function ProcesoCompraPage() {
+export default async function ProcesoCompraPage() {
+    // Contenido editable en Panel → Páginas (slug "proceso-de-compra"). Sin página activa: texto por defecto.
+    const cmsPage = await getPublicPage("proceso-de-compra");
+    if (cmsPage) return <CmsSection page={cmsPage} breadcrumbs={[{ label: "Centro de ayuda", href: "/hc" }]} />;
+
+    const { identity } = await getStoreSettings();
     return (
-        <section className="max-w-3xl mx-auto px-4 py-12 md:py-20">
+        <section className="max-w-4xl">
 
             {/* ── HEADER ── */}
-            <header className="mb-12 space-y-3">
-                <p className="text-xs font-bold uppercase tracking-widest text-text-tertiary">
-                    Cómo comprar
-                </p>
-                <h1 className="text-3xl md:text-4xl font-bold text-text-primary tracking-tight leading-tight">
-                    Tu pedido en 5 pasos simples
-                </h1>
-                <p className="text-sm md:text-base text-text-tertiary leading-relaxed max-w-xl">
-                    Diseñamos cada etapa para que sea rápida, clara y sin sorpresas.
-                </p>
-            </header>
+            <PageHeader title="Proceso de compra" subtitle="Tu pedido en 5 pasos: rápido, claro y sin sorpresas." breadcrumbs={[{ label: "Centro de ayuda", href: "/hc" }]} />
 
             {/* ── TIMELINE ── */}
             <ol className="relative space-y-0">
@@ -76,7 +82,7 @@ export default function ProcesoCompraPage() {
                                     <Icon size={16} className="text-text-primary" />
                                 </div>
                                 {!isLast && (
-                                    <div className="w-px flex-1 bg-border/60 my-1" />
+                                    <div className="w-px flex-1 bg-border-primary/60 my-1" />
                                 )}
                             </div>
 
@@ -128,7 +134,7 @@ export default function ProcesoCompraPage() {
                     </p>
                     <Link
                         href="/hc/contacto-y-soporte"
-                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-action-cta hover:text-action-cta-hover transition-colors group/link mt-1"
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-accent hover:text-brand-accent-dark transition-colors group/link mt-1"
                     >
                         Hablar con un especialista
                         <ArrowRight size={13} className="group-hover/link:translate-x-0.5 transition-transform" />
@@ -139,7 +145,7 @@ export default function ProcesoCompraPage() {
             {/* ── FOOTER ── */}
             <footer className="mt-12 flex flex-col sm:flex-row items-center justify-between gap-4 pt-6 border-t border-border-primary">
                 <p className="text-xs text-text-tertiary font-medium">
-                    GoPhone · Calidad a tu alcance
+                    {identity.storeName}{identity.slogan ? ` · ${identity.slogan}` : ""}
                 </p>
                 <Link
                     href="/"

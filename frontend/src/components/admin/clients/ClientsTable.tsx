@@ -1,54 +1,48 @@
-import type { UsersPage } from "@/features/user/schemas/user.schema";
-import ClientsTableFilters from "./ClientsTableFilters";
-import { Table, TableHeader, TableBody, TableRow, TableCell, TableHead } from "@/components/ui/table";
+"use client";
+
+import type { UsersPage, User } from "@/features/user/schemas/user.schema";
+import AdminTable, { type AdminTableColumn } from "@/components/admin/ui/table/AdminTable";
+import AdminStatusBadge from "@/components/admin/ui/table/AdminStatusBadge";
 
 type Props = { clients: UsersPage };
 
+const COLUMNS: AdminTableColumn<User>[] = [
+    {
+        key: "nombre",
+        header: "Nombre",
+        cell: (c) => <span className="font-semibold text-text-primary">{`${c.nombre} ${c.apellidos || ""}`.trim()}</span>,
+    },
+    {
+        key: "email",
+        header: "Email",
+        cell: (c) => c.email,
+    },
+    {
+        key: "telefono",
+        header: "Teléfono",
+        hideBelow: "md",
+        cell: (c) => <span className="font-mono text-xs">{c.telefono || "—"}</span>,
+    },
+    {
+        key: "documento",
+        header: "Documento",
+        hideBelow: "lg",
+        cell: (c) => <span className="font-mono text-xs">{c.numeroDocumento || "—"}</span>,
+    },
+    {
+        key: "rol",
+        header: "Rol",
+        cell: (c) => <AdminStatusBadge tone="info" label={c.rol} />,
+    },
+];
+
 export default function ClientsTable({ clients }: Props) {
-    const clientes = clients.users;
-
     return (
-        <div className="w-full b overflow-hidden ">
-            <Table>
-                <TableHeader className="bg-surface-secondary/50">
-                    <TableRow className="hover:bg-transparent border-b border-border-primary/60">
-                        <TableHead className="font-bold text-xs uppercase text-text-primary">Nombre</TableHead>
-                        <TableHead className="font-bold text-xs uppercase text-text-primary">Email</TableHead>
-                        <TableHead className="font-bold text-xs uppercase text-text-primary">Teléfono</TableHead>
-                        <TableHead className="font-bold text-xs uppercase text-text-primary">Documento</TableHead>
-                        <TableHead className="font-bold text-xs uppercase text-text-primary">Rol</TableHead>
-                    </TableRow>
-                    <ClientsTableFilters />
-                </TableHeader>
-
-                <TableBody className="divide-y divide-border/40">
-                    {clientes.length > 0 ? (
-                        clientes.map((client) => (
-                            <TableRow key={client._id} className="hover:bg-surface-secondary/40 transition-colors">
-                                <TableCell className="text-sm font-bold text-text-primary">
-                                    {client.nombre} {client.apellidos || ""}
-                                </TableCell>
-                                <TableCell className="text-sm text-text-tertiary">{client.email}</TableCell>
-                                <TableCell className="text-sm text-text-tertiary font-mono">{client.telefono || "—"}</TableCell>
-                                <TableCell className="text-sm text-text-tertiary font-mono">
-                                    {client.numeroDocumento || "—"}
-                                </TableCell>
-                                <TableCell>
-                                    <span className="inline-flex px-2 py-0.5 rounded-sm bg-surface-secondary text-[10px] font-bold uppercase tracking-wider text-action-cta border border-action-cta/10">
-                                        {client.rol}
-                                    </span>
-                                </TableCell>
-                            </TableRow>
-                        ))
-                    ) : (
-                        <TableRow>
-                            <TableCell colSpan={5} className="h-24 text-center text-text-tertiary font-medium text-xs">
-                                No se encontraron clientes registrados.
-                            </TableCell>
-                        </TableRow>
-                    )}
-                </TableBody>
-            </Table>
-        </div>
+        <AdminTable
+            columns={COLUMNS}
+            rows={clients.users}
+            getRowKey={(c) => c._id}
+            empty={{ title: "No se encontraron clientes", description: "Prueba con otra búsqueda." }}
+        />
     );
 }

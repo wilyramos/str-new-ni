@@ -9,7 +9,7 @@ export default function BackButton() {
     return (
         <button
             onClick={() => router.back()}
-            className="flex items-center gap-1 text-text-tertiary px-2 py-1 rounded cursor-pointer transition text-sm hover:text-black"
+            className="flex items-center gap-1 text-text-tertiary px-2 py-1 rounded cursor-pointer transition text-sm hover:text-text-primary"
         >
             <ArrowLeft className="w-4 h-4" />
             Volver

@@ -23,11 +23,13 @@
  *     description: Reportes y estadísticas
  *   - name: Cash
  *     description: Gestión de caja
+ *   - name: Settings
+ *     description: Configuración global de la tienda
  */
 
 /**
  * @swagger
- * /api/v1/auth/register:
+ * /api/auth/v3/register:
  *   post:
  *     summary: Registrar nuevo usuario
  *     description: Crea una nueva cuenta de usuario en la plataforma
@@ -88,7 +90,7 @@
  *       409:
  *         description: El usuario ya existe
  *
- * /api/v1/auth/login:
+ * /api/auth/v3/login:
  *   post:
  *     summary: Iniciar sesión
  *     description: Autentica un usuario y retorna un JWT token
@@ -147,7 +149,7 @@
 
 /**
  * @swagger
- * /api/v2/products:
+ * /api/products/v3:
  *   get:
  *     summary: Obtener lista de productos
  *     description: Retorna una lista paginada de productos con opciones de filtrado
@@ -262,7 +264,7 @@
  *       401:
  *         description: No autorizado
  *
- * /api/v2/products/{id}:
+ * /api/products/v3/{id}:
  *   get:
  *     summary: Obtener producto por ID
  *     tags:
@@ -633,7 +635,7 @@
 
 /**
  * @swagger
- * /api/v2/sales:
+ * /api/sales/v3:
  *   get:
  *     summary: Obtener todas las ventas
  *     tags:
@@ -676,7 +678,7 @@
 
 /**
  * @swagger
- * /api/v2/reports:
+ * /api/reports/v3:
  *   get:
  *     summary: Obtener reportes
  *     tags:
@@ -708,7 +710,7 @@
 
 /**
  * @swagger
- * /api/v2/cash:
+ * /api/cash/v3:
  *   get:
  *     summary: Obtener registro de caja
  *     tags:
@@ -755,6 +757,39 @@
  *         description: Movimiento registrado
  *       400:
  *         description: Validación fallida
+ */
+
+/**
+ * @swagger
+ * /api/settings/v3:
+ *   get:
+ *     summary: Configuración pública de la tienda
+ *     description: Identidad, contacto, redes, colores, SEO y funciones visibles. Los campos no guardados toman su valor por defecto.
+ *     tags:
+ *       - Settings
+ *     security: []
+ *     responses:
+ *       200:
+ *         description: Configuración completa
+ *   put:
+ *     summary: Actualizar la configuración de la tienda (administrador)
+ *     description: Actualización parcial por sección (identity, contact, social, theme, seo, features). Solo cambian los campos enviados.
+ *     tags:
+ *       - Settings
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           example:
+ *             contact: { email: "hola@tienda.pe", whatsappNumber: "51987654321" }
+ *             theme: { brandAccent: "#8b1538" }
+ *     responses:
+ *       200:
+ *         description: Configuración actualizada
+ *       400:
+ *         description: Validación fallida
+ *       401:
+ *         description: No autenticado
  */
 
 export {}

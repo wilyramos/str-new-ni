@@ -87,7 +87,7 @@ export default function ChangePasswordForm() {
                     <Button 
                         type="submit" 
                         disabled={isPending} 
-                        className="w-full md:w-auto bg-action-cta hover:bg-action-cta-hover text-action-cta-foreground font-bold px-6"
+                        className="w-full md:w-auto bg-brand-accent hover:bg-brand-accent-dark text-text-inverse font-bold px-6"
                     >
                         {isPending ? "Actualizando..." : "Actualizar contraseña"}
                     </Button>

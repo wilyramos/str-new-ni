@@ -93,7 +93,7 @@ export default function UpdateStatusForm({ orderId, currentStatus }: Props) {
             </div>
 
             {!isTerminalStatus && selectedStatus !== currentStatus && (
-                <div className="rounded-md bg-status-info/5 border border-status-info/20 p-2.5 flex items-start gap-2 text-status-info dark:text-blue-400">
+                <div className="rounded-md bg-status-info/5 border border-status-info/20 p-2.5 flex items-start gap-2 text-status-info dark:text-status-info">
                     <Info className="w-3.5 h-3.5 shrink-0 mt-0.5" />
                     <div className="text-[11px] leading-tight font-medium">
                         <span className="font-bold block mb-0.5">Efecto en Almacén & Clientes:</span>

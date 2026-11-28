@@ -26,7 +26,7 @@ export default function ActiveFiltersCollection() {
                 </span>
                 <button
                     onClick={clearFilters}
-                    className="flex items-center gap-1 text-[11px] font-medium text-text-tertiary hover:text-action-cta transition-colors duration-150 outline-none"
+                    className="flex items-center gap-1 text-[11px] font-medium text-text-tertiary hover:text-brand-accent transition-colors duration-150 outline-none"
                 >
                     <RotateCcw className="w-3 h-3" />
                     Limpiar

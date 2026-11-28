@@ -33,7 +33,10 @@ export default function ButtonShowSheetMobile({ categories, collections }: Props
   useEffect(() => setOpen(false), [pathname]);
 
   const mainLinks = [
-    { href: routes.catalog(), label: "Catálogo General" },
+    { href: "/novedades", label: "Novedades" },
+    { href: routes.catalog(), label: "Todo el catálogo" },
+    { href: "/marcas", label: "Diseñadores" },
+    { href: "/ofertas", label: "Ofertas" },
   ];
 
   return (
@@ -179,7 +182,7 @@ export default function ButtonShowSheetMobile({ categories, collections }: Props
         {/* Footer Fijo y Limpio */}
         <div className="border-t border-border-primary/80 bg-surface-primary/90 p-4 backdrop-blur-md">
           <Button asChild variant="default" size="full">
-            <Link href="/auth/registro">Iniciar Sesión / Registro</Link>
+            <Link href="/auth/login">Iniciar sesión o registrarse</Link>
           </Button>
         </div>
       </SheetContent>

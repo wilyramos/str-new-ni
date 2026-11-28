@@ -1,4 +1,4 @@
-//File: frontend/app/admin/sections/[id]/edit/page.tsx
+// File: frontend/app/admin/sections/[id]/edit/page.tsx
 
 import { getSectionById } from "@/features/section/services/section-service";
 import AdminPageWrapper from "@/components/admin/AdminPageWrapper";
@@ -22,6 +22,8 @@ export default async function EditSectionPage({ params }: EditPageProps) {
     return (
         <AdminPageWrapper
             title="Configuración de la Sección"
+            breadcrumbItems={[{ label: "Panel", href: "/admin" }, { label: "Secciones", href: "/admin/sections" }]}
+            breadcrumbCurrent="Editar"
             showBackButton={true}
         >
             <div className="py-2">

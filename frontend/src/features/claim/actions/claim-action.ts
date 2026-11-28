@@ -2,7 +2,7 @@
 "use server";
 
 import { ClaimService } from "@/features/claim/services/claim-service";
-import { ClaimSchema, ClaimTrackingSchema, Claim } from "@/features/claim/schemas/claim.schema";
+import { ClaimSchema, Claim } from "@/features/claim/schemas/claim.schema";
 import { revalidateTag, revalidatePath } from "next/cache";
 
 // Interfaz para el payload del formulario, evitando el uso de 'any'
@@ -95,40 +95,6 @@ export async function createClaimAction(
     return {
         success: true,
         message: `Su ${validated.data.detail.tipoReclamo} ha sido registrado de forma conforme con el código correlativo: ${result.data?.correlativo}`,
-        data: result.data
-    };
-}
-/**
- * Action para consultar de manera pública el estado del reclamo
- */
-export async function trackClaimAction(
-    prevState: ActionState<Partial<Claim>>,
-    formData: FormData
-): Promise<ActionState<Partial<Claim>>> {
-    const rawData = {
-        correlativo: formData.get("correlativo") as string,
-        numeroDocumento: formData.get("numeroDocumento") as string
-    };
-
-    const validated = ClaimTrackingSchema.safeParse(rawData);
-
-    if (!validated.success) {
-        return {
-            success: false,
-            errors: validated.error.flatten().fieldErrors,
-            message: "Campos de búsqueda incompletos o inválidos."
-        };
-    }
-
-    const result = await ClaimService.trackClaim(validated.data);
-
-    if (!result.success) {
-        return { success: false, message: result.error };
-    }
-
-    return {
-        success: true,
-        message: "Consulta realizada exitosamente.",
         data: result.data
     };
 }

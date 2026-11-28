@@ -10,6 +10,7 @@ import CollectionMobileFilters from "@/features/collection/components/collection
 import CatalogMobileSort from "@/components/catalog/CatalogMobileSort";
 import CatalogGrid from "@/components/catalog/CatalogGrid";
 import CatalogPagination from "@/components/catalog/CatalogPagination";
+import { PAGE_CONTAINER } from "@/components/layout/PageContainer";
 
 interface Props {
     products: CatalogResponse["products"];
@@ -47,7 +48,7 @@ export default function CollectionLayout({ products, filters, pagination, contex
         <div className="bg-surface-primary">
             <CollectionHero context={context} />
 
-            <section className="mx-auto max-w-7xl px-4 md:px-6 pb-16 pt-6">
+            <section className={cn(PAGE_CONTAINER, "pb-16 pt-6 md:pb-20")}>
 
                 {/* Header de resultados */}
                 <div className="py-4 flex items-center justify-between">
@@ -97,6 +98,8 @@ export default function CollectionLayout({ products, filters, pagination, contex
                                     <CatalogPagination
                                         currentPage={pagination.currentPage}
                                         totalPages={pagination.totalPages}
+                                        totalItems={pagination.totalItems}
+                                        shown={products.length}
                                     />
                                 </div>
                             )}

@@ -7,6 +7,7 @@ import { createBrandSchema } from "@/features/brand/schemas/brands";
 import { ErrorResponse } from "@/schemas/common";
 import { revalidatePath } from "next/cache";
 import { revalidateTag } from "next/cache";
+import { revalidateCatalog } from "@/features/product/catalog-cache";
 
 export type ActionStateType = { errors: string[]; success: string };
 
@@ -50,6 +51,7 @@ export async function createBrandAction(
         // Invalidaciones correctas
         revalidatePath("/admin/brands");
         revalidateTag("brands-storefront");
+        revalidateCatalog();
 
         return { errors: [], success: "Marca creada correctamente" };
     } catch (error) {

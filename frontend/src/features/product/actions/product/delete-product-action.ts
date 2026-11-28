@@ -4,6 +4,7 @@ import getToken from "@/auth/token";
 import { ErrorResponse } from "@/schemas/common";
 // import { revalidatePath } from "next/cache";
 import { SuccessResponse } from "@/schemas/common";
+import { revalidateCatalog } from "@/features/product/catalog-cache";
 
 type ActionStateType = {
     errors: string[],
@@ -33,7 +34,7 @@ export async function DeleteProduct(productId: string, prevState: ActionStateTyp
     }
 
     const success = SuccessResponse.parse(json);
-    // revalidatePath('/admin/products');
+    revalidateCatalog();
     return {
         errors: [],
         success: success.message

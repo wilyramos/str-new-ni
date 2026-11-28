@@ -127,5 +127,3 @@ export type SliderBanner = z.infer<typeof SliderBannerResponseSchema>;
 export type SliderMedia = z.infer<typeof SliderMediaSchema>;
 export type SliderPrice = z.infer<typeof SliderPriceSchema>;
 export type SliderDesign = z.infer<typeof SliderDesignSchema>;
-export type SliderCountdown = z.infer<typeof SliderCountdownSchema>;
-export type SliderSchedule = z.infer<typeof SliderScheduleSchema>;

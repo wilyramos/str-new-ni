@@ -56,10 +56,10 @@ export function MediaCard({
         'group relative rounded-lg overflow-hidden border bg-surface-secondary flex flex-col',
         'transition-all duration-200 outline-none',
         selectable
-          ? 'cursor-pointer focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2'
+          ? 'cursor-pointer focus-visible:ring-2 focus-visible:ring-brand-primary focus-visible:ring-offset-2'
           : '',
         selected
-          ? 'ring-2 ring-primary border-brand-primary'
+          ? 'ring-2 ring-brand-primary border-brand-primary'
           : 'border-border-primary hover:border-border-primary/80',
       ].join(' ')}
     >

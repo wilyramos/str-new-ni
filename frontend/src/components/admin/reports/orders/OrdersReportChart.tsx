@@ -43,7 +43,7 @@ export default function OrdersReportChart(
                             </linearGradient>
                         </defs>
 
-                        <CartesianGrid strokeDasharray="3 3" className="stroke-gray-100" />
+                        <CartesianGrid strokeDasharray="3 3" className="stroke-text-tertiary" />
                         <XAxis
                             dataKey="date"
                             tick={{ fontSize: 11, fill: "#9ca3af" }}

@@ -62,7 +62,7 @@ export function MediaDeleteButton({
           disabled={isDeleting}
           className={[
             'rounded px-2 py-1 text-xs font-semibold outline-none transition-colors',
-            'bg-status-error text-destructive-foreground',
+            'bg-status-error text-text-inverse',
             'hover:bg-status-error/90 disabled:opacity-50',
             'focus-visible:ring-2 focus-visible:ring-status-error focus-visible:ring-offset-1',
           ].join(' ')}

@@ -194,7 +194,7 @@ export default function ProductAssignmentPanel({ collectionId, slug, assignedIds
                                         {isAssigned ? (
                                             <span className="text-[10px] text-text-tertiary font-medium">Ya asignado</span>
                                         ) : isSelected ? (
-                                            <CheckCircle2 className="w-4 h-4 text-action-cta" />
+                                            <CheckCircle2 className="w-4 h-4 text-brand-accent" />
                                         ) : (
                                             <div className="w-4 h-4 rounded-full border-2 border-border-primary" />
                                         )}

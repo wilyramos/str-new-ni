@@ -3,6 +3,7 @@ import { LinesClient } from "./components/lines-client";
 import { linesService } from "@/features/line/services/lines.service";
 import { getBrands } from "@/features/brand/services/brands";
 import { getAllSubcategories } from "@/features/category/services/category-v3.service";
+import AdminPageWrapper from "@/components/admin/AdminPageWrapper";
 
 // 1. Componente asíncrono secundario que maneja la carga con cookies
 async function LinesDataWrapper() {
@@ -30,23 +31,29 @@ async function LinesDataWrapper() {
     );
 }
 
-// 2. Componente principal que se exporta y permite el pre-renderizado estático de la estructura básica
+// 2. Página: el encabezado se muestra al instante; solo el contenido espera los datos
 export default function LinesPage() {
     return (
-        <div className="flex-1 space-y-4 p-8 pt-6">
+        <AdminPageWrapper
+            title="Líneas de producto"
+            description="Gestiona las líneas o familias de productos."
+            breadcrumbItems={[{ label: "Catálogo", href: "/admin/products" }]}
+            breadcrumbCurrent="Líneas"
+            showBackButton={false}
+        >
             <Suspense fallback={<LinesSkeleton />}>
                 <LinesDataWrapper />
             </Suspense>
-        </div>
+        </AdminPageWrapper>
     );
 }
 
-// 3. Fallback visual para mostrar mientras se valida la sesión y se leen las cookies
+// 3. Fallback visual para mostrar mientras se leen los datos
 function LinesSkeleton() {
     return (
         <div className="space-y-4 animate-pulse">
-            <div className="h-8 bg-surface-tertiary rounded w-1/4"></div>
-            <div className="h-64 bg-surface-secondary rounded"></div>
+            <div className="h-8 w-1/4 rounded bg-surface-tertiary"></div>
+            <div className="h-64 rounded bg-surface-secondary"></div>
         </div>
     );
 }

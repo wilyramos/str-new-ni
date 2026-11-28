@@ -50,7 +50,7 @@ export default function NuevoClienteModal() {
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-                <Button className="bg-brand-primary hover:bg-brand-primary/90 text-text-inverse font-bold rounded-[var(--radius-sm)]">
+                <Button>
                     Nuevo Cliente
                 </Button>
             </DialogTrigger>

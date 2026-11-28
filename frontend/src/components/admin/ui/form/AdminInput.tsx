@@ -7,19 +7,21 @@ export interface AdminInputProps extends React.InputHTMLAttributes<HTMLInputElem
     hasError?: boolean;
 }
 
+/** Input compacto del panel: borde visible, foco en el acento de marca. */
 export const AdminInput = forwardRef<HTMLInputElement, AdminInputProps>(
     ({ className, hasError, ...props }, ref) => {
         return (
             <Input
                 ref={ref}
                 className={cn(
-                    "text-xs h-8 bg-white",
-                    hasError && "border-status-error focus-visible:ring-status-error/30",
-                    className
+                    "h-9 border-border-strong/50 bg-surface-primary text-sm text-text-primary placeholder:text-text-tertiary/70",
+                    "transition-colors hover:border-border-strong focus-visible:border-brand-accent focus-visible:ring-2 focus-visible:ring-brand-accent/20",
+                    hasError && "border-status-error hover:border-status-error focus-visible:border-status-error focus-visible:ring-status-error/20",
+                    className,
                 )}
                 {...props}
             />
         );
-    }
+    },
 );
 AdminInput.displayName = "AdminInput";

@@ -3,7 +3,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export function ProductCardSkeleton() {
   return (
-    <div className="flex flex-col overflow-hidden rounded-radius-lg border border-border-primary/60 bg-surface-primary p-3 shadow-sm">
+    <div className="flex flex-col overflow-hidden rounded-radius-lg border border-border-primary/60 bg-surface-primary p-3 ">
       <Skeleton className="aspect-square w-full rounded-radius-md bg-surface-secondary" />
       <div className="mt-3.5 space-y-2">
         <Skeleton className="h-3 w-1/4 bg-surface-secondary" />

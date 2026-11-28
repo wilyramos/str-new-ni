@@ -58,7 +58,7 @@ export default function SEOProduct({ product }: SEOProductProps) {
                     <DialogTrigger asChild>
                         <button 
                             type="button"
-                            className="flex items-center gap-1.5 text-xs font-bold text-action-cta hover:opacity-80 transition-opacity outline-none"
+                            className="flex items-center gap-1.5 text-xs font-bold text-brand-accent hover:opacity-80 transition-opacity outline-none"
                         >
                             <Edit3 className="w-3 h-3" />
                             Editar
@@ -79,7 +79,7 @@ export default function SEOProduct({ product }: SEOProductProps) {
                                     Vista previa en buscadores
                                 </p>
                                 <p className="text-lg font-medium text-status-info truncate leading-tight">
-                                    {metaTitle || product?.nombre || "Título del producto | GoPhone"}
+                                    {metaTitle || product?.nombre || "Título del producto | Ereni"}
                                 </p>
                                 <p className="text-xs text-status-success-text flex items-center gap-1 font-medium">
                                     https://gophone.pe <ChevronRight className="w-3 h-3 text-text-tertiary" /> {product?.slug ?? "producto"}
@@ -105,7 +105,7 @@ export default function SEOProduct({ product }: SEOProductProps) {
                                     <Input 
                                         value={metaTitle}
                                         onChange={(e) => setMetaTitle(e.target.value)}
-                                        placeholder="Ej: iPhone 15 Pro Max Titanium | GoPhone"
+                                        placeholder="Ej: iPhone 15 Pro Max Titanium | Ereni"
                                         className="bg-surface-secondary border-border-primary/40 rounded-sm text-xs"
                                     />
                                 </div>

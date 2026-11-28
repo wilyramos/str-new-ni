@@ -105,39 +105,6 @@ export async function createQuoteAction(
 }
 
 /**
- * 3. CONVERTIR PROFORMA A VENTA (El "Botón Mágico")
- */
-export async function convertQuoteAction(
-    quoteId: string,
-    paymentMethod: string
-): Promise<SaleActionState> {
-    try {
-        const res = await apiServerClient<{ success: boolean; data: Sale; message: string }>(
-            `/sales/v3/quotes/${quoteId}/convert`,
-            {
-                method: "POST",
-                body: JSON.stringify({ paymentMethod }),
-            }
-        );
-
-        if (res.success) {
-            revalidatePath("/inventory");
-            revalidatePath("/sales");
-            return {
-                success: true,
-                message: "Venta concretada desde proforma",
-                data: res.data
-            };
-        }
-
-        return { success: false, message: res.message };
-    } catch (error: unknown) {
-        const msg = error instanceof Error ? error.message : "Error en conversión";
-        return { success: false, message: msg };
-    }
-}
-
-/**
  * 4. ANULAR VENTA (REFUND)
  */
 export async function refundSaleAction(

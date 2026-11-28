@@ -52,7 +52,7 @@ export default function ComprasFilters() {
     };
 
     return (
-        <tr className="bg-white border-b">
+        <tr className="bg-surface-primary border-b">
             {/* Campo N° de compra */}
             <td className="p-2">
                 <div className="relative flex items-center">
@@ -62,7 +62,7 @@ export default function ComprasFilters() {
                         value={filters.numeroCompra}
                         onChange={handleChange}
                         placeholder="N° de compra"
-                        className="w-full pl-8 pr-3 py-2 text-md font-semibold placeholder-text-secondary focus:outline-none border-b-4 focus:border-rose-600"
+                        className="w-full pl-8 pr-3 py-2 text-md font-semibold placeholder-text-secondary focus:outline-none border-b-4 focus:border-status-error/30"
                     />
                     <FiSearch className="absolute left-2 text-text-tertiary" />
                 </div>
@@ -76,7 +76,7 @@ export default function ComprasFilters() {
                         value={filters.proveedor}
                         onChange={handleChange}
                         placeholder="Buscar proveedor"
-                        className="w-full pl-8 pr-3 py-2 text-md font-semibold placeholder-text-secondary focus:outline-none border-b-4 focus:border-rose-600"
+                        className="w-full pl-8 pr-3 py-2 text-md font-semibold placeholder-text-secondary focus:outline-none border-b-4 focus:border-status-error/30"
                     />
                     <FiSearch className="absolute left-2 text-text-tertiary" />
                 </div>
@@ -88,7 +88,7 @@ export default function ComprasFilters() {
                     name="fecha"
                     value={filters.fecha}
                     onChange={handleChange}
-                    className="w-full pl-8 pr-3 py-2 text-md font-semibold placeholder-text-secondary focus:outline-none border-b-4 focus:border-rose-600"
+                    className="w-full pl-8 pr-3 py-2 text-md font-semibold placeholder-text-secondary focus:outline-none border-b-4 focus:border-status-error/30"
                 />
             </td>
             {/* Campo Total */}

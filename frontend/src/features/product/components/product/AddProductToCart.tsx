@@ -99,7 +99,7 @@ export default function AddProductToCart({ product, variant }: Props) {
       variant={btnVariant}
       size="full"
       aria-disabled={isVisuallyDisabled}
-      className={cn(isVisuallyDisabled && "opacity-60")}
+      className={cn("h-12 rounded-lg text-sm font-medium", isVisuallyDisabled && "opacity-60")}
     >
       <FaCartPlus />
       {btnText}
