@@ -187,8 +187,6 @@ export class OrderService {
                 amount: culqiPayload.amount,
                 currency_code: culqiPayload.currency_code,
                 order_number: culqiPayload.order_number,
-                email: culqiPayload.client_details.email,
-                phone: `+51${culqiPayload.client_details.phone_number}`,
                 expiration_date: new Date(culqiPayload.expiration_date * 1000).toISOString()
             });
 
