@@ -6,6 +6,7 @@ import { getBrands } from "@/features/brand/services/brands";
 
 import AdminListPage from "@/components/admin/ui/page/AdminListPage";
 import AddProductButton from "@/features/product/components/admin/products/list/AddProductButton";
+import { ExportProductsButton, ImportProductsButton } from "@/features/product/components/admin/products/list/ProductsCsvActions";
 import AdminFilters from "@/components/admin/ui/filters/AdminFilters";
 import ProductsTable from "@/features/product/components/admin/products/list/ProductsTable";
 import PaginationBanner from "@/components/shared/PaginationBanner";
@@ -105,7 +106,13 @@ export default async function ProductsPage({ searchParams }: PageProps) {
             title="Productos"
             description="Catálogo completo: precios, stock y estado de publicación."
             count={totalProducts}
-            actions={<AddProductButton />}
+            actions={
+                <div className="flex items-center gap-2">
+                    <ExportProductsButton />
+                    <ImportProductsButton />
+                    <AddProductButton />
+                </div>
+            }
             filters={
                 <AdminFilters
                     fields={[

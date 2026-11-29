@@ -1,4 +1,6 @@
-import { Router } from 'express';
+import express, { Router } from 'express';
+import { AppError } from '../../utils/app-error';
+import { ProductCsvService } from './product-csv.service';
 import { ProductController } from './product.controller';
 import { ProductService } from './product.service';
 import { ProductRepository } from './repositories/product.repository';
@@ -38,6 +40,37 @@ router.get(
     authorizeAdminOrVendedor,
     validateRequest(searchAdminSchema),
     productController.searchStaff
+);
+
+// Exportar / importar CSV (solo admin). Importar valida primero (dryRun por defecto) y solo escribe con ?dryRun=false.
+const csvService = new ProductCsvService(new ProductAdminService(productRepository));
+
+router.get('/admin/export', authorizeAdmin, async (_req, res, next) => {
+    try {
+        const csv = await csvService.exportCsv();
+        const stamp = new Date().toISOString().slice(0, 10);
+        res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+        res.setHeader('Content-Disposition', `attachment; filename="productos-${stamp}.csv"`);
+        res.send(csv);
+    } catch (error) {
+        next(error);
+    }
+});
+
+router.post(
+    '/admin/import',
+    authorizeAdmin,
+    express.text({ type: ['text/csv', 'text/plain'], limit: '5mb' }),
+    async (req, res, next) => {
+        try {
+            const text = typeof req.body === 'string' ? req.body : '';
+            if (!text.trim()) throw new AppError('El archivo está vacío', 400);
+            const dryRun = req.query.dryRun !== 'false';
+            res.json(await csvService.importCsv(text, { dryRun }));
+        } catch (error) {
+            next(error);
+        }
+    }
 );
 
 // Administración (detalle con costo: admin y vendedor; escrituras: solo admin)
