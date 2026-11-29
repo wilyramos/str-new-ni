@@ -107,6 +107,7 @@ export class ProductAdminService {
 
         const preparedVariants = prepareVariantsForCreate(variants);
         ensureNoDuplicateVariants(preparedVariants);
+        await ensureUniqueCodes(this.productRepository, undefined, collectCodes({ sku, barcode, variants: preparedVariants }));
 
         const totalStock = preparedVariants.length > 0
             ? preparedVariants.reduce((sum, v) => sum + (v.stock || 0), 0)
@@ -220,6 +221,9 @@ export class ProductAdminService {
         doc.line = line ?? doc.line;
         doc.complementarios = complementarios ?? doc.complementarios;
 
+        if (sku !== undefined || barcode !== undefined || Array.isArray(variants)) {
+            await ensureUniqueCodes(this.productRepository, id, collectCodes(doc));
+        }
         await this.productRepository.saveProductDoc(doc);
 
         return { message: 'Producto actualizado correctamente' };
@@ -319,11 +323,41 @@ function prepareVariantsForUpdate(variants: any[]): any[] {
     });
 }
 
+/** Clave canónica de una combinación: sin importar el orden de las claves, mayúsculas ni espacios. */
+function variantKey(atributos: Record<string, string> = {}): string {
+    return JSON.stringify(
+        Object.entries(atributos)
+            .map(([k, v]) => [k.trim().toLowerCase(), String(v ?? '').trim().toLowerCase()] as const)
+            .filter(([, v]) => v !== '')
+            .sort(([a], [b]) => a.localeCompare(b))
+    );
+}
+
 function ensureNoDuplicateVariants(variants: any[]) {
     const seen = new Set<string>();
     for (const v of variants) {
-        const key = JSON.stringify(v.atributos);
+        const key = variantKey(v.atributos);
         if (seen.has(key)) throw new AppError('Variantes duplicadas detectadas', 400);
         seen.add(key);
+    }
+}
+
+type CodeSource = { sku?: string; barcode?: string; variants?: { sku?: string; barcode?: string }[] };
+
+/** Todos los SKU y códigos de barras de un producto (principal y variantes). */
+function collectCodes(src: CodeSource): string[] {
+    return [src.sku, src.barcode, ...(src.variants ?? []).flatMap((v) => [v.sku, v.barcode])]
+        .map((c) => (typeof c === 'string' ? c.trim() : ''))
+        .filter(Boolean);
+}
+
+/** Un SKU o código no puede repetirse dentro del producto ni existir ya en otro producto. */
+async function ensureUniqueCodes(repo: IProductRepository, productId: string | undefined, codes: string[]) {
+    const repeated = codes.find((c, i) => codes.indexOf(c) !== i);
+    if (repeated) throw new AppError(`El SKU o código "${repeated}" está repetido en el producto`, 400);
+
+    const conflicts = await repo.findProductIdsWithCodes(codes, productId);
+    if (conflicts.length > 0) {
+        throw new AppError('Algún SKU o código de barras ya está registrado en otro producto', 400);
     }
 }

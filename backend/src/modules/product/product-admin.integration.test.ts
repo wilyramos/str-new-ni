@@ -77,3 +77,47 @@ describe('alta y edición de productos (MongoDB real)', () => {
         expect(doc.atributos.color).toBe('rojo');
     });
 });
+
+describe('variantes y códigos únicos', () => {
+    const variant = (sku: string, atributos: Record<string, string>, barcode?: string) => ({
+        sku, barcode, stock: 1, precio: 60, atributos, imagenes: [],
+    });
+
+    it('rechaza variantes duplicadas aunque cambie el orden o las mayúsculas de los atributos', async () => {
+        await expect(admin.create({
+            ...baseBody(),
+            variants: [
+                variant('V-1', { talla: 'M', color: 'Rojo' }),
+                variant('V-2', { color: 'rojo', talla: 'm' }),
+            ],
+        } as any)).rejects.toThrow('duplicadas');
+    });
+
+    it('rechaza un SKU de variante que ya usa otro producto', async () => {
+        await admin.create({ ...baseBody(), nombre: 'Polo A', sku: 'SKU-COMUN' } as any);
+        await expect(admin.create({
+            ...baseBody(),
+            nombre: 'Polo B',
+            variants: [variant('SKU-COMUN', { talla: 'S' })],
+        } as any)).rejects.toThrow('ya está registrado');
+    });
+
+    it('rechaza un código repetido dentro del mismo producto', async () => {
+        await expect(admin.create({
+            ...baseBody(),
+            sku: 'MISMO',
+            variants: [variant('MISMO', { talla: 'S' })],
+        } as any)).rejects.toThrow('repetido');
+    });
+
+    it('al editar un producto no choca con sus propios códigos', async () => {
+        await admin.create({
+            ...baseBody(),
+            variants: [variant('PROPIO-1', { talla: 'S' }, 'BAR-1')],
+        } as any);
+        const created: any = await ProductModel.findOne({ nombre: 'Polo básico' }).lean();
+        await expect(admin.update(String(created._id), {
+            variants: [variant('PROPIO-1', { talla: 'S' }, 'BAR-1'), variant('PROPIO-2', { talla: 'M' })],
+        } as any)).resolves.toBeDefined();
+    });
+});

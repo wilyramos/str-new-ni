@@ -25,7 +25,8 @@ export class ProductMediaService {
         if (!product) throw new AppError('Producto no encontrado', 404);
 
         if (product.imagenes.length > MAX_IMAGES) {
-            product.imagenes.shift();
+            // Se conservan las 15 más recientes: pueden llegar varias de golpe, no solo una.
+            product.imagenes = product.imagenes.slice(-MAX_IMAGES);
             await this.productRepository.saveProductDoc(product);
         }
 

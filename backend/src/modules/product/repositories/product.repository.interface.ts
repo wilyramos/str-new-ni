@@ -61,6 +61,7 @@ export interface IProductRepository {
     findProductDoc(id: string): Promise<any | null>;
     saveProductDoc(doc: any): Promise<void>;
     addImagesToSet(id: string, urls: string[]): Promise<any | null>;
+    findProductIdsWithCodes(codes: string[], excludeId?: string): Promise<string[]>;
     insertProduct(data: Record<string, unknown>): Promise<void>;
     findAdminPage(filter: FilterQuery<IProduct>, sort: Record<string, 1 | -1>, page: number, limit: number): Promise<PaginatedProducts>;
     findPosProducts(query: string): Promise<any[]>;

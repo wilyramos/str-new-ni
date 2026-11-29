@@ -26,7 +26,7 @@ export const VariantWriteSchema = z.object({
     stock: z.number().min(0).default(0),
     sku: z.string().optional(),
     barcode: z.string().optional(),
-    imagenes: z.array(z.string()).default([]),
+    imagenes: z.array(z.string().url("Debe ser una URL válida")).default([]),
     atributos: z.record(z.string(), z.string()).default({}),
 });
 

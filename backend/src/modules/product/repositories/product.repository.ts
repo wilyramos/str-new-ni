@@ -96,6 +96,22 @@ export class ProductRepository implements IProductRepository {
         return await ProductModel.findById(id);
     }
 
+    // IDs de productos que ya usan alguno de estos SKU o códigos de barras (en producto o variante)
+    async findProductIdsWithCodes(codes: string[], excludeId?: string): Promise<string[]> {
+        if (codes.length === 0) return [];
+        const filter: FilterQuery<IProduct> = {
+            $or: [
+                { sku: { $in: codes } },
+                { barcode: { $in: codes } },
+                { "variants.sku": { $in: codes } },
+                { "variants.barcode": { $in: codes } },
+            ],
+        };
+        if (excludeId) filter._id = { $ne: new Types.ObjectId(excludeId) };
+        const docs = await ProductModel.find(filter).select("_id").lean();
+        return docs.map((d) => String(d._id));
+    }
+
     // Agrega imágenes sin duplicar y devuelve el documento actualizado (o null si no existe)
     async addImagesToSet(id: string, urls: string[]): Promise<any | null> {
         return await ProductModel.findByIdAndUpdate(
