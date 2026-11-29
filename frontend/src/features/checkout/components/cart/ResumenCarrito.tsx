@@ -1,5 +1,6 @@
 "use client";
 
+import EmptyState from "@/components/shared/EmptyState";
 import { useCartStore } from "@/store/cartStore";
 import { useCheckoutStoreV2 } from "@/store/checkoutStoreV2";
 import ItemCarrito from "@/features/checkout/components/cart/ItemCarrito";
@@ -9,7 +10,6 @@ import { useRouter } from "next/navigation";
 import { ShoppingCart, Tag, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
-    H2,
     H3,
     H4,
     P,
@@ -50,19 +50,12 @@ export default function ResumenCarrito() {
 
     if (cart.length === 0) {
         return (
-            <div className="flex flex-col items-center justify-center py-24 text-center gap-2">
-                <ShoppingCart className="size-14 text-text-disabled mb-2" strokeWidth={1.5} />
-                <H2>Tu carrito está vacío</H2>
-                <Muted>Aún no has agregado productos a tu orden.</Muted>
-                <Button
-                    onClick={() => router.push("/productos")}
-                    className="mt-6"
-                    variant="default"
-                    size="lg"
-                >
-                    Explorar Catálogo
-                </Button>
-            </div>
+            <EmptyState
+                icon={ShoppingCart}
+                title="Tu carrito está vacío"
+                description="Aún no has agregado productos a tu orden."
+                action={{ label: "Explorar catálogo", href: "/catalogo" }}
+            />
         );
     }
 

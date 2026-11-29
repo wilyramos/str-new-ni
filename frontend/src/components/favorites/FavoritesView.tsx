@@ -3,11 +3,11 @@
 
 import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
-import { Heart, ArrowRight, ShoppingBag } from "lucide-react";
+import { Heart, ShoppingBag } from "lucide-react";
+import EmptyState from "@/components/shared/EmptyState";
 import { useFavoriteStore } from "@/store/favoriteStore";
 import { productService } from "@/features/product/services/product-v3.service";
 import ProductCard from "@/features/product/components/product/ProductCard";
-import { H1, P } from "@/components/ui/typography";
 import { FavoritesGridSkeleton } from "@/components/favorites/FavoritesSkeleton";
 import type { Product } from "@/features/product/schemas/product.schema";
 import PageContainer from "@/components/layout/PageContainer";
@@ -57,30 +57,13 @@ export default function FavoritesView() {
   // Estado vacío: Apple Card Centrada
   if (favorites.length === 0 || products.length === 0) {
     return (
-      <main className="container mx-auto flex min-h-[70vh] max-w-7xl items-center justify-center px-4 py-16">
-        <div className="relative mx-auto flex w-full max-w-md flex-col items-center rounded-radius-xl border border-border-primary/70 bg-surface-primary p-8 text-center transition-all duration-normal md:p-10">
-          <div className="relative mb-5 flex size-16 items-center justify-center rounded-full bg-brand-secondary">
-            <Heart className="size-7 stroke-[1.75] text-text-tertiary" />
-          </div>
-
-          <H1 className="text-xl font-semibold tracking-tight text-text-primary sm:text-2xl">
-            Tu lista está vacía
-          </H1>
-
-          <P className="mt-2 text-xs leading-relaxed text-text-secondary sm:text-sm">
-            Guarda las prendas y accesorios que más te interesen tocando el ícono de corazón para revisarlos cuando quieras.
-          </P>
-
-          <div className="mt-7 flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row">
-            <Link
-              href="/catalogo"
-              className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-brand-primary px-6 text-xs font-semibold text-text-inverse transition-all duration-fast hover:bg-brand-primary-light active:scale-98"
-            >
-              <span>Explorar catálogo</span>
-              <ArrowRight className="size-3.5" />
-            </Link>
-          </div>
-        </div>
+      <main className="flex min-h-[70vh] items-center justify-center">
+        <EmptyState
+          icon={Heart}
+          title="Tu lista está vacía"
+          description="Guarda las prendas y accesorios que más te interesen tocando el ícono de corazón para revisarlos cuando quieras."
+          action={{ label: "Explorar catálogo", href: "/catalogo" }}
+        />
       </main>
     );
   }

@@ -1,6 +1,6 @@
 // File: frontend/app/(shop)/profile/orders/page.tsx
-import Link from "next/link";
 import { Package } from "lucide-react";
+import EmptyState from "@/components/shared/EmptyState";
 import { verifySession } from "@/auth/dal";
 import { orderService } from "@/features/order/services/order-v3.service";
 import { OrderListCard } from "@/features/user/components/profile-v3/OrderListCard";
@@ -36,21 +36,12 @@ export default async function ProfileOrdersPage() {
             </div>
 
             {orders.length === 0 ? (
-                <div className="flex flex-col items-center justify-center p-12 bg-surface-secondary/30 rounded-xl border border-border-primary border-dashed">
-                    <Package className="w-12 h-12 text-text-tertiary/50 mb-4" />
-                    <h3 className="text-lg font-medium text-text-primary">
-                        Aún no tienes órdenes
-                    </h3>
-                    <p className="text-text-tertiary mt-1 text-center max-w-sm">
-                        Cuando realices tu primera compra, aparecerá aquí todo el seguimiento.
-                    </p>
-                    <Link
-                        href="/productos"
-                        className="mt-6 px-6 py-2.5 bg-brand-primary text-text-inverse text-sm font-medium rounded-lg hover:bg-brand-primary/90 transition-colors"
-                    >
-                        Empezar a comprar
-                    </Link>
-                </div>
+                <EmptyState
+                    icon={Package}
+                    title="Aún no tienes órdenes"
+                    description="Cuando realices tu primera compra, aparecerá aquí todo el seguimiento."
+                    action={{ label: "Empezar a comprar", href: "/catalogo" }}
+                />
             ) : (
                 <div className="flex flex-col gap-4">
                     {orders.map((order) => (
